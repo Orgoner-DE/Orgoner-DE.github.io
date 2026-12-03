@@ -1,0 +1,15 @@
+Tribe 16 – Update-Quelle
+========================
+
+Diesen Ordner "tribe16" so wie er ist in dein GitHub-Repo
+Orgoner-DE/orgoner-de.github.io hochladen (oberste Ebene).
+Danach ist er erreichbar unter:
+  https://orgoner-de.github.io/tribe16/version.json
+
+Tribe 16 schaut dort beim Start nach neuen Versionen. Ist eine neuere da,
+leuchtet der Update-Knopf kräftig, und ein Tipp auf "Jetzt aktualisieren"
+installiert sie. Projekte, Songs, Muster, Einstellungen und Samples bleiben erhalten.
+
+Andere Adresse? In Tribe 16 unter Update -> Update-Quelle eintragen.
+
+Bei jeder neuen Version einfach alle Dateien in diesem Ordner ersetzen.
