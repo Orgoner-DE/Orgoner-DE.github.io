@@ -1,13 +1,14 @@
 {
- "version": "6.2",
+ "version": "6.3",
  "date": "2026-12-04",
  "html": "Tribe-16.html",
  "apk": "Tribe16.apk",
  "apkMin": "4.2",
  "notes": [
-  "Melodisch: 7 neue Presets aus deinen Drive-Samples – Pilzregen, Sporenflug, Morgentau, Myzel, Glühwürmchen, Sternstaub, Kick-Melodie",
-  "31 eigene Klänge aus deinem Ordner Samples: auf Halbtöne gestimmt, Glocken ohne Drift, Moll-Stab, Dur-Stab und Quint-Fläche als Akkorde",
-  "3 neue Klang-Sets: Pilzwald, Sporenflug, Morgentau",
-  "Aus 6.1: MPC Studio Black mit Display, Industrial- und Drum-Break-Presets"
+  "Sampler-Werkstatt (Knopf 🎙 Sampler): Klang einer Spur in 4, 8 oder 16 Stücke schneiden oder nach Anschlägen, mit Wellenform zum Antippen",
+  "Jeder Schritt spielt sein Stück (Details ✎), im Keyboard-Modus liegen die Stücke auf den Pads, Stücke mischen per Würfel",
+  "Aufnehmen: übers Mikrofon in Chrome und am PC, in der Android-App als Datei vom Handy-Rekorder",
+  "Resample: Muster oder einzelne Spur als nahtlosen Loop im Tempo aufnehmen, direkt auf eine Spur legen und zerschneiden",
+  "Aus 6.2: melodische Presets aus deinen Drive-Samples, Klang-Sets Pilzwald, Sporenflug, Morgentau"
  ]
 }
