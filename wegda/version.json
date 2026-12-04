@@ -1,0 +1,15 @@
+{
+ "version": "1.0",
+ "date": "2026-12-04",
+ "html": "index.html",
+ "exe": "WegDaStudio3-Setup.exe",
+ "exeMin": "1.0",
+ "notes": [
+  "Studiotisch in 4K-Breitbild: Tribe 16 in der Mitte, Mastermixer daneben, Elemente ringsum ordentlich angeordnet",
+  "H4YMidi (volca sample2) als zweites Element, bekommt Noten per MIDI-Kabel von Bass, Fläche und Funke",
+  "Kabel per Ziehen oder Auto-Kabel mit wechselnden Vorschlägen (Ketten, Gemischt + volca, Synth-Bus, Trocken, Würfel)",
+  "Alles im Takt und in der Tonart von Tribe 16, Aufnahme des Masters als WAV",
+  "Grafik & Leistung: Qualitätsstufen, Bildrate, Kabel-Look, Live-Vorschau an/aus",
+  "Windows 10/11: WegDaStudio3-Setup.exe, aktualisiert sich danach selbst"
+ ]
+}
