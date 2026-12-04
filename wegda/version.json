@@ -1,19 +1,19 @@
 {
- "version": "2.0",
+ "version": "3.0",
  "date": "2026-12-04",
  "html": "index.html",
  "exe": "WegDaStudio3-Setup.exe",
- "exeMin": "2.0",
+ "exeMin": "3.0",
  "apk": "WegDaStudio.apk",
- "apkMin": "2.0",
+ "apkMin": "3.0",
  "notes": [
-  "Serverraum: jedes angeschlossene MIDI-Gerät meldet sich als Benutzer an – Name, Farbe, Zone links/rechts, was es steuert",
-  "Spielfiguren und Zonen-Licht auf dem Tisch, die Kamera fährt automatisch zum Element, das gerade jemand bedient",
-  "MIDI-Verteiler: Tisch, Tribe 16 und H4YMidi bekommen jeweils nur ihre Geräte – keine doppelten Noten mehr",
-  "APC mini mk2 am Tisch: Fader = Mischpult, Pads = Stumm/Hall/Echo/Springen, Pegel-LEDs, Szenen = Kabel-Varianten",
-  "MPC Studio Black geht direkt an Tribe 16 (Pads, Display), volca sample2 an H4YMidi, Traktor S3 per MIDI-Lernen",
-  "Sim-Mitspieler: Filterfahrten, Breaks und Rhythmuswechsel im Takt",
-  "Serverraum-Boden als Shader, Leistung passt sich automatisch an, größere Touch-Flächen, Doppeltippen und langes Drücken",
-  "Android-App (WegDaStudio.apk) mit eigener USB-MIDI-Brücke für LEDs, SysEx und Controller"
+  "Musik-Namen mit Würfel, du am Server bist selbst Spieler (Host)",
+  "Jeder Benutzer: bis zu 4 gleiche Elemente, insgesamt 16 – mit Namensschild, landen in seiner Zone",
+  "Skill-Level, Spielzeit, Spezial-Aktionen (Double Stretch, Fader-Wurf, Pad-Gewitter, Break-Meister) – mehr Präsenz auf dem Tisch",
+  "Comic-Sprechblasen, die zerfallen · Text-Chat und Funk (Sprachchat), Platz und Transparenz einstellbar",
+  "Server-Leiste mit Latenz-Balken (Audio, Netz, Bild), Menschenclub: Gut drauf, Gepöbel, Einfach Hardtekk",
+  "ALL RESET mit Sound · Spieler-Reset mit Zufallsfarben · Raum gleitet animiert und pulsiert im Takt",
+  "Netz: Windows-Programm öffnet den Server, Android-App und Windows-Programm treten als Gast bei (gleiche Version)",
+  "Android-App auf aktuellem Stand (Ziel-API 34), gleiche Signatur – installiert sich über 2.0"
  ]
 }
