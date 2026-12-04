@@ -1,15 +1,19 @@
 {
- "version": "1.0",
+ "version": "2.0",
  "date": "2026-12-04",
  "html": "index.html",
  "exe": "WegDaStudio3-Setup.exe",
- "exeMin": "1.0",
+ "exeMin": "2.0",
+ "apk": "WegDaStudio.apk",
+ "apkMin": "2.0",
  "notes": [
-  "Studiotisch in 4K-Breitbild: Tribe 16 in der Mitte, Mastermixer daneben, Elemente ringsum ordentlich angeordnet",
-  "H4YMidi (volca sample2) als zweites Element, bekommt Noten per MIDI-Kabel von Bass, Fläche und Funke",
-  "Kabel per Ziehen oder Auto-Kabel mit wechselnden Vorschlägen (Ketten, Gemischt + volca, Synth-Bus, Trocken, Würfel)",
-  "Alles im Takt und in der Tonart von Tribe 16, Aufnahme des Masters als WAV",
-  "Grafik & Leistung: Qualitätsstufen, Bildrate, Kabel-Look, Live-Vorschau an/aus",
-  "Windows 10/11: WegDaStudio3-Setup.exe, aktualisiert sich danach selbst"
+  "Serverraum: jedes angeschlossene MIDI-Gerät meldet sich als Benutzer an – Name, Farbe, Zone links/rechts, was es steuert",
+  "Spielfiguren und Zonen-Licht auf dem Tisch, die Kamera fährt automatisch zum Element, das gerade jemand bedient",
+  "MIDI-Verteiler: Tisch, Tribe 16 und H4YMidi bekommen jeweils nur ihre Geräte – keine doppelten Noten mehr",
+  "APC mini mk2 am Tisch: Fader = Mischpult, Pads = Stumm/Hall/Echo/Springen, Pegel-LEDs, Szenen = Kabel-Varianten",
+  "MPC Studio Black geht direkt an Tribe 16 (Pads, Display), volca sample2 an H4YMidi, Traktor S3 per MIDI-Lernen",
+  "Sim-Mitspieler: Filterfahrten, Breaks und Rhythmuswechsel im Takt",
+  "Serverraum-Boden als Shader, Leistung passt sich automatisch an, größere Touch-Flächen, Doppeltippen und langes Drücken",
+  "Android-App (WegDaStudio.apk) mit eigener USB-MIDI-Brücke für LEDs, SysEx und Controller"
  ]
 }
