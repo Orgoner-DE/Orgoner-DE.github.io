@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="wds-version" content="3.1">
+<meta name="wds-version" content="3.2">
 <title>Weg da Studio 3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -215,7 +215,7 @@ button{font:inherit;color:inherit}
 #uchips{gap:4px;overflow:hidden;max-width:34vw}#uchips:empty{display:none}
 .uchip{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 3px;border-radius:18px;border:1.5px solid var(--uc);background:rgba(0,0,0,.35);color:#e8eef5;font:600 13px var(--f);cursor:pointer;flex:none}
 .uchip i{width:26px;height:26px;border-radius:50%;background:var(--uc);color:#05070a;display:grid;place-items:center;font:800 11px var(--f);font-style:normal}.uchip.off{opacity:.45}
-#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(2,6,10,.62);backdrop-filter:blur(6px);padding:16px}
+#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(2,6,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 #login .box{width:min(520px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#0f1620,#080b10);border:1px solid #1f3a4f;border-radius:18px;padding:22px 22px 18px;box-shadow:0 0 0 1px #000,0 0 60px rgba(0,200,255,.18),0 30px 80px rgba(0,0,0,.7);color:var(--ink)}
 .lhd{display:flex;align-items:center;gap:8px;font:700 12px var(--fm);letter-spacing:.14em;color:#4fd2ff;text-transform:uppercase}
 .ldot{width:9px;height:9px;border-radius:50%;background:#39ff9c;box-shadow:0 0 10px #39ff9c;animation:recb 1s steps(2) infinite}
@@ -255,7 +255,7 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 .sb.on,.ptt.on{background:linear-gradient(180deg,#26b7e8,#137aa6);color:#fff}.ptt.on{background:linear-gradient(180deg,#ff4a4a,#a80f0f)!important;color:#fff;animation:recb .6s steps(2) infinite}
 .sb.alr,.tb.alr{background:linear-gradient(180deg,#ff3b4f,#8c0f1d);border-color:#3a0007;color:#fff;font-weight:800;letter-spacing:.06em}
 #chat{position:fixed;z-index:44;width:min(360px,calc(100% - 24px));height:min(300px,40vh);display:flex;flex-direction:column;border-radius:14px;overflow:hidden;
-  background:rgba(6,10,14,var(--op,.7));border:1px solid rgba(80,120,160,calc(var(--op,.7)*.6));backdrop-filter:blur(calc(var(--op,.7)*8px));box-shadow:0 10px 30px rgba(0,0,0,calc(var(--op,.7)*.5))}
+  background:rgba(6,10,14,var(--op,.7));border:1px solid rgba(80,120,160,calc(var(--op,.7)*.6));-webkit-backdrop-filter:blur(calc(var(--op,.7)*8px));backdrop-filter:blur(calc(var(--op,.7)*8px));box-shadow:0 10px 30px rgba(0,0,0,calc(var(--op,.7)*.5))}
 #chat[data-pos=links]{left:12px;bottom:44px}#chat[data-pos=rechts]{right:12px;bottom:44px}#chat[data-pos=oben]{right:12px;top:calc(var(--tb) + var(--sb) + 12px)}
 #chat header{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;font-size:13px;color:#c9d6e4}#chat header b{flex:1}#chat header button{width:28px;height:26px;border-radius:6px;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
 #chatLog{flex:1;overflow:auto;padding:0 12px;font:14px/1.35 var(--f);color:#e8eef5}.cm{margin:3px 0;word-break:break-word}.cm b{color:var(--uc)}.cm.sys{color:var(--uc);opacity:.75;font-size:12px}
@@ -292,7 +292,7 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 .gos{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.go.b2b{background:linear-gradient(180deg,#26b7e8,#137aa6)!important}
 .sb.lobb{background:linear-gradient(180deg,#5b2bd1,#341580);border-color:#1d0a4a;color:#fff}
 .deck{display:flex;align-items:center;gap:7px;font:700 13px var(--f);color:#fff;padding:0 6px 0 10px;height:30px;border-radius:15px;background:#0b1117;border:1px solid #223;flex:none}.deck i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
-#lobby{position:fixed;inset:0;z-index:80;background:rgba(3,6,10,.88);backdrop-filter:blur(8px);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 24px}
+#lobby{position:fixed;inset:0;z-index:80;background:rgba(3,6,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 24px}
 .lwrap{max-width:1180px;margin:0 auto}.lwrap>header{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.lwrap h2{margin:0;font:800 30px var(--f);color:#fff;flex:1;letter-spacing:.04em}
 .lmode button{min-height:46px;font-size:17px;padding:0 26px}
 .lgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}@media (max-width:860px){.lgrid{grid-template-columns:1fr}}
@@ -310,6 +310,24 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 .lchat{background:linear-gradient(180deg,#111820,#0a0e13);border:1px solid #1e2a36;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;min-height:420px;max-height:calc(100vh - 120px)}
 #lobLog{flex:1;overflow:auto;font:15px/1.4 var(--f);color:#e8eef5;padding-right:4px}#lobF{display:flex;gap:8px;margin-top:10px}#lobF input{flex:1;min-width:0;height:44px;border-radius:9px;border:1px solid #223;background:#05080b;color:#fff;padding:0 12px;font-size:15px}#lobF .ptt{height:44px;width:48px}
 .rcard.locked{opacity:.5;filter:grayscale(.6)}.rdeck{padding:3px 10px;border-radius:12px;border:1.5px solid var(--uc);color:#fff;font:700 13px var(--f)}
+
+/* ===== Touch-Pads (APC-Belegung) ===== */
+#rPads{margin:4px 0 16px;padding:14px;border-radius:16px;background:linear-gradient(180deg,#15191e,#0a0c0f);border:1px solid #23292f;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;-webkit-user-select:none;user-select:none;touch-action:none}
+#rPads .pgrid{display:grid;grid-template-columns:56px repeat(8,minmax(30px,52px)) 76px;gap:6px;align-items:center;flex:1 1 520px;max-width:720px}
+#rPads .prl{font:700 10px var(--fm);color:#7d8a96;text-transform:uppercase;letter-spacing:.06em;text-align:right;padding-right:4px}
+#rPads .pad{aspect-ratio:1;border-radius:7px;border:1px solid #000;background:#2a2f35;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);cursor:pointer;touch-action:none;transition:transform .05s}
+#rPads .pad.down,#rPads .scn.down,#rPads .trk.down{transform:scale(.92);filter:brightness(1.4)}
+#rPads .scn,#rPads .trk{height:34px;border-radius:7px;border:1px solid #000;background:#20252a;color:#aab6c2;font:700 11px var(--f);cursor:pointer;touch-action:none;white-space:nowrap;overflow:hidden}
+#rPads .scn.lit{background:#1d5a2a;color:#9dffb5;box-shadow:0 0 10px #2f9a49}#rPads .trk.lit{background:#6a1a1a;color:#ffb1b1;box-shadow:0 0 10px #c23030}
+#rPads .blink{animation:recb .5s steps(2) infinite}#rPads .shift{grid-column:span 1;background:#2b2440}
+#rPads .pfaders{display:flex;gap:8px;flex:0 1 auto}
+#rPads .pfd{display:flex;flex-direction:column;align-items:center;gap:6px}#rPads .pfd small{font:600 10px var(--f);color:#7d8a96}
+#rPads .pft{position:relative;width:42px;height:260px;border-radius:10px;background:#0b0d10;border:1px solid #2a3038;overflow:hidden;touch-action:none;cursor:ns-resize}
+#rPads .pft i{position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(0deg,#1b8ec0,#43d1ff);border-top:4px solid #fff}
+#rPads .pft b{position:absolute;left:0;right:0;top:6px;text-align:center;font:700 12px var(--fm);color:#fff;text-shadow:0 1px 2px #000}
+#rPads .pft.down{border-color:#43d1ff}#rPads>p{flex-basis:100%;margin:0;font-size:12px}
+.lhint{margin:6px 0 10px;line-height:1.5}.lhint b{color:#39ff9c;font-family:var(--fm)}
+@media (max-width:700px){#rPads .pgrid{grid-template-columns:40px repeat(8,1fr) 58px;gap:4px}#rPads .pft{height:180px;width:32px}#rPads .scn{font-size:9px}}
 </style>
 </head>
 <body>
@@ -4128,6 +4146,7 @@ const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'];
 function audioInit(){
   const C=window.AudioContext||window.webkitAudioContext;
   try{A.ctx=new C({latencyHint:CFG.latency||'interactive'});}catch(e){A.ctx=new C();}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){} // iPhone: Ton auch bei Lautlos-Schalter
   A.ready=true;
 }
 const gn=v=>{const g=A.ctx.createGain();g.gain.value=v;return g;};
@@ -4465,7 +4484,7 @@ const toWorld=(sx,sy)=>[(sx-V.x)/V.z,(sy-V.y)/V.z];
 const toScreen=(wx,wy)=>[wx*V.z+V.x,wy*V.z+V.y];
 
 /* ================= Oberfläche, Kabel-Grafik, Tribe/H4YMidi, Auto-Kabel, Optionen ================= */
-const APP_VER='3.1',UPD_URL='https://orgoner-de.github.io/wegda/';
+const APP_VER='3.2',UPD_URL='https://orgoner-de.github.io/wegda/';
 const QUALX={spar:0,normal:12,hoch:20,ultra:30};
 const QUAL={spar:{res:.75,desk:'schlicht',shadow:false,gloss:false,glow:false,fps:30,meters:true,tlive:false},normal:{res:1,desk:'holz',shadow:true,gloss:false,glow:true,fps:60,meters:true,tlive:true},
   hoch:{res:1.5,desk:'holz',shadow:true,gloss:true,glow:true,fps:60,meters:true,tlive:true},ultra:{res:2,desk:'holzhq',shadow:true,gloss:true,glow:true,fps:120,meters:true,tlive:true}};
@@ -4848,7 +4867,7 @@ function andAccess(){const B=window.WDS_ANDROID;const acc={inputs:new Map(),outp
 async function hubStart(){if(HUB.acc||HUB.busy)return HUB.acc;HUB.busy=true;
   try{if(window.WDS_ANDROID&&WDS_ANDROID.midiList)HUB.acc=andAccess();
     else if(navigator.requestMIDIAccess){try{HUB.acc=await navigator.requestMIDIAccess({sysex:true});}catch(e){HUB.acc=await navigator.requestMIDIAccess();}}
-    else HUB.err='Dieser Browser hat kein Web-MIDI. Chrome, Edge, das Windows-Programm oder die APK nutzen.';}
+    else HUB.err=/Safari/.test(navigator.userAgent)&&!/Chrome|Android/.test(navigator.userAgent)?'Safari hat kein Web-MIDI. Als Gast nimmst du die Touch-Pads (🎛) – oder Controller am Host anstecken. Auf iPhone/iPad geht echtes MIDI mit der App „Web MIDI Browser“.':'Dieser Browser hat kein Web-MIDI. Chrome, Edge, das Windows-Programm oder die APK nutzen.';}
   catch(e){HUB.err='MIDI wurde nicht erlaubt: '+(e&&e.message||e);}
   HUB.busy=false;if(HUB.acc){HUB.acc.onstatechange=()=>hubRefresh();hubRefresh();}
   HUB.wait.splice(0).forEach(f=>f());if($('#drawer').dataset.kind==='users')renderDrawer();return HUB.acc;}
@@ -4871,6 +4890,7 @@ function hubSync(va,notify=true){if(!HUB.acc)return;let ch=false;
 function hubIn(e){const p=e.currentTarget||e.target,d=e.data;
   HUB.va.forEach(va=>{const v=va.inputs.get(p.id);if(!v)return;const ev={data:d,timeStamp:e.timeStamp,target:v,currentTarget:v,srcElement:v};
     try{v.onmidimessage&&v.onmidimessage(ev);}catch(er){}v._l.forEach(f=>{try{f(ev);}catch(er){}});});
+  if(NET.mode==='client'){const u=userOfPort(p);if(u&&d[0]<0xF0)netSend({t:'midi',d:Array.from(d),pr:u.prof});return;}
   ACTOR=userOfPort(p);try{srvIn(ACTOR,p,d);}finally{ACTOR=null;}}
 function hubRefresh(){if(!HUB.acc)return;const seen=new Map();
   const add=(p,io)=>{const k=keyOf(p),nm=p.devName||p.name;let g=seen.get(k);if(!g){g={key:k,name:nm,ins:[],outs:[],prof:profOf(nm)};seen.set(k,g);}g[io].push(p);if(nm.length<g.name.length)g.name=nm;};
@@ -5000,8 +5020,7 @@ function apcOut(u){if(!u.outs||!u.outs.length)return null;const sc=p=>(/notes|mi
 function apcClear(u){const o=u&&u.prof==='apc'&&apcOut(u);if(!o)return;try{for(let n=0;n<64;n++)o.send([0x90,n,0]);for(let n=100;n<108;n++)o.send([0x90,n,0]);for(let n=112;n<120;n++)o.send([0x90,n,0]);}catch(e){}APCL.cache.clear();}
 const APAL=[[0,0,0,0],[3,255,255,255],[5,255,0,0],[9,255,90,0],[13,255,255,0],[21,0,255,0],[33,0,255,200],[37,0,180,255],[45,0,0,255],[49,140,0,255],[53,255,0,255],[57,255,0,120]];
 function apcCol(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);let best=3,bd=1e9;APAL.slice(1).forEach(([i,R,G,B])=>{const dd=(R-r)**2+(G-g)**2+(B-b)**2;if(dd<bd){bd=dd;best=i;}});return best;}
-function apcLeds(){const now=performance.now();if(now-APCL.last<66)return;APCL.last=now;const mx=mixerDev();if(!mx)return;
-  USR.list.forEach(u=>{if(u.prof!=='apc'||u.target!=='tisch'||!u.online)return;const o=apcOut(u);if(!o)return;const W=new Map();
+function ledMap(u,mx){const W=new Map();
     const db=i=>{const n=PK.get('mt_'+i)||0;return n>0?20*Math.log10(n):-90;};const uc=apcCol(u.col);
     for(let col=0;col<8;col++){const c='c'+(col+1),s=chanSrc(col+1),lv=db(col+1);
       W.set(col,[0x96,mx.p[c+'_m']?5:21,mx.p[c+'_m']?6:1]);
@@ -5010,7 +5029,12 @@ function apcLeds(){const now=performance.now();if(now-APCL.last<66)return;APCL.l
       const here=s&&UI.focus===s.id;W.set(56+col,[here?0x9A:0x96,s?(here?uc:apcCol(TYPES[s.type].col)):0,here?6:2]);
       W.set(100+col,[0x90,mx.p[c+'_s']?1:0,0]);}
     for(let i=0;i<8;i++)W.set(112+i,[0x90,i===7?(CLK.playing?2:1):(i<5?1:0),0]);
-    W.forEach(([st,v],n)=>{const k=u.key+':'+n,val=st*1000+v;if(APCL.cache.get(k)!==val){APCL.cache.set(k,val);try{o.send([st,n,v]);}catch(e){}}});});}
+    return W;}
+function apcLeds(){const now=performance.now();if(now-APCL.last<66)return;APCL.last=now;const mx=mixerDev();if(!mx||NET.mode==='client')return;
+  USR.list.forEach(u=>{if(u.prof!=='apc'||u.target!=='tisch'||!u.online)return;const o=apcOut(u);if(!o)return;
+    ledMap(u,mx).forEach(([st,v],n)=>{const k=u.key+':'+n,val=st*1000+v;if(APCL.cache.get(k)!==val){APCL.cache.set(k,val);try{o.send([st,n,v]);}catch(e){}}});});
+  if(NET.mode==='server')NET.peers.forEach((p,id)=>{if(!p.pads)return;const diff={};let n0=0;ledMap(p.u,mx).forEach(([st,v],n)=>{const k='net'+id+':'+n,val=st*1000+v;if(APCL.cache.get(k)!==val){APCL.cache.set(k,val);diff[n]=[st,v];n0++;}});if(n0)netTo(id,{t:'leds',m:diff});});}
+
 
 /* ---------- Simulierter Benutzer ---------- */
 const SIM={next:0,u:null,tw:new Map()};
@@ -5431,6 +5455,7 @@ function lobbySrvMsg(id,p,m){
   if(m.t==='ready'){p.ready=!!m.r;chatSys(p.u.name+(p.ready?' ist bereit ✓':' ist nicht mehr bereit'),p.u.col);lobbySend();return true;}
   if(m.t==='prof'){const u=p.u;if(m.n)u.name=String(m.n).slice(0,20);if(m.c)u.col=m.c;if(m.z)u.zone=m.z==='R'?'R':'L';renderUsers();presence(u);DEV.forEach(d=>{if(d.own===u.key)ownMark(d,u);});netUsers();lobbySend();return true;}
   if(m.t==='pass'){if(LOB.deck&&LOB.deck.id===id)deckNext();return true;}
+  if(m.t==='midi'){padSrv(id,p,m);return true;}
   return false;}
 /* Rechte der Gäste */
 function mayGuest(id,d){if(!LOB.started&&NET.mode==='server')return '';const own=d.own==='net:'+id,swap=LOB.opts.swap;
@@ -5457,6 +5482,7 @@ function lobbyCliMsg(m){
   if(m.t==='lobby'){const was=LOB.st&&LOB.st.started;LOB.st=m;const me=m.players.find(x=>x.n===NET.meU.name);if(me)Object.assign(NET.meU,{col:me.c,zone:me.z});
     if(m.started&&!was){lobbyClose();remoteOpen();}lobbyRender();deckBar();remoteHead();remoteRender();return true;}
   if(m.t==='start'){lobbyClose();remoteOpen();toast('Los geht\'s – B2B läuft',2500);return true;}
+  if(m.t==='leds'){padLeds(m.m);return true;}
   if(m.t==='deck'){if(LOB.st)LOB.st.deck=m.d;deckBar();remoteHead();remoteRender();return true;}
   return false;}
 
@@ -5531,7 +5557,61 @@ function lobbyInit(){Object.entries({lobMode:'single'}).forEach(([k,v])=>{if(CFG
   const rr=remoteRender;remoteRender=function(){rr();const s=NET.state;if(!s)return;$$('#rGrid .rcard').forEach(c=>{const d=s.devs.find(x=>x.id===c.dataset.id);if(!d)return;const ok=guestMay(d);c.classList.toggle('locked',!ok);c.querySelectorAll('input,button[data-b]').forEach(i=>i.disabled=!ok);});};
   const rh=remoteHead;remoteHead=function(){rh();const h=$('#rHead');if(!h||!LOB.st)return;const d=LOB.st.deck;if(d){const x=document.createElement('span');x.className='rdeck';x.style.setProperty('--uc',d.c);x.innerHTML=`🎧 ${esc(d.n)}${d.left!=null?' · noch '+d.left+' T.':''}`;h.appendChild(x);}
     if(!$('#rLob')){const b=document.createElement('button');b.className='tb';b.id='rLob';b.textContent='🎮 Lobby';b.onclick=lobbyOpen;const rb=$('#remote .rbtn');if(rb)rb.prepend(b);}};}
-boot();srvInit();clubInit();lobbyInit();
+
+/* ================= MIDI übers Netz: Touch-Pads (APC-Belegung) für Safari & Co., echte Gast-Controller, LEDs zurück ================= */
+/* ---------- Server: MIDI eines Gastes ausführen ---------- */
+function padSrv(id,p,m){const d=m.d;if(!Array.isArray(d)||d.length<2)return;p.pads=true;const mx=mixerDev();if(!mx)return;
+  const why=mayGuest(id,mx);if(why){if(performance.now()-(p._mw||0)>2500){p._mw=performance.now();netTo(id,{t:'err',x:why});}return;}
+  ACTOR=p.u;try{apcIn(p.u,d.map(x=>x&255));}finally{ACTOR=null;}}
+
+/* ---------- Gast: LED-Farben vom Server ---------- */
+const PADS={led:{},open:false,shift:false};
+const BRI=[.12,.25,.5,.65,.75,.9,1];
+function apcRgb(v){const e=APAL.find(x=>x[0]===v);if(e)return [e[1],e[2],e[3]];if(!v)return [0,0,0];const h=(v*37)%360;return [Math.round(128+127*Math.cos(h/57.3)),Math.round(128+127*Math.cos((h-120)/57.3)),Math.round(128+127*Math.cos((h+120)/57.3))];}
+function padLeds(m){Object.entries(m).forEach(([n,v])=>{PADS.led[n]=v;padPaint(+n);});
+  // echter APC am Gast-Gerät bekommt dieselben LEDs
+  USR.list.forEach(u=>{if(u.prof!=='apc'||!u.online)return;const o=apcOut(u);if(!o)return;Object.entries(m).forEach(([n,[st,v]])=>{try{o.send([st,+n,v]);}catch(e){}});});}
+function padPaint(n){const el=document.querySelector(`#rPads [data-n="${n}"]`);if(!el)return;const L=PADS.led[n];if(!L){el.style.background='';el.classList.remove('lit','blink');return;}const [st,v]=L;
+  if(n>=100){el.classList.toggle('lit',v>0);el.classList.toggle('blink',v===2);return;}
+  const ch=st&15,[r,g,b]=apcRgb(v),k=ch<=6?BRI[ch]:1;el.classList.toggle('blink',ch>=7);el.classList.toggle('lit',v>0);
+  el.style.background=v?`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`:'';el.style.boxShadow=v&&k>.6?`0 0 14px rgba(${r},${g},${b},.55)`:'';}
+const padSend=d=>netSend({t:'midi',d,pr:'apc'});
+
+/* ---------- Gast: Touch-Pad-Controller ---------- */
+const ROWL=['Stumm','Pegel','Pegel','Pegel','Pegel','Echo','Hall','Springen'],SCNL=['Kabel 1','Kabel 2','Kabel 3','Kabel 4','Kabel 5','Aufräumen','Übersicht','▶ / ■'];
+function padsOpen(on){PADS.open=on;const P=$('#rPads');if(!P)return;P.hidden=!on;$('#rPadB').classList.toggle('on',on);if(!on)return;
+  let g='';for(let r=7;r>=0;r--){g+=`<span class="prl">${ROWL[r]}</span>`;for(let c=0;c<8;c++){const n=r*8+c;g+=`<button class="pad" data-n="${n}"></button>`;}g+=`<button class="scn" data-n="${112+(7-r)}">${SCNL[7-r]}</button>`;}
+  g+=`<span class="prl">Solo</span>`;for(let c=0;c<8;c++)g+=`<button class="trk" data-n="${100+c}">${c+1}</button>`;g+=`<button class="trk shift" data-n="122">Shift</button>`;
+  let f='';for(let i=0;i<9;i++)f+=`<div class="pfd" data-cc="${48+i}"><div class="pft"><i></i><b></b></div><small>${i<8?'Kanal '+(i+1):'Master'}</small></div>`;
+  P.innerHTML=`<div class="pgrid">${g}</div><div class="pfaders">${f}</div><p class="dim">APC-mini-Belegung · Pads schicken MIDI über das Netz an den Server, die Farben kommen von dort zurück.</p>`;
+  Object.keys(PADS.led).forEach(n=>padPaint(+n));
+  P.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n;b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(x){}b.classList.add('down');padSend([0x90,n,127]);if(navigator.vibrate)navigator.vibrate(8);};
+    const up=()=>{if(!b.classList.contains('down'))return;b.classList.remove('down');padSend([0x80,n,0]);};b.onpointerup=up;b.onpointercancel=up;});
+  // Fader: Ziehen auf ganzer Höhe, Wert sofort – ohne Browser-Schieberegler (läuft gleich auf Safari, Android, PC)
+  P.querySelectorAll('.pfd').forEach(f=>{const cc=+f.dataset.cc,t=f.querySelector('.pft'),i=t.querySelector('i'),bv=t.querySelector('b');let last=-1,lt=0;
+    const set=y=>{const r=t.getBoundingClientRect(),v=Math.round(clamp(1-(y-r.top)/r.height,0,1)*127);i.style.height=(v/127*100)+'%';bv.textContent=Math.round(v/127*100);
+      const now=performance.now();if(v!==last&&(now-lt>28||v===0||v===127)){last=v;lt=now;padSend([0xB0,cc,v]);}};
+    t.onpointerdown=e=>{e.preventDefault();try{t.setPointerCapture(e.pointerId);}catch(x){}t.classList.add('down');set(e.clientY);};t.onpointermove=e=>{if(t.classList.contains('down'))set(e.clientY);};
+    t.onpointerup=t.onpointercancel=e=>{t.classList.remove('down');set(e.clientY);};});
+  padFaders();}
+function padFaders(){const s=NET.state;if(!s||!PADS.open)return;const mx=s.devs.find(d=>d.type==='mixer');if(!mx)return;
+  $$('#rPads .pfd').forEach(f=>{const cc=+f.dataset.cc,t=f.querySelector('.pft');if(t.classList.contains('down'))return;const v=cc===56?mx.p.master:mx.p['c'+(cc-47)+'_fad'];if(v==null)return;t.querySelector('i').style.height=v+'%';t.querySelector('b').textContent=Math.round(v);});}
+
+/* ---------- Beitritt aus dem Browser: Seite kommt vom Host im WLAN ---------- */
+const LANPAGE=location.protocol==='http:'&&!!location.port&&!window.WDS_NET;
+function padsInit(){
+  // Gast-Ansicht: Pad-Knopf und Bereich ergänzen
+  const ro=remoteOpen;remoteOpen=function(){ro();const rb=$('#remote .rbtn');if(rb&&!$('#rPadB')){const b=document.createElement('button');b.className='tb';b.id='rPadB';b.textContent='🎛 Pads';b.onclick=()=>padsOpen(!PADS.open);rb.prepend(b);}
+    if(!$('#rPads')){const P=document.createElement('div');P.id='rPads';P.hidden=true;$('#remote header').after(P);}if(PADS.open)padsOpen(true);};
+  const rr=remoteRender;remoteRender=function(){rr();padFaders();};
+  if(LANPAGE){const g=$('#goB2B');if(g)g.textContent='🎧🎧 Raum beitreten';const p=$('#start p');if(p)p.textContent='Du bist im WLAN-Raum von '+location.hostname+'. Tippe auf „Raum beitreten“ – Chat, Pult-Wechsel und Touch-Pads laufen direkt im Browser.';
+    $('#goB2B').onclick=()=>{$('#goBtn').click();CFG.lobMode='b2b';lobbyOpen();if(NET.mode!=='client')netConnect(location.host);};}
+  // Lobby: Hinweise für Browser-Gäste und Adresse zum Öffnen
+  const lr=lobbyRender;lobbyRender=function(){lr();const L=$('#lobby');if(!L||!LOB.open)return;
+    if(NET.mode==='server'){const ip=$('#lobby .ips');if(ip&&!ip.dataset.x){ip.dataset.x=1;ip.insertAdjacentHTML('afterend',`<p class="dim lhint">📱 iPhone, iPad, Mac, Laptop ohne App: im selben WLAN im Browser öffnen → <b>${(NET.ips||[]).map(i=>'http://'+esc(i)+':'+CFG.netPort).join(' · ')}</b></p>`);}}
+    if(NET.mode==='aus'&&(CFG.lobMode||'single')==='b2b'){const c=$('#lobby .lcard');if(c&&!canNet())c.insertAdjacentHTML('beforeend',LANPAGE?`<button class="tb on big" id="lbRe">Neu verbinden</button>`:`<p class="dim">Safari &amp; andere Browser: öffne im WLAN die Adresse, die der Host in seiner Lobby anzeigt (http://…:7777). Dann geht's direkt los – mit Touch-Pads statt Kabel-MIDI.</p>`);
+      const re=$('#lbRe');if(re)re.onclick=()=>{netConnect(location.host);lobbyRender();};}};}
+boot();srvInit();clubInit();lobbyInit();padsInit();
 
 }
 </script>
