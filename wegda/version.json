@@ -1,19 +1,17 @@
 {
- "version": "3.0",
+ "version": "3.1",
  "date": "2026-12-04",
  "html": "index.html",
  "exe": "WegDaStudio3-Setup.exe",
- "exeMin": "3.0",
+ "exeMin": "3.1",
  "apk": "WegDaStudio.apk",
- "apkMin": "3.0",
+ "apkMin": "3.1",
  "notes": [
-  "Musik-Namen mit Würfel, du am Server bist selbst Spieler (Host)",
-  "Jeder Benutzer: bis zu 4 gleiche Elemente, insgesamt 16 – mit Namensschild, landen in seiner Zone",
-  "Skill-Level, Spielzeit, Spezial-Aktionen (Double Stretch, Fader-Wurf, Pad-Gewitter, Break-Meister) – mehr Präsenz auf dem Tisch",
-  "Comic-Sprechblasen, die zerfallen · Text-Chat und Funk (Sprachchat), Platz und Transparenz einstellbar",
-  "Server-Leiste mit Latenz-Balken (Audio, Netz, Bild), Menschenclub: Gut drauf, Gepöbel, Einfach Hardtekk",
-  "ALL RESET mit Sound · Spieler-Reset mit Zufallsfarben · Raum gleitet animiert und pulsiert im Takt",
-  "Netz: Windows-Programm öffnet den Server, Android-App und Windows-Programm treten als Gast bei (gleiche Version)",
-  "Android-App auf aktuellem Stand (Ziel-API 34), gleiche Signatur – installiert sich über 2.0"
+  "Lobby mit Single- und B2B-Modus (🎮 Lobby in der Server-Leiste oder gleich beim Start)",
+  "B2B: Raum eröffnen oder Räume im WLAN automatisch finden – Handy↔PC und Handy↔Handy",
+  "Android-App hat jetzt eigenes Netz (kein Browser-Fehler mehr) und kann selbst Raum-Host sein",
+  "Lobby-Chat und Funk, Profil (Name, Farbe, Zone), Bereit-Status, Ping je Spieler",
+  "Host-Einstellungen für alle sichtbar: Pult-Wechsel (frei, 8/16/32 Takte, per Übergabe), Gäste-Rechte, ALL RESET, Menschenclub, max. Spieler",
+  "Pult-Anzeige mit Restakten und Übergeben-Knopf, gesperrte Regler beim Gast gut sichtbar"
  ]
 }

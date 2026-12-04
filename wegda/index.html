@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="wds-version" content="3.0">
+<meta name="wds-version" content="3.1">
 <title>Weg da Studio 3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -287,6 +287,29 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 @media (max-width:900px){.lat s{width:34px}.crowd input{width:54px}#chat{height:36vh}}
 @media (pointer:coarse){.sb{height:34px}}
 #uchips.many .uchip span{display:none}#uchips.many .uchip{padding:0 3px}#uchips{max-width:28vw}
+
+/* ===== Lobby ===== */
+.gos{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.go.b2b{background:linear-gradient(180deg,#26b7e8,#137aa6)!important}
+.sb.lobb{background:linear-gradient(180deg,#5b2bd1,#341580);border-color:#1d0a4a;color:#fff}
+.deck{display:flex;align-items:center;gap:7px;font:700 13px var(--f);color:#fff;padding:0 6px 0 10px;height:30px;border-radius:15px;background:#0b1117;border:1px solid #223;flex:none}.deck i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
+#lobby{position:fixed;inset:0;z-index:80;background:rgba(3,6,10,.88);backdrop-filter:blur(8px);overflow:auto;padding:max(12px,env(safe-area-inset-top,0px)) 12px 24px}
+.lwrap{max-width:1180px;margin:0 auto}.lwrap>header{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.lwrap h2{margin:0;font:800 30px var(--f);color:#fff;flex:1;letter-spacing:.04em}
+.lmode button{min-height:46px;font-size:17px;padding:0 26px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}@media (max-width:860px){.lgrid{grid-template-columns:1fr}}
+.lcard{background:linear-gradient(180deg,#111820,#0a0e13);border:1px solid #1e2a36;border-radius:16px;padding:16px;margin-bottom:14px;color:#e8eef5}.lcard h3{margin:0 0 6px;font:800 22px var(--f)}.lcard p{color:#9fb2c8;margin:6px 0 12px;line-height:1.4}
+.lsec{font:700 12px var(--fm);letter-spacing:.14em;color:#4fd2ff;text-transform:uppercase;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid #4fd2ff;border-top-color:transparent;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.lrow2{display:flex;gap:8px;margin:8px 0}.lrow2 input{flex:1;min-width:0;height:46px;font-size:16px}
+.lroom{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0d141b;border:1px solid #1e2a36;margin:6px 0}.lroom span{flex:1;display:flex;flex-direction:column}.lroom small{color:#8aa0b5}.lroom u{color:#ff8a8a;text-decoration:none}
+.lpl{display:flex;flex-direction:column;gap:6px}.lp{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#0d141b;border-left:4px solid var(--uc)}
+.lp i{width:38px;height:38px;flex:none;border-radius:50%;background:var(--uc);color:#05070a;display:grid;place-items:center;font:800 14px var(--f);font-style:normal}.lp span{flex:1;display:flex;flex-direction:column;min-width:0}.lp small{color:#8aa0b5}
+.lp em{font-style:normal;font:700 12px var(--f);color:#ffb13c}.lp em.ok{color:#39ff9c}
+.lprof{display:flex;flex-direction:column;gap:10px}.lprof .lnm input{height:46px;font-size:18px;font-weight:700}
+.lopt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #18222c}.lopt b{color:#e8eef5}.lopt select{min-width:170px;height:38px}
+.lbtns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.lchat{background:linear-gradient(180deg,#111820,#0a0e13);border:1px solid #1e2a36;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;min-height:420px;max-height:calc(100vh - 120px)}
+#lobLog{flex:1;overflow:auto;font:15px/1.4 var(--f);color:#e8eef5;padding-right:4px}#lobF{display:flex;gap:8px;margin-top:10px}#lobF input{flex:1;min-width:0;height:44px;border-radius:9px;border:1px solid #223;background:#05080b;color:#fff;padding:0 12px;font-size:15px}#lobF .ptt{height:44px;width:48px}
+.rcard.locked{opacity:.5;filter:grayscale(.6)}.rdeck{padding:3px 10px;border-radius:12px;border:1.5px solid var(--uc);color:#fff;font:700 13px var(--f)}
 </style>
 </head>
 <body>
@@ -313,6 +336,8 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 </div>
 <div id="sbar">
   <span id="srvS" class="srvs"><i></i>Server lokal</span>
+  <button class="sb lobb" id="bLob" title="Lobby: Single oder B2B">🎮 Lobby</button>
+  <span id="deckS" class="deck" hidden></span>
   <div class="lat" title="Latenz: Audio · Netz · Bild"><span id="latA"><b>Audio</b><s></s><em>–</em></span><span id="latN"><b>Netz</b><s></s><em>–</em></span><span id="latF"><b>Bild</b><s></s><em>–</em></span><small>ms</small></div>
   <div class="crowd" title="Menschenclub"><label title="Gut drauf">😀<input type="range" id="crG" min="0" max="100"></label><label title="Massenschlägerei &amp; Gepöbel">👊<input type="range" id="crB" min="0" max="100"></label><label title="Einfach Hardtekk">🔊<input type="range" id="crT" min="0" max="100"></label></div>
   <span class="spacer"></span>
@@ -334,7 +359,8 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 <div id="chat" hidden><header><b>💬 Chat</b><button id="chatP" title="Platz wechseln">⇆</button><button id="chatX" title="Ausblenden">✕</button></header><div id="chatLog"></div>
   <form id="chatF"><select id="chatAs" title="Wer schreibt"></select><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Nachricht … (Enter)"><button type="button" class="ptt" title="Funk halten">🎙</button></form></div>
 <div id="remote" hidden></div>
-<div id="start"><div class="box"><h1>Weg da Studio 3</h1><p>Tribe 16, H4YMidi und das Mischpult laufen. Steck deine Controller an – jedes Gerät meldet sich mit Name, Farbe und Zone an.</p><button class="go" id="goBtn">Serverraum betreten</button><small>Leertaste startet alles im Takt von Tribe 16</small></div></div>
+<div id="lobby" hidden></div>
+<div id="start"><div class="box"><h1>Weg da Studio 3</h1><p>Tribe 16, H4YMidi und das Mischpult laufen. Steck deine Controller an – jedes Gerät meldet sich mit Name, Farbe und Zone an.</p><div class="gos"><button class="go" id="goBtn">🎧 Single</button><button class="go b2b" id="goB2B">🎧🎧 B2B-Lobby</button></div><small>Leertaste startet alles im Takt von Tribe 16</small></div></div>
 <script type="text/plain" id="h4ysrc"><!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -4439,7 +4465,7 @@ const toWorld=(sx,sy)=>[(sx-V.x)/V.z,(sy-V.y)/V.z];
 const toScreen=(wx,wy)=>[wx*V.z+V.x,wy*V.z+V.y];
 
 /* ================= Oberfläche, Kabel-Grafik, Tribe/H4YMidi, Auto-Kabel, Optionen ================= */
-const APP_VER='3.0',UPD_URL='https://orgoner-de.github.io/wegda/';
+const APP_VER='3.1',UPD_URL='https://orgoner-de.github.io/wegda/';
 const QUALX={spar:0,normal:12,hoch:20,ultra:30};
 const QUAL={spar:{res:.75,desk:'schlicht',shadow:false,gloss:false,glow:false,fps:30,meters:true,tlive:false},normal:{res:1,desk:'holz',shadow:true,gloss:false,glow:true,fps:60,meters:true,tlive:true},
   hoch:{res:1.5,desk:'holz',shadow:true,gloss:true,glow:true,fps:60,meters:true,tlive:true},ultra:{res:2,desk:'holzhq',shadow:true,gloss:true,glow:true,fps:120,meters:true,tlive:true}};
@@ -5150,7 +5176,7 @@ function chatAdd(u,text,sys){const m={n:u?u.name:'',c:u?u.col:'#9fb2c8',t:String
 function chatSys(t,c){chatAdd({name:'',col:c||'#9fb2c8'},t,true);}
 function chatSay(u,text,fromNet){text=String(text||'').trim();if(!text)return;chatAdd(u,text);bubble(u,text);if(u)gainXP(u,2);
   if(CFG.tts&&!fromNet&&/^\//.test(text)===false&&text.length<80&&CFG.ttsAll)speak(text);if(NET.mode==='server')netAll({t:'chat',n:u?u.name:'',c:u?u.col:'',x:text});}
-function chatRender(append){const L=$('#chatLog');if(!L)return;L.innerHTML=CHAT.log.slice(-50).map(m=>m.sys?`<div class="cm sys" style="--uc:${m.c}">${esc(m.t)}</div>`:`<div class="cm" style="--uc:${m.c}"><b>${esc(m.n)}</b> ${esc(m.t)}</div>`).join('');L.scrollTop=L.scrollHeight;
+function chatRender(append){const L=$('#chatLog');if(!L)return;const LL=$('#lobLog');if(LL){LL.innerHTML=CHAT.log.slice(-60).map(m=>m.sys?`<div class="cm sys" style="--uc:${m.c}">${esc(m.t)}</div>`:`<div class="cm" style="--uc:${m.c}"><b>${esc(m.n)}</b> ${esc(m.t)}</div>`).join('');LL.scrollTop=LL.scrollHeight;}L.innerHTML=CHAT.log.slice(-50).map(m=>m.sys?`<div class="cm sys" style="--uc:${m.c}">${esc(m.t)}</div>`:`<div class="cm" style="--uc:${m.c}"><b>${esc(m.n)}</b> ${esc(m.t)}</div>`).join('');L.scrollTop=L.scrollHeight;
   const sel=$('#chatAs');if(sel){const v=sel.value;const opts=USR.list.filter(u=>u.virt&&u.prof==='host'||!u.virt&&!u.sim);sel.innerHTML=opts.map(u=>`<option value="${esc(u.key)}">${esc(u.name)}</option>`).join('');if(v&&opts.some(u=>u.key===v))sel.value=v;}}
 function chatApply(){const c=$('#chat');c.dataset.pos=CFG.chatPos;c.style.setProperty('--op',CFG.chatOp/100);c.hidden=!CFG.chatOn;$('#bChat').classList.toggle('on',!!CFG.chatOn);}
 function speak(t){try{if(!window.speechSynthesis)return;const s=new SpeechSynthesisUtterance(t);s.lang='de-DE';s.rate=1.05+Math.random()*.2;s.pitch=.7+Math.random()*.6;const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));if(v.length)s.voice=pickR(v);s.volume=Math.min(1,CFG.crowdVol/100+.2);speechSynthesis.speak(s);}catch(e){}}
@@ -5262,38 +5288,40 @@ function netUsers(){netAll({t:'users',l:USR.list.map(u=>({n:u.name,c:u.col,z:u.z
 function netStateObj(){const keep=(d,k,v)=>k!=='seq'&&k!=='own'&&(typeof v==='boolean'||(typeof v==='number'&&!!PM[k.replace(/^c\d_/,'')]));
   return {devs:[...DEV.values()].filter(d=>d.type!=='tribe'&&d.type!=='h4y').map(d=>{const p={};Object.entries(d.p).forEach(([k,v])=>{if(keep(d,k,v))p[k]=v;});const o=d.own&&USR.list.find(u=>u.key===d.own);return {id:d.id,type:d.type,n:TYPES[d.type].n,c:TYPES[d.type].col,o:o?o.name:'',oc:o?o.col:'',ok:d.own||'',p};}),
     play:CLK.playing,bpm:Math.round(clockBpm()),crowd:[CFG.crowdGood,CFG.crowdBrawl,CFG.crowdTekk],types:Object.entries(TYPES).filter(([t,T])=>!T.single).map(([t,T])=>[t,T.n])};}
-async function netServe(on){if(!window.WDS_NET){toast('Server im Netz geht im Windows-Programm');return;}
-  if(!on){WDS_NET.serve(false);NET.mode='aus';NET.peers.forEach(p=>logoutUser(p.u));NET.peers.clear();clearInterval(NET.iv);latUpdate();renderDrawer();return;}
+async function netServe(on){if(!window.WDS_NET){toast('Raum eröffnen geht in der Android-App und im Windows-Programm');return;}
+  if(!on){WDS_NET.serve(false);if(WDS_NET.beacon)WDS_NET.beacon('');LOB.started=false;LOB.deck=null;NET.mode='aus';NET.peers.forEach(p=>logoutUser(p.u));NET.peers.clear();clearInterval(NET.iv);latUpdate();renderDrawer();return;}
   const r=JSON.parse(WDS_NET.serve(true,CFG.netPort)||'{}');if(r.err){toast('Server: '+r.err,4000);return;}NET.mode='server';NET.addr=(r.ips||[])[0]?(r.ips[0]+':'+r.port):'Port '+r.port;NET.ips=r.ips||[];
-  chatSys('Server offen: '+(NET.ips.map(i=>i+':'+r.port).join(' · ')||'Port '+r.port));clearInterval(NET.iv);NET.iv=setInterval(()=>{if(NET.mode!=='server'||!NET.peers.size)return;const s=JSON.stringify(netStateObj());if(s!==NET.lastState){NET.lastState=s;netAll({t:'state',s:JSON.parse(s)});}},350);latUpdate();renderDrawer();}
+  beaconSet();chatSys('Raum offen: '+(NET.ips.map(i=>i+':'+r.port).join(' · ')||'Port '+r.port));clearInterval(NET.iv);NET.iv=setInterval(()=>{if(NET.mode!=='server'||!NET.peers.size)return;const s=JSON.stringify(netStateObj());if(s!==NET.lastState){NET.lastState=s;netAll({t:'state',s:JSON.parse(s)});}},350);latUpdate();renderDrawer();}
 function netEvent(ev){const {type,id}=ev;let m=null;try{m=ev.data?JSON.parse(ev.data):null;}catch(e){}
-  if(NET.mode==='server'){if(type==='close'){const p=NET.peers.get(id);if(p){chatSys(p.u.name+' hat den Server verlassen',p.u.col);logoutUser(p.u);NET.peers.delete(id);netUsers();}return;}
+  if(NET.mode==='server'){if(type==='close'){const p=NET.peers.get(id);if(p){chatSys(p.u.name+' hat den Raum verlassen',p.u.col);logoutUser(p.u);NET.peers.delete(id);netUsers();if(LOB.deck&&LOB.deck.id===id)deckNext();lobbySend();}return;}
     if(type!=='msg'||!m)return;let p=NET.peers.get(id);
-    if(m.t==='hello'){if(m.v!==APP_VER){netTo(id,{t:'err',x:`Andere Version: Server ${APP_VER}, du ${m.v}. Bitte beide auf denselben Stand bringen (Update-Knopf).`});return;}
-      const u={key:'net:'+id,name:String(m.n||musicName()).slice(0,18),col:m.c||freeCol(),zone:m.z==='R'?'R':'L',target:'tisch',follow:true,learn:{},prof:'net',ins:[],outs:[],online:true,sim:false,virt:true,netId:id,at:null,lastAct:0,stats:m.st||null};
-      USR.list.push(u);stInit(u);mkPuck(u);renderUsers();presence(u);NET.peers.set(id,{u,ping:0});chatSys(u.name+' ist als Gast da',u.col);bubble(u,'Moin!','');
-      netTo(id,{t:'welcome',v:APP_VER,me:{n:u.name,c:u.col,z:u.zone},s:netStateObj(),log:CHAT.log.slice(-20)});netUsers();return;}
+    if(m.t==='hello'){if(NET.peers.size>=LOB.opts.max-1){netTo(id,{t:'err',x:'Der Raum ist voll ('+LOB.opts.max+' Spieler)'});return;}if(m.v!==APP_VER){netTo(id,{t:'err',x:`Andere Version: Server ${APP_VER}, du ${m.v}. Bitte beide auf denselben Stand bringen (Update-Knopf).`});return;}
+      const u={key:'net:'+id,name:String(m.n||musicName()).slice(0,18),col:(m.c&&!USR.list.some(x=>x.col===m.c))?m.c:freeCol(),zone:(m.z==='R'?'R':'L')===HOST.u.zone&&NET.peers.size===0?(HOST.u.zone==='L'?'R':'L'):(m.z==='R'?'R':'L'),target:'tisch',follow:true,learn:{},prof:'net',ins:[],outs:[],online:true,sim:false,virt:true,netId:id,at:null,lastAct:0,stats:m.st||null};
+      USR.list.push(u);stInit(u);mkPuck(u);renderUsers();presence(u);NET.peers.set(id,{u,ping:0,dev:m.dev||'web',ready:false});chatSys(u.name+' ist im Raum ('+({apk:'📱 App',pc:'💻 PC'}[m.dev]||'🌐')+')',u.col);bubble(u,'Moin!','');
+      netTo(id,{t:'welcome',v:APP_VER,me:{n:u.name,c:u.col,z:u.zone},s:netStateObj(),log:CHAT.log.slice(-20)});netUsers();lobbySend();return;}
     if(!p)return;const u=p.u;
     if(m.t==='ping'){p.ping=m.rtt||p.ping;netTo(id,{t:'pong',ts:m.ts,lat:Math.round(LAT.a)});return;}
     if(m.t==='chat'){chatSay(u,m.x);return;}
     if(m.t==='voice'){voicePlay(u,m.b,m.m,m.d);return;}
-    if(m.t==='set'){const d=DEV.get(m.id);if(!d||!(m.k in d.p))return;if(d.own&&d.own!==u.key&&CFG.netOwnOnly)return netTo(id,{t:'err',x:'Das Element gehört '+(USR.list.find(x=>x.key===d.own)||{}).name});ACTOR=u;setPU(d,m.k,m.v);touch(u,d,pmOf(m.k)[2]);ACTOR=null;Store.later();return;}
+    if(m.t==='set'){const d=DEV.get(m.id);if(!d||!(m.k in d.p))return;const why=mayGuest(id,d);if(why)return netTo(id,{t:'err',x:why});ACTOR=u;setPU(d,m.k,m.v);touch(u,d,pmOf(m.k)[2]);ACTOR=null;Store.later();return;}
     if(m.t==='add'){if(!TYPES[m.ty])return;const why=canAdd(m.ty,u);if(why)return netTo(id,{t:'err',x:why});insertDev(m.ty,null,u);return;}
     if(m.t==='rm'){const d=DEV.get(m.id);if(d&&d.own===u.key){Store.push();rmDev(d.id);}return;}
     if(m.t==='play'){CLK.playing?clockStop():clockStart();return;}
-    if(m.t==='reset'){if(CFG.netReset)allReset(u);return;}
-    if(m.t==='crowd'){[CFG.crowdGood,CFG.crowdBrawl,CFG.crowdTekk]=m.v.map(x=>clamp(+x||0,0,100));crowdBar();return;}
+    if(m.t==='reset'){if(CFG.netReset&&LOB.opts.reset)allReset(u);else netTo(id,{t:'err',x:'ALL RESET ist für Gäste aus'});return;}
+    if(lobbySrvMsg(id,p,m))return;
+    if(m.t==='crowd'){if(!LOB.opts.crowd)return;[CFG.crowdGood,CFG.crowdBrawl,CFG.crowdTekk]=m.v.map(x=>clamp(+x||0,0,100));crowdBar();return;}
     return;}
   if(NET.mode==='client'&&type==='err'){toast('Netz: '+(ev.data||'Fehler'),3500);return;}
-  if(NET.mode==='client'){if(type==='close'){NET.mode='aus';$('#remote').hidden=true;toast('Verbindung zum Server getrennt',3000);latUpdate();return;}
-    if(type==='open'){netSend({t:'hello',v:APP_VER,n:NET.meU.name,c:NET.meU.col,z:NET.meU.zone});return;}
+  if(NET.mode==='client'){if(type==='close'){NET.mode='aus';$('#remote').hidden=true;LOB.st=null;toast('Verbindung zum Raum getrennt',3000);latUpdate();lobbyRender();return;}
+    if(type==='open'){netSend({t:'hello',v:APP_VER,n:NET.meU.name,c:NET.meU.col,z:NET.meU.zone,dev:window.WDS_NETA?'apk':window.WDS_HOST?'pc':'web'});return;}
     if(!m)return;if(m.t==='err'){toast(m.x,4500);return;}
-    if(m.t==='welcome'){NET.state=m.s;Object.assign(NET.meU,{name:m.me.n,col:m.me.c,zone:m.me.z});(m.log||[]).forEach(x=>CHAT.log.push(x));remoteOpen();return;}
+    if(m.t==='welcome'){NET.state=m.s;Object.assign(NET.meU,{name:m.me.n,col:m.me.c,zone:m.me.z});(m.log||[]).forEach(x=>CHAT.log.push(x));chatRender();lobbyRender();return;}
     if(m.t==='state'){NET.state=m.s;remoteRender();return;}
     if(m.t==='users'){NET.users=m.l;remoteHead();return;}
     if(m.t==='chat'){chatAdd({name:m.n,col:m.c},m.x);return;}
     if(m.t==='voice'){voicePlay({name:m.n,col:m.c},m.b,m.m,m.d);return;}
     if(m.t==='pong'){NET.ping=performance.now()-m.ts;NET.srvLat=m.lat;latUpdate();return;}
+    if(lobbyCliMsg(m))return;
     if(m.t==='fx'&&m.k==='reset'){toast(m.n+' drückt ALL RESET',2500);return;}}}
 function netConnect(addr){addr=String(addr||'').trim();if(!addr)return;if(!/:\d+$/.test(addr))addr+=':'+CFG.netPort;const url='ws://'+addr;NET.addr=addr;NET.mode='client';
   const h=HOST.u;NET.meU={name:h?h.name:musicName(),col:h?h.col:'#00e5ff',zone:h?h.zone:'L',key:'me'};CFG.netLast=addr;saveCfg();
@@ -5378,11 +5406,132 @@ function clubInit(){Object.entries({chatOn:true,chatPos:'links',chatOp:70,bubble
   $('#chatX').onclick=()=>{CFG.chatOn=false;saveCfg();chatApply();};$('#chatP').onclick=()=>{const L=['links','rechts','oben'];CFG.chatPos=L[(L.indexOf(CFG.chatPos)+1)%3];saveCfg();chatApply();};
   chatApply();chatSys('Willkommen im Serverraum, '+HOST.u.name+'!',HOST.u.col);chatRender();
   if(window.__wds)Object.assign(window.__wds,{insertDev,setP,tidy,applyState,USR,allReset,playerReset,NET,chatSay,HOST,netServe,netConnect,netSend});
-  if(window.WDS_NET)WDS_NET.on(netEvent);
   setInterval(()=>{crowdTick();},100);setInterval(()=>{latUpdate();if($('#drawer').dataset.kind==='users'&&$('#drawer').classList.contains('open')){$$('.ustat small').forEach((e,i)=>{const u=USR.list[i];if(u)e.textContent=`${u.stats.xp} XP · ${u.stats.acts} Aktionen · Spielzeit ${fmtT(playMs(u))}`;});}},500);
   setInterval(()=>{USR.list.forEach(u=>{if(u.stats){u.stats.play=playMs(u);u.t0=performance.now();}});saveUsers();},30000);
   setInterval(()=>{if(SIM.u&&CLK.playing&&Math.random()<.18)chatSay(SIM.u,pickR(['Gleich kommt der Break','Mehr Bass!','Filter auf!','Jawoll, das knallt','Wer dreht da am Hall?','777!']));},4000);}
-boot();srvInit();clubInit();
+
+/* ================= Lobby: Single- und B2B-Modus · Räume im WLAN · Chat · Bereit · Optionen · Pult-Wechsel ================= */
+/* Android-App: Netz läuft nativ (WDS_NETA), damit ws:// im WLAN funktioniert */
+if(!window.WDS_NET&&window.WDS_NETA){const N=window.WDS_NETA;window.WDS_NET={serve:(on,p)=>N.serve(!!on,+p||7777),send:(to,d)=>N.send(String(to),String(d)),connect:u=>N.connect(String(u)),close:()=>N.close(),
+  scan:on=>N.scan(!!on),beacon:s=>N.beacon(String(s||'')),ips:()=>N.ips(),on:cb=>{window.__wdsNetEvS=s=>{try{cb(JSON.parse(s));}catch(e){}};}};}
+const LOB={open:false,started:false,st:null,deck:null,rooms:new Map(),ready:false,
+  opts:Object.assign({swap:'16',guests:'eigene',reset:true,crowd:true,max:4},(()=>{try{return JSON.parse(localStorage.getItem('wds3.lobopts')||'{}');}catch(e){return {};}})())};
+const SWAPN={frei:'Frei – alle gleichzeitig',8:'alle 8 Takte',16:'alle 16 Takte',32:'alle 32 Takte',hand:'per Übergabe-Knopf'};
+const canNet=()=>!!window.WDS_NET;
+const myDev=()=>window.WDS_NETA?'apk':window.WDS_HOST?'pc':'web';
+const devIc=d=>({apk:'📱',pc:'💻'}[d]||'🌐');
+
+/* ---------- Server: Lobby-Zustand an alle ---------- */
+function lobbyPlayers(){const L=[{id:'host',n:HOST.u.name,c:HOST.u.col,z:HOST.u.zone,dev:myDev(),ready:true,host:true,lv:lvOf(HOST.u),ping:0}];
+  NET.peers.forEach((p,id)=>L.push({id,n:p.u.name,c:p.u.col,z:p.u.zone,dev:p.dev,ready:!!p.ready,host:false,lv:lvOf(p.u),ping:Math.round(p.ping||0)}));return L;}
+function lobbyObj(){return {t:'lobby',room:CFG.lobRoom||(HOST.u.name+'s Raum'),opts:LOB.opts,started:LOB.started,players:lobbyPlayers(),deck:deckInfo(),bpm:Math.round(clockBpm())};}
+function lobbySend(){if(NET.mode!=='server')return;netAll(lobbyObj());beaconSet();lobbyRender();deckBar();}
+function beaconSet(){if(NET.mode!=='server'||!WDS_NET.beacon)return;const o=lobbyObj();WDS_NET.beacon(JSON.stringify({app:'wegda',v:APP_VER,room:o.room,host:HOST.u.name,port:CFG.netPort,n:o.players.length,max:LOB.opts.max,started:LOB.started,swap:LOB.opts.swap}));}
+function lobbySrvMsg(id,p,m){
+  if(m.t==='ready'){p.ready=!!m.r;chatSys(p.u.name+(p.ready?' ist bereit ✓':' ist nicht mehr bereit'),p.u.col);lobbySend();return true;}
+  if(m.t==='prof'){const u=p.u;if(m.n)u.name=String(m.n).slice(0,20);if(m.c)u.col=m.c;if(m.z)u.zone=m.z==='R'?'R':'L';renderUsers();presence(u);DEV.forEach(d=>{if(d.own===u.key)ownMark(d,u);});netUsers();lobbySend();return true;}
+  if(m.t==='pass'){if(LOB.deck&&LOB.deck.id===id)deckNext();return true;}
+  return false;}
+/* Rechte der Gäste */
+function mayGuest(id,d){if(!LOB.started&&NET.mode==='server')return '';const own=d.own==='net:'+id,swap=LOB.opts.swap;
+  if(swap!=='frei'&&LOB.deck&&LOB.deck.id!==id&&!own)return '🎧 Gerade ist '+LOB.deck.n+' am Pult – du kannst deine eigenen Elemente vorbereiten';
+  if(LOB.opts.guests==='eigene'&&!own&&!(swap!=='frei'&&LOB.deck&&LOB.deck.id===id))return 'Gäste drehen nur an eigenen Elementen (Einstellung in der Lobby)';return '';}
+
+/* ---------- B2B: wer ist am Pult? ---------- */
+function deckWho(id){if(id==='host')return HOST.u;const p=NET.peers.get(id);return p&&p.u;}
+function deckInfo(){const d=LOB.deck;if(!d)return null;const u=deckWho(d.id);return {id:d.id,n:u?u.name:'?',c:u?u.col:'#fff',left:deckLeft()};}
+function curBar(){return Math.floor(Math.max(0,UI.lastStep)/16);}
+function deckLeft(){const d=LOB.deck,n=+LOB.opts.swap;if(!d||!n)return null;return Math.max(0,n-(curBar()-d.bar));}
+function deckSet(id){const u=deckWho(id);if(!u)return;LOB.deck={id,bar:curBar()};chatSys('🎧 '+u.name+' ist am Pult',u.col);bubble(u,'ICH BIN DRAN!','sh');sfx('zap');GLD.act[u.zone]=2;GLD.beat=1.5;
+  if(CFG.crowdGood<30)crowdLine(GTX);lobbySend();}
+function deckNext(){const ids=['host',...NET.peers.keys()];const i=LOB.deck?ids.indexOf(LOB.deck.id):-1;deckSet(ids[(i+1)%ids.length]);}
+function deckTick(){if(NET.mode!=='server'||!LOB.started||!LOB.deck)return;if(!deckWho(LOB.deck.id)){deckNext();return;}const n=+LOB.opts.swap;
+  if(n&&CLK.playing){if(curBar()<LOB.deck.bar)LOB.deck.bar=curBar();const left=deckLeft();if(left===0&&NET.peers.size)deckNext();else if(left!==LOB._left){LOB._left=left;netAll({t:'deck',d:deckInfo()});deckBar();}}}
+function deckBar(){const e=$('#deckS');if(!e)return;const d=NET.mode==='client'?(LOB.st&&LOB.st.deck):deckInfo(),on=(NET.mode==='server'&&LOB.started)||(NET.mode==='client'&&LOB.st&&LOB.st.started);
+  e.hidden=!on||!d;if(!d)return;const mine=NET.mode==='server'?d.id==='host':(d.n===NET.meU.name);
+  e.innerHTML=`<i style="background:${d.c}"></i>🎧 ${esc(d.n)}${d.left!=null?` · noch ${d.left} T.`:''}${mine&&NET.peers.size+(NET.mode==='client'?1:0)?' <button class="sb" id="bPass">Übergeben ⇢</button>':''}`;
+  const b=$('#bPass');if(b)b.onclick=()=>{if(NET.mode==='client')netSend({t:'pass'});else deckNext();};}
+
+/* ---------- Gast: Lobby-Nachrichten ---------- */
+function lobbyCliMsg(m){
+  if(m.t==='lobby'){const was=LOB.st&&LOB.st.started;LOB.st=m;const me=m.players.find(x=>x.n===NET.meU.name);if(me)Object.assign(NET.meU,{col:me.c,zone:me.z});
+    if(m.started&&!was){lobbyClose();remoteOpen();}lobbyRender();deckBar();remoteHead();remoteRender();return true;}
+  if(m.t==='start'){lobbyClose();remoteOpen();toast('Los geht\'s – B2B läuft',2500);return true;}
+  if(m.t==='deck'){if(LOB.st)LOB.st.deck=m.d;deckBar();remoteHead();remoteRender();return true;}
+  return false;}
+
+/* ---------- Raumsuche ---------- */
+function lobbyBeacon(ev){let o=null;try{const d=JSON.parse(ev.data);o=JSON.parse(d.b);o.ip=d.ip;}catch(e){return;}if(!o||o.app!=='wegda')return;
+  const k=o.ip+':'+o.port;const mine=NET.mode==='server'&&(NET.ips||[]).includes(o.ip)&&+o.port===+CFG.netPort;if(mine)return;
+  LOB.rooms.set(k,Object.assign(o,{seen:performance.now()}));if(LOB.open&&performance.now()-(LOB._rr||0)>700){LOB._rr=performance.now();lobbyRender();}}
+function scanOn(on){if(canNet()&&WDS_NET.scan)WDS_NET.scan(on);}
+
+/* ---------- Oberfläche ---------- */
+function lobbyOpen(){LOB.open=true;$('#lobby').hidden=false;scanOn(true);lobbyRender();clearInterval(LOB.iv);LOB.iv=setInterval(()=>{const n=performance.now();let ch=false;LOB.rooms.forEach((r,k)=>{if(n-r.seen>4500){LOB.rooms.delete(k);ch=true;}});if(ch)lobbyRender();},1500);}
+function lobbyClose(){LOB.open=false;$('#lobby').hidden=true;scanOn(false);clearInterval(LOB.iv);}
+function lobbyRender(){const L=$('#lobby');if(!L||!LOB.open)return;const mode=CFG.lobMode||'single',role=NET.mode,st=role==='client'?LOB.st:role==='server'?lobbyObj():null;
+  const me=role==='client'?NET.meU:HOST.u,chatFocus=document.activeElement&&document.activeElement.id==='lobIn',keepIn=chatFocus?$('#lobIn').value:'';
+  const prof=`<div class="lprof" style="--uc:${me.col}"><div class="lnm"><input id="lbName" class="sel" maxlength="20" value="${esc(me.name)}"><button class="tb" id="lbDice" title="Musik-Name">🎲</button></div>
+    <div class="lcols">${UCOL.map(c=>`<button class="lcol${c===me.col?' on':''}" data-lc="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="seg2"><button data-lz="L" class="${me.zone==='L'?'on':''}">◧ Zone links</button><button data-lz="R" class="${me.zone==='R'?'on':''}">Zone rechts ◨</button></div></div>`;
+  const opt=(k,label,vals,ed)=>`<div class="lopt"><span>${label}</span>${ed?`<select class="sel" data-lo="${k}">${vals.map(([v,l])=>`<option value="${v}"${String((st?st.opts:LOB.opts)[k])===String(v)?' selected':''}>${l}</option>`).join('')}</select>`:`<b>${esc((vals.find(([v])=>String(v)===String((st?st.opts:LOB.opts)[k]))||['',''])[1])}</b>`}</div>`;
+  const ed=role!=='client';
+  const opts=`<div class="lsec">Einstellungen ${ed?'':'(stellt der Host ein)'}</div>`+opt('swap','Wechsel am Pult',Object.entries(SWAPN),ed)+opt('guests','Gäste drehen an',[['eigene','nur eigenen Elementen'],['alles','allem']],ed)+
+    opt('reset','ALL RESET für Gäste',[['true','erlaubt'],['false','gesperrt']],ed)+opt('crowd','Menschenclub für Gäste',[['true','erlaubt'],['false','gesperrt']],ed)+opt('max','Spieler höchstens',[[2,'2'],[3,'3'],[4,'4'],[6,'6'],[8,'8']],ed);
+  const players=st?`<div class="lsec">Spieler ${st.players.length}/${st.opts.max}</div><div class="lpl">${st.players.map(x=>`<div class="lp" style="--uc:${x.c}"><i>${esc(initials(x.n))}</i><span><b>${esc(x.n)}${x.host?' 👑':''}</b><small>${devIc(x.dev)} · Zone ${x.z==='L'?'links':'rechts'} · Lv ${x.lv||0}${x.ping?' · '+x.ping+' ms':''}</small></span><em class="${x.ready?'ok':''}">${x.ready?'bereit ✓':'wartet …'}</em></div>`).join('')}</div>`:'';
+  const rooms=[...LOB.rooms.values()];
+  let main='';
+  if(mode==='single'){main=`<div class="lcard"><h3>🎧 Single</h3><p>Du allein im Serverraum – mit deinen Controllern, Sim-Mitspieler auf Wunsch.</p>
+      <div class="lopt"><span>Sim-Mitspieler</span><div class="tog ${SIM.u?'on':''}" id="lbSim"></div></div><div class="lopt"><span>Wie oft spielt Sim mit</span><select class="sel" id="lbSimR">${[['selten','alle 4 Takte'],['normal','alle 2 Takte'],['oft','jeden Takt']].map(([k,l])=>`<option value="${k}"${CFG.simRate===k?' selected':''}>${l}</option>`).join('')}</select></div>
+      <button class="tb on big" id="lbSingle">Single starten ▶</button></div>`;}
+  else if(role==='aus'){main=`<div class="lcard"><h3>🎧🎧 B2B – zusammen auflegen</h3>${canNet()?`<p>Alle im selben WLAN. Ein Gerät eröffnet den Raum, die anderen treten bei – Handy-App oder Windows-Programm, gleiche Version ${APP_VER}.</p>
+      <div class="lrow2"><input class="sel" id="lbRoom" maxlength="28" placeholder="Raum-Name" value="${esc(CFG.lobRoom||HOST.u.name+'s Raum')}"><button class="tb on big" id="lbHost">Raum eröffnen</button></div>
+      <div class="lsec">Räume im WLAN ${rooms.length?'':'<span class="spin"></span>'}</div>${rooms.length?rooms.map(r=>`<div class="lroom"><span><b>${esc(r.room)}</b><small>${esc(r.host)} · ${r.n}/${r.max} Spieler · ${esc(SWAPN[r.swap]||'')}${r.v!==APP_VER?` · <u>Version ${esc(r.v)}</u>`:''}${r.started?' · läuft schon':''}</small></span><button class="tb on" data-join="${esc(r.ip+':'+r.port)}"${r.v!==APP_VER||r.n>=r.max?' disabled':''}>Beitreten</button></div>`).join(''):'<p class="dim">Suche … (Firewall am PC: „Private Netzwerke“ erlauben)</p>'}
+      <div class="lrow2"><input class="sel" id="lbAddr" placeholder="oder Adresse, z. B. 192.168.178.20" value="${esc(CFG.netLast||'')}"><button class="tb" id="lbJoin">Verbinden</button></div>`
+      :`<p>Für B2B brauchst du die <b>Android-App</b> oder das <b>Windows-Programm</b> – der Browser darf keine Verbindungen ins WLAN aufbauen.</p>`}</div>`;}
+  else if(role==='server'){main=`<div class="lcard"><h3>🏠 ${esc(st.room)}</h3><p class="ips">${(NET.ips||[]).map(i=>esc(i)+':'+CFG.netPort).join(' · ')}</p>${players}
+      <div class="lbtns"><button class="tb" id="lbClose">Raum schließen</button>${LOB.started?'<button class="tb on big" id="lbBack">Zurück zum Tisch</button>':`<button class="tb on big" id="lbStart"${NET.peers.size?'':' title="Du kannst auch allein starten"'}>Start ▶ ${[...NET.peers.values()].filter(p=>p.ready).length}/${NET.peers.size} bereit</button>`}</div></div>`;}
+  else{main=`<div class="lcard"><h3>🚪 ${esc(st?st.room:NET.addr)}</h3>${st?players:'<p class="dim">Verbinde …</p>'}
+      <div class="lbtns"><button class="tb" id="lbLeave">Verlassen</button>${st&&st.started?'<button class="tb on big" id="lbBack">Zum Pult</button>':`<button class="tb big ${LOB.ready?'on':''}" id="lbReady">${LOB.ready?'Bereit ✓':'Ich bin bereit'}</button>`}</div></div>`;}
+  L.innerHTML=`<div class="lwrap"><header><h2>Lobby</h2><div class="seg2 lmode"><button data-lm="single" class="${mode==='single'?'on':''}">Single</button><button data-lm="b2b" class="${mode==='b2b'?'on':''}">B2B</button></div><button class="tb" id="lbX">✕</button></header>
+    <div class="lgrid"><section>${main}${mode==='b2b'&&role!=='aus'||mode==='single'?'':''}${mode==='b2b'?`<div class="lcard"><div class="lsec">Dein Profil</div>${prof}</div><div class="lcard">${opts}</div>`:`<div class="lcard"><div class="lsec">Dein Profil</div>${prof}</div>`}</section>
+    <section class="lchat"><div class="lsec">Chat</div><div id="lobLog"></div><form id="lobF"><input id="lobIn" maxlength="200" autocomplete="off" placeholder="Nachricht … (Enter)"><button type="button" class="ptt sb" title="Funk halten">🎙</button><button class="tb on">Senden</button></form></section></div></div>`;
+  chatRender();const li=$('#lobIn');if(chatFocus){li.value=keepIn;li.focus();}
+  L.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{CFG.lobMode=b.dataset.lm;saveCfg();lobbyRender();});$('#lbX').onclick=lobbyClose;
+  // Profil
+  const prof2=o=>{if(NET.mode==='client'){Object.assign(NET.meU,o);netSend({t:'prof',n:NET.meU.name,c:NET.meU.col,z:NET.meU.zone});}else{const u=HOST.u;if(o.name)u.name=o.name;if(o.col)u.col=o.col;if(o.zone)u.zone=o.zone;saveUsers();renderUsers();presence(u);DEV.forEach(d=>{if(d.own===u.key)ownMark(d,u);});lobbySend();}lobbyRender();};
+  $('#lbName').onchange=e=>prof2({name:e.target.value.trim().slice(0,20)||musicName()});$('#lbDice').onclick=()=>prof2({name:musicName()});
+  L.querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>prof2({col:b.dataset.lc}));L.querySelectorAll('[data-lz]').forEach(b=>b.onclick=()=>prof2({zone:b.dataset.lz}));
+  L.querySelectorAll('[data-lo]').forEach(s=>s.onchange=()=>{const k=s.dataset.lo;let v=s.value;if(v==='true'||v==='false')v=v==='true';if(k==='max')v=+v;LOB.opts[k]=v;try{localStorage.setItem('wds3.lobopts',JSON.stringify(LOB.opts));}catch(e){}chatSys('Einstellung: '+s.closest('.lopt').querySelector('span').textContent+' → '+s.options[s.selectedIndex].text);lobbySend();lobbyRender();});
+  // Chat & Funk
+  $('#lobF').onsubmit=e=>{e.preventDefault();const t=$('#lobIn').value;$('#lobIn').value='';if(!t.trim())return;if(NET.mode==='client')netSend({t:'chat',x:t});else chatSay(HOST.u,t);};
+  L.querySelectorAll('.ptt').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();pttDown();};b.onpointerup=b.onpointerleave=()=>pttUp();});
+  // Single
+  if($('#lbSim'))$('#lbSim').onclick=()=>{simUser(!SIM.u);lobbyRender();};if($('#lbSimR'))$('#lbSimR').onchange=e=>{CFG.simRate=e.target.value;saveCfg();};
+  if($('#lbSingle'))$('#lbSingle').onclick=()=>{if(NET.mode==='server')netServe(false);if(NET.mode==='client')netLeave();lobbyClose();fitAll(true);toast('Single-Modus',1800);};
+  // B2B
+  if($('#lbHost'))$('#lbHost').onclick=async()=>{CFG.lobRoom=$('#lbRoom').value.trim().slice(0,28);saveCfg();LOB.started=false;LOB.deck=null;await netServe(true);if(NET.mode==='server'){lobbySend();lobbyRender();}};
+  L.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{LOB.ready=false;netConnect(b.dataset.join);lobbyRender();});
+  if($('#lbJoin'))$('#lbJoin').onclick=()=>{LOB.ready=false;netConnect($('#lbAddr').value);lobbyRender();};
+  if($('#lbClose'))$('#lbClose').onclick=()=>{netAll({t:'err',x:'Der Host hat den Raum geschlossen'});netServe(false);lobbyRender();deckBar();};
+  if($('#lbStart'))$('#lbStart').onclick=()=>{LOB.started=true;netAll({t:'start'});deckSet('host');lobbyClose();fitAll(true);if(!CLK.playing)clockStart();};
+  if($('#lbBack'))$('#lbBack').onclick=()=>{lobbyClose();if(NET.mode==='client')remoteOpen();};
+  if($('#lbLeave'))$('#lbLeave').onclick=()=>{netLeave();LOB.st=null;lobbyRender();};
+  if($('#lbReady'))$('#lbReady').onclick=()=>{LOB.ready=!LOB.ready;netSend({t:'ready',r:LOB.ready});lobbyRender();};}
+
+/* Gast-Ansicht: Pult-Status und gesperrte Regler */
+function guestMay(d){const s=LOB.st;if(!s||!s.started)return true;const own=d.o===NET.meU.name,deckMine=s.deck&&s.deck.n===NET.meU.name;
+  if(s.opts.swap!=='frei'&&s.deck&&!deckMine&&!own)return false;if(s.opts.guests==='eigene'&&!own&&!(s.opts.swap!=='frei'&&deckMine))return false;return true;}
+
+function lobbyInit(){Object.entries({lobMode:'single'}).forEach(([k,v])=>{if(CFG[k]===undefined)CFG[k]=v;});
+  if(window.WDS_NET){const prev=netEvent;WDS_NET.on(ev=>{if(ev.type==='beacon')return lobbyBeacon(ev);prev(ev);});}
+  $('#bLob').onclick=lobbyOpen;$('#goB2B').onclick=()=>{$('#goBtn').click();CFG.lobMode='b2b';saveCfg();lobbyOpen();};
+  setInterval(deckTick,250);setInterval(()=>{if(NET.mode==='server'&&LOB.open)lobbyRender();},3000);
+  // gesperrte Regler beim Gast sichtbar machen
+  const rr=remoteRender;remoteRender=function(){rr();const s=NET.state;if(!s)return;$$('#rGrid .rcard').forEach(c=>{const d=s.devs.find(x=>x.id===c.dataset.id);if(!d)return;const ok=guestMay(d);c.classList.toggle('locked',!ok);c.querySelectorAll('input,button[data-b]').forEach(i=>i.disabled=!ok);});};
+  const rh=remoteHead;remoteHead=function(){rh();const h=$('#rHead');if(!h||!LOB.st)return;const d=LOB.st.deck;if(d){const x=document.createElement('span');x.className='rdeck';x.style.setProperty('--uc',d.c);x.innerHTML=`🎧 ${esc(d.n)}${d.left!=null?' · noch '+d.left+' T.':''}`;h.appendChild(x);}
+    if(!$('#rLob')){const b=document.createElement('button');b.className='tb';b.id='rLob';b.textContent='🎮 Lobby';b.onclick=lobbyOpen;const rb=$('#remote .rbtn');if(rb)rb.prepend(b);}};}
+boot();srvInit();clubInit();lobbyInit();
 
 }
 </script>
