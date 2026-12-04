@@ -13,3 +13,7 @@ installiert sie. Projekte, Songs, Muster, Einstellungen und Samples bleiben erha
 Andere Adresse? In Tribe 16 unter Update -> Update-Quelle eintragen.
 
 Bei jeder neuen Version einfach alle Dateien in diesem Ordner ersetzen.
+
+Windows 10/11: Tribe16-Setup.exe installieren. Das Programm holt sich neue
+Versionen danach selbst über den Update-Knopf (die Tribe-16.html aus diesem Ordner).
+Eine neue Setup-Datei ist nur nötig, wenn exeMin in der version.json steigt.

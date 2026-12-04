@@ -9,6 +9,9 @@
   "Jeder Schritt spielt sein Stück (Details ✎), im Keyboard-Modus liegen die Stücke auf den Pads, Stücke mischen per Würfel",
   "Aufnehmen: übers Mikrofon in Chrome und am PC, in der Android-App als Datei vom Handy-Rekorder",
   "Resample: Muster oder einzelne Spur als nahtlosen Loop im Tempo aufnehmen, direkt auf eine Spur legen und zerschneiden",
+  "Neu: Tribe 16 als Windows-10/11-Programm mit Installer (Tribe16-Setup.exe), aktualisiert sich danach selbst",
   "Aus 6.2: melodische Presets aus deinen Drive-Samples, Klang-Sets Pilzwald, Sporenflug, Morgentau"
- ]
+ ],
+ "exe": "Tribe16-Setup.exe",
+ "exeMin": "6.3"
 }
