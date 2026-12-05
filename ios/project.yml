@@ -1,0 +1,45 @@
+name: WegDa
+options:
+  bundleIdPrefix: de.wegda
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  WegDa:
+    type: application
+    platform: iOS
+    sources:
+      - path: WegDa
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.wegda.studio3
+        PRODUCT_NAME: WegDa
+        MARKETING_VERSION: "3.2"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ENABLE_BITCODE: "NO"
+    info:
+      path: WegDa/Info.plist
+      properties:
+        CFBundleDisplayName: Weg da
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSLocalNetworkUsageDescription: "Weg da Studio verbindet sich im WLAN mit dem B2B-Raum (Lobby)."
+        NSMicrophoneUsageDescription: "Für Funk-Durchsagen und den Line-Eingang."
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true

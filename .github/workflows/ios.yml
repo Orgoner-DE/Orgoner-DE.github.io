@@ -1,0 +1,41 @@
+name: iOS-App bauen (IPA)
+on:
+  push:
+    branches: [main]
+    paths: ['ios/WegDa/**', 'ios/project.yml', 'wegda/index.html', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge
+        run: brew install xcodegen
+      - name: App bauen
+        run: |
+          set -o pipefail
+          cp wegda/index.html ios/WegDa/index.html
+          VER=$(grep -o 'name="wds-version" content="[0-9.]*"' wegda/index.html | head -1 | grep -o '[0-9.]*"' | tr -d '"')
+          sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$VER\"/; s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$GITHUB_RUN_NUMBER\"/" ios/project.yml
+          cd ios && xcodegen generate
+          xcodebuild -project WegDa.xcodeproj -scheme WegDa -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee ../build.log | tail -40
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/WegDa.app Payload/
+          zip -qry ../WegDaStudio.ipa Payload
+          ls -la ../WegDaStudio.ipa
+      - name: Ergebnis ins Repository
+        if: always()
+        run: |
+          mkdir -p ios/out
+          { echo "Lauf $GITHUB_RUN_NUMBER · $(date -u)"; grep -E "error:|BUILD (SUCCEEDED|FAILED)|\*\* " build.log | head -60; echo ---; tail -40 build.log; } > ios/out/build-log.txt 2>/dev/null || true
+          [ -f WegDaStudio.ipa ] && cp WegDaStudio.ipa wegda/WegDaStudio.ipa
+          git config user.name "wegda-bot"; git config user.email "actions@users.noreply.github.com"
+          git add ios/out/build-log.txt; [ -f wegda/WegDaStudio.ipa ] && git add wegda/WegDaStudio.ipa
+          git commit -m "iOS-Build $GITHUB_RUN_NUMBER: $(grep -o 'BUILD [A-Z]*' build.log | tail -1)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

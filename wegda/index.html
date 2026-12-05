@@ -337,6 +337,11 @@ details.ref{border:1px solid #2a2f36;border-radius:10px;padding:8px 12px;margin:
 #rPads .pft.down{border-color:#43d1ff}#rPads>p{flex-basis:100%;margin:0;font-size:12px}
 .lhint{margin:6px 0 10px;line-height:1.5}.lhint b{color:#39ff9c;font-family:var(--fm)}
 @media (max-width:700px){#rPads .pgrid{grid-template-columns:40px repeat(8,1fr) 58px;gap:4px}#rPads .pft{height:180px;width:32px}#rPads .scn{font-size:9px}}
+
+#iosHint{position:fixed;z-index:120;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#f4f7fa;color:#0a0d10;box-shadow:0 14px 40px rgba(0,0,0,.5);font:15px/1.35 var(--f)}
+#iosHint>b{flex:none;font-size:16px}#iosHint span{flex:1}#iosHint button{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:#dfe6ec;font-size:16px}
+#iosHint .sh{display:inline-block;width:14px;height:16px;border:2px solid #0a84ff;border-top:0;border-radius:0 0 3px 3px;position:relative;vertical-align:-2px;margin:0 2px}
+#iosHint .sh::before{content:"";position:absolute;left:4px;top:-8px;width:2px;height:12px;background:#0a84ff}
 </style>
 </head>
 <body>
@@ -4786,7 +4791,7 @@ function renderDrawer(){const dr=$('#drawer'),k=dr.dataset.kind,b=dr.querySelect
   else if(k==='server'){dr.querySelector('h2').textContent='Server & Club';serverDrawer(b);}
   else if(k==='users'){dr.querySelector('h2').textContent='Benutzer & Geräte';usersDrawer(b);}
   else if(k==='upd'){dr.querySelector('h2').textContent='Update';const u=UPD.info;const t=tribeObj();let tv='';try{tv=t?t.w.document.querySelector('meta[name=t16-version]').content:'';}catch(e){}
-    b.innerHTML=`<div class="opt"><span>Weg da Studio 3 · Serverraum<small>Version ${APP_VER}${tv?' · Tribe 16 '+tv:''}${window.WDS_ANDROID?' · Android-App':window.WDS_HOST?' · Windows-Programm':''}</small></span><button class="btn" id="uChk">Jetzt suchen</button></div>
+    b.innerHTML=`<div class="opt"><span>Weg da Studio 3 · Serverraum<small>Version ${APP_VER}${tv?' · Tribe 16 '+tv:''}${window.WDS_HOST&&WDS_HOST.ios?' · iPhone-App':window.WDS_ANDROID?' · Android-App':window.WDS_HOST?' · Windows-Programm':''}</small></span><button class="btn" id="uChk">Jetzt suchen</button></div>
       <div class="opt"><span>Beim Start automatisch suchen</span><div class="tog ${CFG.upAuto?'on':''}" id="uAuto"></div></div><div id="uRes" style="margin-top:10px">${UPD.msg||''}</div>
       ${u&&u.newer?`<ul class="notes">${(u.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="tb on" id="uGo">${window.WDS_HOST&&WDS_HOST.installUpdate?'Jetzt aktualisieren':'Neue Version öffnen'}</button>`:''}
       <p style="color:var(--dim);font-size:13px;margin-top:16px">Deine Tische, Einstellungen und Tribe-16-Muster bleiben beim Update erhalten.</p>`;
@@ -5523,7 +5528,7 @@ function lobbyRender(){const L=$('#lobby');if(!L||!LOB.open)return;const mode=CF
       <div class="lrow2"><input class="sel" id="lbRoom" maxlength="28" placeholder="Raum-Name" value="${esc(CFG.lobRoom||HOST.u.name+'s Raum')}"><button class="tb on big" id="lbHost">Raum eröffnen</button></div>
       <div class="lsec">Räume im WLAN ${rooms.length?'':'<span class="spin"></span>'}</div>${rooms.length?rooms.map(r=>`<div class="lroom"><span><b>${esc(r.room)}</b><small>${esc(r.host)} · ${r.n}/${r.max} Spieler · ${esc(SWAPN[r.swap]||'')}${r.v!==APP_VER?` · <u>Version ${esc(r.v)}</u>`:''}${r.started?' · läuft schon':''}</small></span><button class="tb on" data-join="${esc(r.ip+':'+r.port)}"${r.v!==APP_VER||r.n>=r.max?' disabled':''}>Beitreten</button></div>`).join(''):'<p class="dim">Suche … (Firewall am PC: „Private Netzwerke“ erlauben)</p>'}
       <div class="lrow2"><input class="sel" id="lbAddr" placeholder="oder Adresse, z. B. 192.168.178.20" value="${esc(CFG.netLast||'')}"><button class="tb" id="lbJoin">Verbinden</button></div>`
-      :`<p>Für B2B brauchst du die <b>Android-App</b> oder das <b>Windows-Programm</b> – der Browser darf keine Verbindungen ins WLAN aufbauen.</p>`}</div>`;}
+      :(window.WDS_HOST&&WDS_HOST.ios?`<p>Tritt einem Raum im WLAN bei – mit Touch-Pads und deinen MIDI-Controllern am iPhone/iPad.</p>`:`<p>Für B2B brauchst du die <b>Android-App</b>, die <b>iPhone-App</b> oder das <b>Windows-Programm</b> – der Browser darf von hier keine Verbindungen ins WLAN aufbauen.</p>`)}</div>`;}
   else if(role==='server'){main=`<div class="lcard"><h3>🏠 ${esc(st.room)}</h3><p class="ips">${(NET.ips||[]).map(i=>esc(i)+':'+CFG.netPort).join(' · ')}</p>${players}
       <div class="lbtns"><button class="tb" id="lbClose">Raum schließen</button>${LOB.started?'<button class="tb on big" id="lbBack">Zurück zum Tisch</button>':`<button class="tb on big" id="lbStart"${NET.peers.size?'':' title="Du kannst auch allein starten"'}>Start ▶ ${[...NET.peers.values()].filter(p=>p.ready).length}/${NET.peers.size} bereit</button>`}</div></div>`;}
   else{main=`<div class="lcard"><h3>🚪 ${esc(st?st.room:NET.addr)}</h3>${st?players:'<p class="dim">Verbinde …</p>'}
@@ -5618,9 +5623,15 @@ function padsInit(){
   // Lobby: Hinweise für Browser-Gäste und Adresse zum Öffnen
   const lr=lobbyRender;lobbyRender=function(){lr();const L=$('#lobby');if(!L||!LOB.open)return;
     if(NET.mode==='server'){const ip=$('#lobby .ips');if(ip&&!ip.dataset.x){ip.dataset.x=1;ip.insertAdjacentHTML('afterend',`<p class="dim lhint">📱 iPhone, iPad, Mac, Laptop ohne App: im selben WLAN im Browser öffnen → <b>${(NET.ips||[]).map(i=>'http://'+esc(i)+':'+CFG.netPort).join(' · ')}</b></p>`);}}
-    if(NET.mode==='aus'&&(CFG.lobMode||'single')==='b2b'){const c=$('#lobby .lcard');if(c&&!canNet())c.insertAdjacentHTML('beforeend',LANPAGE?`<button class="tb on big" id="lbRe">Neu verbinden</button>`:`<p class="dim">Safari &amp; andere Browser: öffne im WLAN die Adresse, die der Host in seiner Lobby anzeigt (http://…:7777). Dann geht's direkt los – mit Touch-Pads statt Kabel-MIDI.</p>`);
+    if(NET.mode==='aus'&&(CFG.lobMode||'single')==='b2b'){const c=$('#lobby .lcard');if(c&&!canNet()&&window.WDS_HOST&&WDS_HOST.ios){c.insertAdjacentHTML('beforeend',`<div class="lrow2"><input class="sel" id="lbAddrI" placeholder="Adresse des Hosts, z. B. 192.168.178.20" value="${esc(CFG.netLast||'')}"><button class="tb on" id="lbJoinI">Beitreten</button></div><p class="dim">Die Adresse zeigt der Host in seiner Lobby. Raum eröffnen geht am PC oder Android-Handy.</p>`);const j=$('#lbJoinI');if(j)j.onclick=()=>{LOB.ready=false;netConnect($('#lbAddrI').value);lobbyRender();};}
+      else if(c&&!canNet())c.insertAdjacentHTML('beforeend',LANPAGE?`<button class="tb on big" id="lbRe">Neu verbinden</button>`:`<p class="dim">Safari &amp; andere Browser: öffne im WLAN die Adresse, die der Host in seiner Lobby anzeigt (http://…:7777). Dann geht's direkt los – mit Touch-Pads statt Kabel-MIDI.</p>`);
       const re=$('#lbRe');if(re)re.onclick=()=>{netConnect(location.host);lobbyRender();};}};}
-boot();srvInit();clubInit();lobbyInit();padsInit();
+function iosHint(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(!ios||window.WDS_HOST||navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||location.protocol!=='https:')return;
+  let n=0;try{n=+localStorage.getItem('wds3.ioshint')||0;}catch(e){}if(n>=3)return;try{localStorage.setItem('wds3.ioshint',n+1);}catch(e){}
+  const d=document.createElement('div');d.id='iosHint';d.innerHTML=`<b>Als App installieren</b><span>Unten auf <i class="sh"></i> <b>Teilen</b> tippen → <b>„Zum Home-Bildschirm“</b>. Dann startet Weg da im Vollbild, auch offline.</span><button aria-label="Schließen">✕</button>`;
+  document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('wds3.ioshint',9);}catch(e){}};setTimeout(()=>d.remove(),20000);}
+boot();srvInit();clubInit();lobbyInit();padsInit();iosHint();
 
 }
 </script>
