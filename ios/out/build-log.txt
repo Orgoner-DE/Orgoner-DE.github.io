@@ -1,2 +1,28 @@
-Lauf 2 · Sat Dec  5 04:25:13 UTC 2026
+Lauf 3 · Sat Dec  5 04:26:29 UTC 2026
 ---
+== Werkzeuge
+ProductName:		macOS
+ProductVersion:		26.7.2
+BuildVersion:		25G332
+Xcode 26.6
+Build version 17F113
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest xcodegen (2.49.0)
+[32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+✔︎ Bottle xcodegen (2.49.0)
+[34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
++ cp wegda/index.html ios/WegDa/index.html
+++ grep -o 'name="wds-version" content="[0-9.]*"' wegda/index.html
+++ head -1
+++ grep -o '[0-9.]*"'
+++ tr -d '"'
++ VER='
+
+
+3.2'
++ sed -i '' 's/MARKETING_VERSION: ".*"/MARKETING_VERSION: "
+
+
+3.2"/; s/CURRENT_PROJECT_VERSION: ".*"/CURRENT_PROJECT_VERSION: "3"/' ios/project.yml
+sed: 1: "s/MARKETING_VERSION: ". ...": unescaped newline inside substitute pattern
