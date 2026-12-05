@@ -1,0 +1,19 @@
+{
+ "name": "Weg da Studio",
+ "short_name": "Weg da",
+ "description": "Serverraum mit Tribe 16, H4YMidi und Mastermixer – Single und B2B",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "landscape",
+ "background_color": "#0b0f14",
+ "theme_color": "#0b0f14",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}
+ ]
+}
