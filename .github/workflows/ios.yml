@@ -24,7 +24,7 @@ jobs:
           exec > >(tee -a build.log) 2>&1
           set -x
           cp wegda/index.html ios/WegDa/index.html
-          VER=$(grep -o 'name="wds-version" content="[0-9.]*"' wegda/index.html | head -1 | grep -o '[0-9.]*"' | tr -d '"')
+          VER=$(sed -n 's/.*name="wds-version" content="\([0-9.]*\)".*/\1/p' wegda/index.html | head -1); VER=${VER:-1.0}
           sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$VER\"/; s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$GITHUB_RUN_NUMBER\"/" ios/project.yml
           cd ios && xcodegen generate
           xcodebuild -project WegDa.xcodeproj -scheme WegDa -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
