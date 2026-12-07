@@ -174,6 +174,9 @@ function buildUI() {
   updateLCD();
   bindKeys();
   bindDrop();
+  buildEasy();
+  $('#toEasy').addEventListener('click', () => setUiMode('easy'));
+  setUiMode(easyMode());
 }
 
 function showView(id) {
@@ -262,6 +265,7 @@ function togglePlay(fromButton) {
 }
 
 function updateTransport() {
+  updateEasy();
   if (!T.play) return;
   T.play.classList.toggle('on', S.seq.playing);
   T.rec.classList.toggle('on', S.seq.rec);
@@ -411,6 +415,8 @@ function padUp(local) {
 }
 
 function flashPad(local) {
+  const e = EASY.pads[local];
+  if (e && EASY.on) { e.classList.add('hit'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('hit'), 90); }
   const b = padEls[local];
   if (!b) return;
   b.classList.add('hit');
@@ -419,6 +425,7 @@ function flashPad(local) {
 }
 
 function updatePads() {
+  updateEasyPads();
   const base = bankBase();
   for (let local = 0; local < 16; local++) {
     const b = padEls[local];
@@ -884,6 +891,8 @@ function menus() {
       ...[50, 54, 58, 62, 66].map((v) => mi(`${v} %${v === 50 ? ' (gerade)' : v === 66 ? ' (Triole)' : ''}`, () => { p.swing = v; updateTransport(); dirty(); }, { checked: p.swing === v, radio: true })),
     ] },
     { id: 'view', label: 'Ansicht', short: 'Ansicht', items: [
+      mi('⭐ Einfach-Modus', () => setUiMode('easy')),
+      '-',
       ...TABS.map(([id, label]) => mi(VIEW_NAMES[id] || label, () => showView(id), { checked: S.view === id, radio: true })),
       '-',
       mi('Bänke-Übersicht (A–T)', () => { S.bankTab = 'banks'; showView('samples'); }),
@@ -2819,7 +2828,7 @@ BUILDERS.file = (root) => {
       ioItem('▦', 'APC mini mk2', 'LEDs, 5 Modi am Gerät, Fader – Controller-Ansicht öffnen', () => showView('apc'), { pri: !!(S.apc && S.apc.connected) }),
       el('p', { class: 'hint', text: 'Startnote … +15 spielt die 16 Pads der aktuellen Bank, ab +16 die Pads ab B01 direkt (bis Note 127). MIDI Start/Stop steuern den Transport. Browser: Web MIDI (Chrome/Edge). Android-App: USB-MIDI über das System.' })),
     el('div', { class: 'card', id: 'about' }, el('h3', { text: 'Über BAP-50' }),
-      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in vier Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-2.2.0.apk" style="color:var(--teal)">BAP-50-2.2.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
+      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in vier Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-2.3.0.apk" style="color:var(--teal)">BAP-50-2.3.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
 };
 
 function loadProject(raw, msg) {
@@ -2858,8 +2867,8 @@ function genBanks() {
   return [b, ...x.filter((k) => k >= 0 && k !== b)];
 }
 
-function runGenerator(play = true) {
-  const banks = genBanks();
+function runGenerator(play = true, opts = {}) {
+  const banks = opts.banks || genBanks();
   const b = banks[0];
   const items = banks.flatMap((bk) => bankItems(bk));
   if (!items.some((x) => ['kick', 'snare', 'clap', 'hat'].includes(x.cat))) { toast(`Bank ${BANK_NAMES[b]} hat keine Drums – andere Bank wählen`); return null; }
@@ -3395,6 +3404,161 @@ function paintVox() {
 }
 
 // =====================================================================
+// EINFACH-MODUS – ein Bildschirm, große Tasten: Stil antippen, Beat läuft, Rap drauf, speichern
+// =====================================================================
+const EASY_STYLES = [
+  { id: 'boombap', label: 'Boom Bap', icon: '🎧', banks: [0, 3] },
+  { id: 'lofi', label: 'Lo-Fi', icon: '☕', banks: [4, 5] },
+  { id: 'dark', label: 'Dark Hill', icon: '🌫️', banks: [6, 7] },
+  { id: 'phonk', label: 'Phonk', icon: '💀', banks: [9, 11] },
+  { id: 'bounce', label: 'Kiez Bounce', icon: '🔊', banks: [16, 17, 18] },
+  { id: 'crunk', label: 'Crunk', icon: '📢', banks: [16, 17, 18] },
+];
+const EASY = { on: false, style: null, pads: [], play: null, rec: null, recLab: null, bpm: null, bankLab: null, styleBtns: [], last: '' };
+const UI_KEY = 'bap50.ui';
+
+function easyMode() {
+  try { return localStorage.getItem(UI_KEY) || 'easy'; } catch (_) { return 'easy'; }
+}
+
+function setUiMode(mode) {
+  EASY.on = mode === 'easy';
+  try { localStorage.setItem(UI_KEY, mode); } catch (_) { /* egal */ }
+  document.body.classList.toggle('easy-on', EASY.on);
+  $('#easy').hidden = !EASY.on;
+  if (EASY.on) { updateEasy(); updateEasyPads(); window.scrollTo({ top: 0 }); } else { updatePads(); renderView(S.view); updateBottomNav(); }
+}
+
+function easyBeat(st) {
+  const s = EASY_STYLES.find((x) => x.id === st) || EASY_STYLES[0];
+  EASY.style = s.id;
+  GEN.style = s.id;
+  const g = runGenerator(true, { banks: s.banks });
+  if (!g) return;
+  setBank(s.banks[0]);
+  toast(`${s.label}: neuer Beat · ${g.bpm} BPM`);
+  updateEasy();
+}
+
+function easyRec() {
+  if (S.voxRec) { voxRecStop(); return; }
+  const vx = P().vox;
+  vx.arm = 0;
+  vx.countIn = 1;
+  voxRecStart();
+}
+
+function easySave() {
+  if (voxEnd(P(), S.catalog)) exportMixdown(); else exportWavPattern(4);
+}
+
+function buildEasy() {
+  const root = $('#easy');
+  root.replaceChildren();
+  const pro = el('button', { type: 'button', class: 'ez-pro', text: 'Profi-Modus ›' });
+  pro.addEventListener('click', () => setUiMode('pro'));
+  root.append(el('div', { class: 'ez-head' }, el('div', { class: 'brand' }, el('b', { html: 'BAP<span>-50</span>' }), el('small', { text: 'EINFACH' })), pro));
+
+  // 1. Stil
+  EASY.styleBtns = EASY_STYLES.map((s) => {
+    const b = el('button', { type: 'button', class: 'ez-style' }, el('span', { class: 'ez-i', 'aria-hidden': 'true', text: s.icon }), el('span', { text: s.label }));
+    b.addEventListener('click', () => easyBeat(s.id));
+    b._id = s.id;
+    return b;
+  });
+  root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>1</b> Stil antippen – der Beat startet sofort' }), el('div', { class: 'ez-styles' }, ...EASY.styleBtns)));
+
+  // 2. Abspielen
+  EASY.play = el('button', { type: 'button', class: 'ez-play', 'aria-label': 'Play oder Stop' });
+  EASY.play.addEventListener('click', () => { if (S.voxRec) voxRecStop(); else togglePlay(false); });
+  const again = el('button', { type: 'button', class: 'ez-btn', text: '🎲 Neuer Beat' });
+  again.addEventListener('click', () => easyBeat(EASY.style || 'boombap'));
+  const back = el('button', { type: 'button', class: 'ez-btn', text: '↶ Zurück' });
+  back.addEventListener('click', undo);
+  const minus = el('button', { type: 'button', class: 'ez-btn ez-sq', 'aria-label': 'Langsamer', text: '−' });
+  const plus = el('button', { type: 'button', class: 'ez-btn ez-sq', 'aria-label': 'Schneller', text: '+' });
+  minus.addEventListener('click', () => { setBpm(Math.round(P().bpm) - 2); updateEasy(); });
+  plus.addEventListener('click', () => { setBpm(Math.round(P().bpm) + 2); updateEasy(); });
+  EASY.bpm = el('span', { class: 'ez-bpm' });
+  root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>2</b> Hören, neu würfeln, Tempo' }),
+    el('div', { class: 'ez-row' }, EASY.play, again, back),
+    el('div', { class: 'ez-row ez-tempo' }, el('span', { class: 'ez-lab', text: 'Tempo' }), minus, EASY.bpm, plus)));
+
+  // 3. Pads
+  const prev = el('button', { type: 'button', class: 'ez-btn ez-sq', 'aria-label': 'Vorige Bank', text: '◀' });
+  const next = el('button', { type: 'button', class: 'ez-btn ez-sq', 'aria-label': 'Nächste Bank', text: '▶' });
+  prev.addEventListener('click', () => setBank((P().cur.bank + NUM_BANKS - 1) % NUM_BANKS));
+  next.addEventListener('click', () => setBank((P().cur.bank + 1) % NUM_BANKS));
+  EASY.bankLab = el('span', { class: 'ez-banklab' });
+  const grid = el('div', { class: 'ez-pads' });
+  EASY.pads = [];
+  for (const local of [12, 13, 14, 15, 8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3]) {
+    const b = el('button', { type: 'button', class: 'ez-pad' }, el('span'));
+    const down = (e) => { e.preventDefault(); b.classList.add('press'); padDown(local, S.fullLevel ? 127 : 112); };
+    const up = () => { if (b.classList.contains('press')) { b.classList.remove('press'); padUp(local); } };
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointerleave', up);
+    b.addEventListener('pointercancel', up);
+    EASY.pads[local] = b;
+    grid.append(b);
+  }
+  root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>3</b> Selbst spielen' }),
+    el('div', { class: 'ez-row ez-bankrow' }, prev, EASY.bankLab, next), grid));
+
+  // 4. Rap + Speichern
+  EASY.rec = el('button', { type: 'button', class: 'ez-rec' });
+  EASY.rec.addEventListener('click', easyRec);
+  EASY.recLab = el('p', { class: 'ez-hint' });
+  const save = el('button', { type: 'button', class: 'ez-save', text: '💾 Als WAV speichern' });
+  save.addEventListener('click', easySave);
+  root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>4</b> Drauf rappen und speichern' }),
+    el('div', { class: 'ez-row' }, EASY.rec, save), EASY.recLab));
+  updateEasy();
+  updateEasyPads();
+}
+
+function updateEasy() {
+  if (!EASY.play) return;
+  const playing = S.seq && S.seq.playing;
+  const rec = !!S.voxRec;
+  EASY.play.textContent = playing ? '■ Stop' : '▶ Play';
+  EASY.play.classList.toggle('on', !!playing);
+  EASY.bpm.textContent = Math.round(P().bpm) + ' BPM';
+  EASY.bankLab.textContent = `Bank ${BANK_NAMES[P().cur.bank]} · ${bankTitle(P().cur.bank)}`;
+  for (const b of EASY.styleBtns) b.classList.toggle('on', b._id === EASY.style);
+  EASY.rec.textContent = rec ? '■ Aufnahme stoppen' : '● Rap aufnehmen';
+  EASY.rec.classList.toggle('on', rec);
+  const takes = P().vox.tracks.reduce((a, t) => a + (t.take ? 1 : 0), 0);
+  if (!rec) EASY.recLab.textContent = takes ? 'Rap ist drauf – Play spielt Beat und Stimme zusammen. Nochmal aufnehmen = neuer Take.' : 'Kopfhörer auf, dann „Rap aufnehmen“: nach 4 Klicks startet der Beat und du rappst drauf.';
+}
+
+function updateEasyPads() {
+  if (!EASY.pads.length) return;
+  const base = bankBase();
+  for (let local = 0; local < 16; local++) {
+    const b = EASY.pads[local];
+    if (!b) continue;
+    const i = base + local;
+    const pad = P().pads[i];
+    b.firstChild.textContent = pad.s ? padTitle(i) : '–';
+    b.style.setProperty('--c', colorOf(pad));
+    b.classList.toggle('empty', !pad.s);
+  }
+  if (EASY.bankLab) EASY.bankLab.textContent = `Bank ${BANK_NAMES[P().cur.bank]} · ${bankTitle(P().cur.bank)}`;
+}
+
+function paintEasy() {
+  const R = S.voxRec;
+  const key = `${S.seq.playing}|${!!R}`;
+  if (key !== EASY.last) { EASY.last = key; updateEasy(); }
+  if (R && EASY.recLab) {
+    const sec = S.ctx.currentTime - R.t0;
+    EASY.recLab.textContent = sec < 0 ? `Gleich geht's los … ${Math.ceil(-sec / (60 / P().bpm))}` : `● Aufnahme läuft ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')} – „Aufnahme stoppen“ speichert`;
+  }
+}
+
+// =====================================================================
 // CONTROLLER (APC mini mk2)
 // =====================================================================
 const AM = { cells: [], track: [], scene: [], help: null, lab: '' };
@@ -3765,10 +3929,11 @@ function frame() {
     if (lit) { b.classList.add('hit'); b._nr = true; }
     else if (b._nr) { b._nr = false; b.classList.remove('hit'); }
   }
-  if (S.view === 'vox') {
+  if (S.view === 'vox' && !EASY.on) {
     if (S.needVoxRefresh) { S.needVoxRefresh = false; renderView('vox'); }
     paintVox();
   }
+  if (EASY.on) paintEasy();
   const now = performance.now();
   if (S.apc && (S.apc.connected || S.view === 'apc') && now - apcLast >= 33) {
     apcLast = now;

@@ -1,6 +1,17 @@
 # BAP-50 – Boom-Bap-Sampler im Browser
 
-Version **2.2.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+Version **2.3.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+
+## Neu in 2.3 – Einfach-Modus
+
+Die App startet jetzt in einem **Einfach-Modus** mit vier großen Schritten auf einem Bildschirm:
+
+1. **Stil antippen** (Boom Bap, Lo-Fi, Dark Hill, Phonk, Kiez Bounce, Crunk) – der Beat-Generator baut sofort einen Beat mit passenden Klängen und spielt ihn.
+2. **Hören:** großes Play/Stop, „Neuer Beat“, „Zurück“ (Rückgängig), Tempo −/+.
+3. **Selbst spielen:** 16 große Pads, Bank mit ◀ ▶ wechseln.
+4. **Drauf rappen und speichern:** „Rap aufnehmen“ (Vorzähler, dann Aufnahme über den Beat), „Als WAV speichern“ (mit Rap als Mixdown, sonst Beat ×4).
+
+Alle anderen Funktionen bleiben unter „Profi-Modus ›“; zurück geht es mit „⭐ Einfach“ oben links oder Ansicht → Einfach-Modus. Die Wahl wird gespeichert.
 
 ## Neu in 2.2 – Klang-Update: alles gestimmt, alles gleich laut
 
