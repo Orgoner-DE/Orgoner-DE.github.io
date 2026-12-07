@@ -1,8 +1,8 @@
 // Projektmodell, Standard-Kit, Grooves, Speichern/Laden, Undo.
 import { clamp, safeStorage } from './util.js';
 
-export const NUM_PADS = 320;
-export const NUM_BANKS = 20;
+export const NUM_PADS = 384;
+export const NUM_BANKS = 24;
 export const NUM_PATTERNS = 16;
 export const MAX_STEPS = 64;
 export const LENGTHS = [16, 32, 48, 64];
@@ -37,8 +37,14 @@ PRESET_KITS.kiez_r = [['kz25'], ['kz26'], ['kz27'], ['kz28'], ['kz31'], ['kz32']
 // S: Kiez Shouts & Extras (echte Stimmen, Streicher-Stab, Kuhglocke, Pauke, Bassdrum, Crash, Sirene)
 PRESET_KITS.kiez_s = [['kz51'], ['kz52'], ['kz53'], ['kz54'], ['kz55'], ['kz56'], ['kz57'], ['kz58'],
   ['kz59'], ['kz66'], ['kz60'], ['kz61'], ['kz62'], ['kz63'], ['kz64'], ['kz65']];
+// U–X: Shouts & Sounds (echte CC0-Aufnahmen)
+const ssKit = (from) => Array.from({ length: 16 }, (_, k) => ['ss' + String(from + k).padStart(2, '0')]);
+PRESET_KITS.ss_u = ssKit(1);
+PRESET_KITS.ss_v = ssKit(17);
+PRESET_KITS.ss_w = ssKit(33);
+PRESET_KITS.ss_x = ssKit(49);
 export function presetKitIds(name) { return (PRESET_KITS[name] || []).map(([id]) => id); }
-export const PRESET_BANKS = { grey: 8, memphis: 9, coffin: 10, synth: 11, crate_m: 12, crate_n: 13, kiez_q: 16, kiez_r: 17, kiez_s: 18 };
+export const PRESET_BANKS = { grey: 8, memphis: 9, coffin: 10, synth: 11, crate_m: 12, crate_n: 13, kiez_q: 16, kiez_r: 17, kiez_s: 18, ss_u: 20, ss_v: 21, ss_w: 22, ss_x: 23 };
 
 // [Sample-ID, Halbtöne] je Pad. A = Boom-Bap-Kern, B = Drums 2, C = Hats/Becken/Toms/Perc, D = Keys,
 // E = Dusty Bap Drums, F = Dusty Bap Chops, G = Dark Hill Drums/Latin, H = Dark Hill Keys/FX.
@@ -65,6 +71,9 @@ const KIT = [
   // O, P: frei für Importe; Q, R: Kiez 808; S, T: frei
   ...Array.from({ length: 32 }, () => [null]),
   ...PRESET_KITS.kiez_q, ...PRESET_KITS.kiez_r, ...PRESET_KITS.kiez_s,
+  // T: frei (eigene Shouts / Importe); U–X: Shouts & Sounds
+  ...Array.from({ length: 16 }, () => [null]),
+  ...PRESET_KITS.ss_u, ...PRESET_KITS.ss_v, ...PRESET_KITS.ss_w, ...PRESET_KITS.ss_x,
 ];
 
 // Messwerte der Samples (samples.json: loud, cents) – die App setzt die Quelle beim Start.

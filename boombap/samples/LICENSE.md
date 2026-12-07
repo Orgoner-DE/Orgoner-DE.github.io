@@ -1,6 +1,6 @@
 # Samples – Quellen und Lizenz
 
-Die 250 Samples der Packs Core 50, Dusty Bap, Dark Hill und Crate Diggers beruhen auf **echten Aufnahmen** (nichts von Grund auf synthetisiert). Das Pack **Kiez 808** (66 Klänge, unten) kombiniert 808-Synthese mit gestimmten echten CC0-Aufnahmen (u. a. Cello, gesungene Vokale, Shouts, Kuhglocken). Seit 2.2 sind 20 tonale Aufnahmen per Resampling auf A = 440 Hz gestimmt (`../tools/retune_samples.py`, Wert `retuned` in `samples.json`). Alle Quellen stehen unter **CC0 1.0 Universal**:
+Die 250 Samples der Packs Core 50, Dusty Bap, Dark Hill und Crate Diggers sowie die 64 des Packs **Shouts & Sounds** (unten) beruhen auf **echten Aufnahmen** (nichts von Grund auf synthetisiert). Das Pack **Kiez 808** (66 Klänge, unten) kombiniert 808-Synthese mit gestimmten echten CC0-Aufnahmen (u. a. Cello, gesungene Vokale, Shouts, Kuhglocken). Seit 2.2 sind 20 tonale Aufnahmen per Resampling auf A = 440 Hz gestimmt (`../tools/retune_samples.py`, Wert `retuned` in `samples.json`). Alle Quellen stehen unter **CC0 1.0 Universal**:
 
 - **Virtuosity Drums (Versilian Studios / sfzinstruments)** – CC0-1.0 – https://github.com/sfzinstruments/virtuosity_drums
 - **VCSL - Versilian Community Sample Library** – CC0-1.0 – https://github.com/sgossner/VCSL
@@ -372,3 +372,74 @@ Zusätzliche Quellen (alle CC0 1.0):
 | kz64 | Crash Echt | cymbal | 3.00 s | vcsl: cymbal_crash1_ff2.wav |
 | kz65 | Sirene Echt | fx | 3.50 s | vcsl: Main_SirenWhistle-002.wav |
 | kz66 | Count 1-2-3-4 | vox | 2.50 s | orks: one_two_three_four.wav |
+
+## Shouts & Sounds
+
+64 echte CC0-Aufnahmen (Bänke U–X), gebaut mit `../tools/build_pack_ss.py`: Shouts und Phrasen (Karoryfer 272 Merry Orks; Liedzitate und Kraftausdrücke der Quelle bewusst ausgelassen), gesungene Vokale (Legato Vocal Tutorial), Percussion und Melodie-instrumente (VCSL, Cowsynth, Karoryfer & Bigcat Cello, Karoryfer Growlybass – https://github.com/sfzinstruments/karoryfer.growlybass). Tonale Aufnahmen sind per Tonhöhenmessung exakt auf C-Moll-Töne gestimmt. Ergebnis: CC0 1.0.
+
+| ID | Name | Kategorie | Dauer | Quelle |
+|---|---|---|---|---|
+| ss01 | Shout Ay | vox | 1.00 s | orks: ay_rr1.wav |
+| ss02 | Shout Go | vox | 1.00 s | orks: go_rr1.wav |
+| ss03 | Shout Oh | vox | 1.00 s | orks: oh_rr1.wav |
+| ss04 | Shout Argh | vox | 0.89 s | orks: argh_rr1.wav |
+| ss05 | Hey Tief | vox | 1.20 s | orks: hey_rr3.wav |
+| ss06 | Oi Gang | vox | 1.20 s | orks: oi_rr1.wav, orks: oi_rr2.wav, orks: oi_rr3.wav |
+| ss07 | Ey Gang | vox | 1.20 s | orks: ey_rr1.wav, orks: ey_rr2.wav, orks: ey_rr3.wav |
+| ss08 | Yeah Tief | vox | 1.60 s | orks: yeah.wav |
+| ss09 | Turn It Up | vox | 1.72 s | orks: turn_it_up.wav |
+| ss10 | Move It | vox | 1.60 s | orks: move_it.wav |
+| ss11 | All Right | vox | 1.60 s | orks: all_right.wav |
+| ss12 | Are You Ready | vox | 2.00 s | orks: are_you_ready.wav |
+| ss13 | Light It Up | vox | 2.00 s | orks: light_it_up.wav |
+| ss14 | Here We Go Now | vox | 2.20 s | orks: here_we_go_now.wav |
+| ss15 | Count 1-2-3-Go | vox | 2.50 s | orks: one_two_three_go.wav |
+| ss16 | Drop The Bass | vox | 2.20 s | orks: drop_the_bass.wav |
+| ss17 | Vocal Ah C3 | vox | 0.75 s | vocal: vowel_a_c3.wav |
+| ss18 | Vocal Ah Eb3 | vox | 0.75 s | vocal: vowel_a_eb3.wav |
+| ss19 | Vocal Ah F3 | vox | 0.75 s | vocal: vowel_a_f3.wav |
+| ss20 | Vocal Ah G3 | vox | 0.75 s | vocal: vowel_a_g3.wav |
+| ss21 | Vocal Ah Bb3 | vox | 0.75 s | vocal: vowel_a_bb3.wav |
+| ss22 | Vocal Ah C4 | vox | 0.75 s | vocal: vowel_a_c4.wav |
+| ss23 | Vocal Ah Eb4 | vox | 0.75 s | vocal: vowel_a_eb4.wav |
+| ss24 | Vocal Ah G4 | vox | 0.75 s | vocal: vowel_a_g4.wav |
+| ss25 | Vocal Ah Lang C | vox | 3.50 s | vocal: vowel_a_c4.wav |
+| ss26 | Vocal Ah Rückwärts | vox | 2.10 s | vocal: vowel_a_c4.wav |
+| ss27 | Vocal Ah Stotter | vox | 1.40 s | vocal: vowel_a_c4.wav |
+| ss28 | Vocal Chop Oh | vox | 1.20 s | orks: o_from_go_rr1.wav |
+| ss29 | Vocal Chop Ow | vox | 1.20 s | orks: ow_from_cow_rr1.wav |
+| ss30 | Vocal Chop Ay | vox | 1.20 s | orks: ay_from_day_rr1.wav |
+| ss31 | Vocal Chop Ee | vox | 1.20 s | orks: ee_from_beer_rr1.wav |
+| ss32 | Einatmen | vox | 0.49 s | orks: inhale_rr1.wav |
+| ss33 | Agogo Hoch | perc | 0.65 s | vcsl: Agogo_High_v3_rr1_Mid.wav |
+| ss34 | Agogo Tief | perc | 0.80 s | vcsl: Agogo_Low_v2_rr1_Mid.wav |
+| ss35 | Woodblock | perc | 0.40 s | vcsl: wood_click3_vl2.wav |
+| ss36 | Triangel | perc | 2.50 s | vcsl: triangle1_hit_mf_pt2.wav |
+| ss37 | Tamburin | perc | 0.80 s | vcsl: Tamb1_Hit_v2_rr1_Mid.wav |
+| ss38 | Shaker | perc | 0.27 s | vcsl: Mid_ShakerDouble_Down_rr1.wav |
+| ss39 | Cabasa | perc | 0.42 s | vcsl: Cabasa1_Hit_rr1_Mid.wav |
+| ss40 | Claves Echt | perc | 0.50 s | vcsl: Claves1_Hit_v3_rr1_Mid.wav |
+| ss41 | Bongo Hoch | perc | 0.60 s | vcsl: BongoH_Hit1_v3_rr1_Mid.wav |
+| ss42 | Bongo Tief | perc | 0.67 s | vcsl: BongoL_Hit1_v3_rr1_Mid.wav |
+| ss43 | Conga Echt | perc | 0.80 s | vcsl: Conga_HitN_v3_rr1_Sum.wav |
+| ss44 | Darbuka | perc | 0.80 s | vcsl: Darbuka_1_hit_vl2_rr1.wav |
+| ss45 | Amboss | perc | 1.24 s | vcsl: Anvil_Hit1_v3_rr1_Mid.wav |
+| ss46 | Bremstrommel | perc | 0.82 s | vcsl: BrakeDrum1_Hammer_v3_rr1_Mid.wav |
+| ss47 | Vibraslap | perc | 2.00 s | vcsl: vibraslap_rr1.wav |
+| ss48 | Ratsche | perc | 1.50 s | vcsl: Ratchet1_Fast_rr1_Mid.wav |
+| ss49 | Kuhglocke Eb | perc | 1.00 s | cows: d4.wav |
+| ss50 | Kuhglocke F | perc | 1.00 s | cows: e4.wav |
+| ss51 | Kuhglocke G | perc | 1.00 s | cows: e4.wav |
+| ss52 | Kuhglocke Bb | perc | 1.00 s | cows: a3.wav |
+| ss53 | Glockenspiel C | keys | 2.50 s | vcsl: glock_medium_C6_01.wav |
+| ss54 | Röhrenglocke C | keys | 4.00 s | vcsl: chimes_C4_ff_rr2.wav |
+| ss55 | Marimba C | keys | 1.50 s | vcsl: Marimba_hit_Outrigger_C4_med_01.wav |
+| ss56 | Kalimba C | keys | 1.83 s | vcsl: MBira3_pluck_Main_C#4_k5_50_100_rr2.wav |
+| ss57 | Okarina C | keys | 2.00 s | vcsl: StdOcarina_SusVib_C5.wav |
+| ss58 | Handglocke C | keys | 3.50 s | vcsl: sus_C5_r01_main.wav |
+| ss59 | Cello Pizz C | bass | 1.50 s | cello: C2_1.wav |
+| ss60 | Cello Pizz G | bass | 1.50 s | cello: Gb2_1.wav |
+| ss61 | E-Bass C | bass | 0.67 s | growly: e2_staccato_rr1.wav |
+| ss62 | E-Bass G | bass | 0.47 s | growly: a2_staccato_rr1.wav |
+| ss63 | Flexaton | fx | 3.00 s | vcsl: flexatone1.wav |
+| ss64 | Windspiel | fx | 3.00 s | vcsl: windchimes_desc1.wav |

@@ -196,7 +196,7 @@ def main():
         x = read(os.path.join(SAMPLES_DIR, os.path.basename(s["file"])))
         s["loud"] = loudness(x, s["cat"])
         s.pop("cents", None)
-        if s.get("root") and s["cat"] in ("keys", "bass", "vox", "perc", "fx", "tom"):
+        if s.get("root") and not s.get("notune") and s["cat"] in ("keys", "bass", "vox", "perc", "fx", "tom"):
             t = tuning(x)
             c = tuning_decision(x, s["root"])
             if t and c is not None and t["clarity"] > 8:

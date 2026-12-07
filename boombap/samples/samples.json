@@ -92,6 +92,11 @@
    "name": "Karoryfer String Cyborgs (sfzinstruments)",
    "url": "https://github.com/sfzinstruments/karoryfer.string-cyborgs",
    "license": "CC0-1.0"
+  },
+  "growly": {
+   "name": "Karoryfer Growlybass – E-Bass (sfzinstruments)",
+   "url": "https://github.com/sfzinstruments/karoryfer.growlybass",
+   "license": "CC0-1.0"
   }
  },
  "categories": {
@@ -7679,6 +7684,1288 @@
     "orks: one_two_three_four.wav"
    ],
    "loud": -5.4
+  },
+  {
+   "id": "ss01",
+   "name": "Shout Ay",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss01-shout-ay.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "ay_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: ay_rr1.wav"
+   ],
+   "loud": -5.1
+  },
+  {
+   "id": "ss02",
+   "name": "Shout Go",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss02-shout-go.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "go_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: go_rr1.wav"
+   ],
+   "loud": -4.2
+  },
+  {
+   "id": "ss03",
+   "name": "Shout Oh",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss03-shout-oh.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "oh_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: oh_rr1.wav"
+   ],
+   "loud": -4.3
+  },
+  {
+   "id": "ss04",
+   "name": "Shout Argh",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss04-shout-argh.wav",
+   "dur": 0.889,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "argh_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: argh_rr1.wav"
+   ],
+   "loud": -3.5
+  },
+  {
+   "id": "ss05",
+   "name": "Hey Tief",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss05-hey-tief.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "hey_rr3.wav"
+    }
+   ],
+   "layers": [
+    "orks: hey_rr3.wav"
+   ],
+   "loud": -4.7
+  },
+  {
+   "id": "ss06",
+   "name": "Oi Gang",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss06-oi-gang.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "oi_rr1.wav"
+    },
+    {
+     "lib": "orks",
+     "file": "oi_rr2.wav"
+    },
+    {
+     "lib": "orks",
+     "file": "oi_rr3.wav"
+    }
+   ],
+   "layers": [
+    "orks: oi_rr1.wav",
+    "orks: oi_rr2.wav",
+    "orks: oi_rr3.wav"
+   ],
+   "loud": -5.4
+  },
+  {
+   "id": "ss07",
+   "name": "Ey Gang",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss07-ey-gang.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "ey_rr1.wav"
+    },
+    {
+     "lib": "orks",
+     "file": "ey_rr2.wav"
+    },
+    {
+     "lib": "orks",
+     "file": "ey_rr3.wav"
+    }
+   ],
+   "layers": [
+    "orks: ey_rr1.wav",
+    "orks: ey_rr2.wav",
+    "orks: ey_rr3.wav"
+   ],
+   "loud": -5.3
+  },
+  {
+   "id": "ss08",
+   "name": "Yeah Tief",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss08-yeah-tief.wav",
+   "dur": 1.6,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "yeah.wav"
+    }
+   ],
+   "layers": [
+    "orks: yeah.wav"
+   ],
+   "loud": -4.6
+  },
+  {
+   "id": "ss09",
+   "name": "Turn It Up",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss09-turn-it-up.wav",
+   "dur": 1.723,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "turn_it_up.wav"
+    }
+   ],
+   "layers": [
+    "orks: turn_it_up.wav"
+   ],
+   "loud": -4.6
+  },
+  {
+   "id": "ss10",
+   "name": "Move It",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss10-move-it.wav",
+   "dur": 1.6,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "move_it.wav"
+    }
+   ],
+   "layers": [
+    "orks: move_it.wav"
+   ],
+   "loud": -4.5
+  },
+  {
+   "id": "ss11",
+   "name": "All Right",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss11-all-right.wav",
+   "dur": 1.6,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "all_right.wav"
+    }
+   ],
+   "layers": [
+    "orks: all_right.wav"
+   ],
+   "loud": -2.9
+  },
+  {
+   "id": "ss12",
+   "name": "Are You Ready",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss12-are-you-ready.wav",
+   "dur": 2.0,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "are_you_ready.wav"
+    }
+   ],
+   "layers": [
+    "orks: are_you_ready.wav"
+   ],
+   "loud": -4.8
+  },
+  {
+   "id": "ss13",
+   "name": "Light It Up",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss13-light-it-up.wav",
+   "dur": 2.0,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "light_it_up.wav"
+    }
+   ],
+   "layers": [
+    "orks: light_it_up.wav"
+   ],
+   "loud": -4.5
+  },
+  {
+   "id": "ss14",
+   "name": "Here We Go Now",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss14-here-we-go-now.wav",
+   "dur": 2.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "here_we_go_now.wav"
+    }
+   ],
+   "layers": [
+    "orks: here_we_go_now.wav"
+   ],
+   "loud": -4.6
+  },
+  {
+   "id": "ss15",
+   "name": "Count 1-2-3-Go",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss15-count-1-2-3-go.wav",
+   "dur": 2.5,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "one_two_three_go.wav"
+    }
+   ],
+   "layers": [
+    "orks: one_two_three_go.wav"
+   ],
+   "loud": -7.3
+  },
+  {
+   "id": "ss16",
+   "name": "Drop The Bass",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss16-drop-the-bass.wav",
+   "dur": 2.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "drop_the_bass.wav"
+    }
+   ],
+   "layers": [
+    "orks: drop_the_bass.wav"
+   ],
+   "loud": -3.7
+  },
+  {
+   "id": "ss17",
+   "name": "Vocal Ah C3",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss17-vocal-ah-c3.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_c3.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_c3.wav"
+   ],
+   "root": "C",
+   "loud": -8.2
+  },
+  {
+   "id": "ss18",
+   "name": "Vocal Ah Eb3",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss18-vocal-ah-eb3.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_eb3.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_eb3.wav"
+   ],
+   "root": "D#",
+   "loud": -11.0,
+   "cents": 0.2
+  },
+  {
+   "id": "ss19",
+   "name": "Vocal Ah F3",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss19-vocal-ah-f3.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_f3.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_f3.wav"
+   ],
+   "root": "F",
+   "loud": -9.7,
+   "cents": 2.5
+  },
+  {
+   "id": "ss20",
+   "name": "Vocal Ah G3",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss20-vocal-ah-g3.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_g3.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_g3.wav"
+   ],
+   "root": "G",
+   "loud": -9.8,
+   "cents": -5.0
+  },
+  {
+   "id": "ss21",
+   "name": "Vocal Ah Bb3",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss21-vocal-ah-bb3.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_bb3.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_bb3.wav"
+   ],
+   "root": "A#",
+   "loud": -8.3,
+   "cents": -1.0
+  },
+  {
+   "id": "ss22",
+   "name": "Vocal Ah C4",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss22-vocal-ah-c4.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_c4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_c4.wav"
+   ],
+   "root": "C",
+   "loud": -8.2,
+   "cents": 6.0
+  },
+  {
+   "id": "ss23",
+   "name": "Vocal Ah Eb4",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss23-vocal-ah-eb4.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_eb4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_eb4.wav"
+   ],
+   "root": "D#",
+   "loud": -9.0,
+   "cents": 1.2
+  },
+  {
+   "id": "ss24",
+   "name": "Vocal Ah G4",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss24-vocal-ah-g4.wav",
+   "dur": 0.75,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_g4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_g4.wav"
+   ],
+   "root": "G",
+   "loud": -7.6,
+   "cents": -1.1
+  },
+  {
+   "id": "ss25",
+   "name": "Vocal Ah Lang C",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss25-vocal-ah-lang-c.wav",
+   "dur": 3.5,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_c4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_c4.wav"
+   ],
+   "root": "C",
+   "loud": -7.4,
+   "cents": 1.6
+  },
+  {
+   "id": "ss26",
+   "name": "Vocal Ah Rückwärts",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss26-vocal-ah-rueckwaerts.wav",
+   "dur": 2.095,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_c4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_c4.wav"
+   ],
+   "loud": -9.2
+  },
+  {
+   "id": "ss27",
+   "name": "Vocal Ah Stotter",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss27-vocal-ah-stotter.wav",
+   "dur": 1.4,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "vocal",
+     "file": "vowel_a_c4.wav"
+    }
+   ],
+   "layers": [
+    "vocal: vowel_a_c4.wav"
+   ],
+   "loud": -7.1
+  },
+  {
+   "id": "ss28",
+   "name": "Vocal Chop Oh",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss28-vocal-chop-oh.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "o_from_go_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: o_from_go_rr1.wav"
+   ],
+   "root": "C",
+   "loud": -9.0
+  },
+  {
+   "id": "ss29",
+   "name": "Vocal Chop Ow",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss29-vocal-chop-ow.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "ow_from_cow_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: ow_from_cow_rr1.wav"
+   ],
+   "root": "C",
+   "loud": -9.5
+  },
+  {
+   "id": "ss30",
+   "name": "Vocal Chop Ay",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss30-vocal-chop-ay.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "ay_from_day_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: ay_from_day_rr1.wav"
+   ],
+   "root": "C",
+   "loud": -9.8
+  },
+  {
+   "id": "ss31",
+   "name": "Vocal Chop Ee",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss31-vocal-chop-ee.wav",
+   "dur": 1.2,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "ee_from_beer_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: ee_from_beer_rr1.wav"
+   ],
+   "root": "C",
+   "loud": -7.1
+  },
+  {
+   "id": "ss32",
+   "name": "Einatmen",
+   "cat": "vox",
+   "pack": "ss",
+   "file": "samples/ss32-einatmen.wav",
+   "dur": 0.491,
+   "tags": "shouts sounds vocal shout",
+   "src": [
+    {
+     "lib": "orks",
+     "file": "inhale_rr1.wav"
+    }
+   ],
+   "layers": [
+    "orks: inhale_rr1.wav"
+   ],
+   "loud": -6.9
+  },
+  {
+   "id": "ss33",
+   "name": "Agogo Hoch",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss33-agogo-hoch.wav",
+   "dur": 0.648,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Agogo_High_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Agogo_High_v3_rr1_Mid.wav"
+   ],
+   "loud": -13.4
+  },
+  {
+   "id": "ss34",
+   "name": "Agogo Tief",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss34-agogo-tief.wav",
+   "dur": 0.8,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Agogo_Low_v2_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Agogo_Low_v2_rr1_Mid.wav"
+   ],
+   "loud": -9.8
+  },
+  {
+   "id": "ss35",
+   "name": "Woodblock",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss35-woodblock.wav",
+   "dur": 0.4,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "wood_click3_vl2.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: wood_click3_vl2.wav"
+   ],
+   "loud": -12.5
+  },
+  {
+   "id": "ss36",
+   "name": "Triangel",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss36-triangel.wav",
+   "dur": 2.5,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "triangle1_hit_mf_pt2.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: triangle1_hit_mf_pt2.wav"
+   ],
+   "loud": -3.4
+  },
+  {
+   "id": "ss37",
+   "name": "Tamburin",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss37-tamburin.wav",
+   "dur": 0.8,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Tamb1_Hit_v2_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Tamb1_Hit_v2_rr1_Mid.wav"
+   ],
+   "loud": -7.1
+  },
+  {
+   "id": "ss38",
+   "name": "Shaker",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss38-shaker.wav",
+   "dur": 0.265,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Mid_ShakerDouble_Down_rr1.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Mid_ShakerDouble_Down_rr1.wav"
+   ],
+   "loud": -10.1
+  },
+  {
+   "id": "ss39",
+   "name": "Cabasa",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss39-cabasa.wav",
+   "dur": 0.42,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Cabasa1_Hit_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Cabasa1_Hit_rr1_Mid.wav"
+   ],
+   "loud": -15.5
+  },
+  {
+   "id": "ss40",
+   "name": "Claves Echt",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss40-claves-echt.wav",
+   "dur": 0.5,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Claves1_Hit_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Claves1_Hit_v3_rr1_Mid.wav"
+   ],
+   "loud": -16.2
+  },
+  {
+   "id": "ss41",
+   "name": "Bongo Hoch",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss41-bongo-hoch.wav",
+   "dur": 0.6,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "BongoH_Hit1_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: BongoH_Hit1_v3_rr1_Mid.wav"
+   ],
+   "loud": -10.8
+  },
+  {
+   "id": "ss42",
+   "name": "Bongo Tief",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss42-bongo-tief.wav",
+   "dur": 0.673,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "BongoL_Hit1_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: BongoL_Hit1_v3_rr1_Mid.wav"
+   ],
+   "loud": -11.5
+  },
+  {
+   "id": "ss43",
+   "name": "Conga Echt",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss43-conga-echt.wav",
+   "dur": 0.8,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Conga_HitN_v3_rr1_Sum.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Conga_HitN_v3_rr1_Sum.wav"
+   ],
+   "loud": -8.7
+  },
+  {
+   "id": "ss44",
+   "name": "Darbuka",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss44-darbuka.wav",
+   "dur": 0.8,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Darbuka_1_hit_vl2_rr1.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Darbuka_1_hit_vl2_rr1.wav"
+   ],
+   "loud": -7.0
+  },
+  {
+   "id": "ss45",
+   "name": "Amboss",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss45-amboss.wav",
+   "dur": 1.238,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Anvil_Hit1_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Anvil_Hit1_v3_rr1_Mid.wav"
+   ],
+   "loud": -7.0
+  },
+  {
+   "id": "ss46",
+   "name": "Bremstrommel",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss46-bremstrommel.wav",
+   "dur": 0.825,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "BrakeDrum1_Hammer_v3_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: BrakeDrum1_Hammer_v3_rr1_Mid.wav"
+   ],
+   "loud": -10.6
+  },
+  {
+   "id": "ss47",
+   "name": "Vibraslap",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss47-vibraslap.wav",
+   "dur": 2.0,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "vibraslap_rr1.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: vibraslap_rr1.wav"
+   ],
+   "loud": -13.9
+  },
+  {
+   "id": "ss48",
+   "name": "Ratsche",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss48-ratsche.wav",
+   "dur": 1.5,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Ratchet1_Fast_rr1_Mid.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Ratchet1_Fast_rr1_Mid.wav"
+   ],
+   "loud": -7.8
+  },
+  {
+   "id": "ss49",
+   "name": "Kuhglocke Eb",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss49-kuhglocke-eb.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "cows",
+     "file": "d4.wav"
+    }
+   ],
+   "layers": [
+    "cows: d4.wav"
+   ],
+   "root": "D#",
+   "loud": -3.3,
+   "cents": -0.2
+  },
+  {
+   "id": "ss50",
+   "name": "Kuhglocke F",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss50-kuhglocke-f.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "cows",
+     "file": "e4.wav"
+    }
+   ],
+   "layers": [
+    "cows: e4.wav"
+   ],
+   "root": "F",
+   "loud": -5.3,
+   "cents": 0.1
+  },
+  {
+   "id": "ss51",
+   "name": "Kuhglocke G",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss51-kuhglocke-g.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "cows",
+     "file": "e4.wav"
+    }
+   ],
+   "layers": [
+    "cows: e4.wav"
+   ],
+   "root": "G",
+   "loud": -5.2,
+   "cents": 0.0
+  },
+  {
+   "id": "ss52",
+   "name": "Kuhglocke Bb",
+   "cat": "perc",
+   "pack": "ss",
+   "file": "samples/ss52-kuhglocke-bb.wav",
+   "dur": 1.0,
+   "tags": "shouts sounds perc",
+   "src": [
+    {
+     "lib": "cows",
+     "file": "a3.wav"
+    }
+   ],
+   "layers": [
+    "cows: a3.wav"
+   ],
+   "root": "A#",
+   "loud": -3.8,
+   "cents": -0.2
+  },
+  {
+   "id": "ss53",
+   "name": "Glockenspiel C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss53-glockenspiel-c.wav",
+   "dur": 2.5,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "glock_medium_C6_01.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: glock_medium_C6_01.wav"
+   ],
+   "root": "C",
+   "notune": true,
+   "loud": -7.3
+  },
+  {
+   "id": "ss54",
+   "name": "Röhrenglocke C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss54-roehrenglocke-c.wav",
+   "dur": 4.0,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "chimes_C4_ff_rr2.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: chimes_C4_ff_rr2.wav"
+   ],
+   "root": "C",
+   "notune": true,
+   "loud": -5.3
+  },
+  {
+   "id": "ss55",
+   "name": "Marimba C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss55-marimba-c.wav",
+   "dur": 1.5,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "Marimba_hit_Outrigger_C4_med_01.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: Marimba_hit_Outrigger_C4_med_01.wav"
+   ],
+   "root": "C",
+   "loud": -5.1
+  },
+  {
+   "id": "ss56",
+   "name": "Kalimba C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss56-kalimba-c.wav",
+   "dur": 1.828,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "MBira3_pluck_Main_C#4_k5_50_100_rr2.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: MBira3_pluck_Main_C#4_k5_50_100_rr2.wav"
+   ],
+   "root": "C",
+   "loud": -9.2,
+   "cents": 13.4
+  },
+  {
+   "id": "ss57",
+   "name": "Okarina C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss57-okarina-c.wav",
+   "dur": 2.0,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "StdOcarina_SusVib_C5.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: StdOcarina_SusVib_C5.wav"
+   ],
+   "root": "C",
+   "loud": -2.9,
+   "cents": 0.6
+  },
+  {
+   "id": "ss58",
+   "name": "Handglocke C",
+   "cat": "keys",
+   "pack": "ss",
+   "file": "samples/ss58-handglocke-c.wav",
+   "dur": 3.5,
+   "tags": "shouts sounds keys",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "sus_C5_r01_main.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: sus_C5_r01_main.wav"
+   ],
+   "root": "C",
+   "notune": true,
+   "loud": -5.5
+  },
+  {
+   "id": "ss59",
+   "name": "Cello Pizz C",
+   "cat": "bass",
+   "pack": "ss",
+   "file": "samples/ss59-cello-pizz-c.wav",
+   "dur": 1.5,
+   "tags": "shouts sounds bass",
+   "src": [
+    {
+     "lib": "cello",
+     "file": "C2_1.wav"
+    }
+   ],
+   "layers": [
+    "cello: C2_1.wav"
+   ],
+   "root": "C",
+   "loud": -8.4,
+   "cents": -3.5
+  },
+  {
+   "id": "ss60",
+   "name": "Cello Pizz G",
+   "cat": "bass",
+   "pack": "ss",
+   "file": "samples/ss60-cello-pizz-g.wav",
+   "dur": 1.5,
+   "tags": "shouts sounds bass",
+   "src": [
+    {
+     "lib": "cello",
+     "file": "Gb2_1.wav"
+    }
+   ],
+   "layers": [
+    "cello: Gb2_1.wav"
+   ],
+   "root": "G",
+   "loud": -9.1,
+   "cents": -3.5
+  },
+  {
+   "id": "ss61",
+   "name": "E-Bass C",
+   "cat": "bass",
+   "pack": "ss",
+   "file": "samples/ss61-e-bass-c.wav",
+   "dur": 0.673,
+   "tags": "shouts sounds bass",
+   "src": [
+    {
+     "lib": "growly",
+     "file": "e2_staccato_rr1.wav"
+    }
+   ],
+   "layers": [
+    "growly: e2_staccato_rr1.wav"
+   ],
+   "root": "C",
+   "loud": -9.5
+  },
+  {
+   "id": "ss62",
+   "name": "E-Bass G",
+   "cat": "bass",
+   "pack": "ss",
+   "file": "samples/ss62-e-bass-g.wav",
+   "dur": 0.466,
+   "tags": "shouts sounds bass",
+   "src": [
+    {
+     "lib": "growly",
+     "file": "a2_staccato_rr1.wav"
+    }
+   ],
+   "layers": [
+    "growly: a2_staccato_rr1.wav"
+   ],
+   "root": "G",
+   "loud": -10.7
+  },
+  {
+   "id": "ss63",
+   "name": "Flexaton",
+   "cat": "fx",
+   "pack": "ss",
+   "file": "samples/ss63-flexaton.wav",
+   "dur": 3.0,
+   "tags": "shouts sounds fx",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "flexatone1.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: flexatone1.wav"
+   ],
+   "loud": -9.3
+  },
+  {
+   "id": "ss64",
+   "name": "Windspiel",
+   "cat": "fx",
+   "pack": "ss",
+   "file": "samples/ss64-windspiel.wav",
+   "dur": 3.0,
+   "tags": "shouts sounds fx",
+   "src": [
+    {
+     "lib": "vcsl",
+     "file": "windchimes_desc1.wav"
+    }
+   ],
+   "layers": [
+    "vcsl: windchimes_desc1.wav"
+   ],
+   "loud": -9.9
   }
  ],
  "packs": {
@@ -7686,6 +8973,7 @@
   "db": "Dusty Bap",
   "dh": "Dark Hill",
   "cd": "Crate Diggers",
-  "kz": "Kiez 808"
+  "kz": "Kiez 808",
+  "ss": "Shouts & Sounds"
  }
 }

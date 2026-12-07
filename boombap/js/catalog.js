@@ -13,7 +13,7 @@ export const CATS = {
   tom: 'Tom', perc: 'Perc', keys: 'Keys/Horn', bass: 'Bass', fx: 'FX', vox: 'Vocal', user: 'Eigene',
 };
 
-export const PACKS = { core: 'Core 50', db: 'Dusty Bap', dh: 'Dark Hill', cd: 'Crate Diggers', kz: 'Kiez 808', synth: 'Synth', user: 'Eigene' };
+export const PACKS = { core: 'Core 50', db: 'Dusty Bap', dh: 'Dark Hill', cd: 'Crate Diggers', kz: 'Kiez 808', ss: 'Shouts & Sounds', synth: 'Synth', user: 'Eigene' };
 
 // Schlag-Lautheit wie tools/analyze_samples.py: K-Gewichtung (Hochpass 60 Hz + High-Shelf +4 dB ab 1,5 kHz),
 // lautestes 100-ms-Fenster in der ersten Sekunde nach dem Einsatz. Damit pegelt die App auch Synth-Klänge

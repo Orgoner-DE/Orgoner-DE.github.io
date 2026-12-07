@@ -297,7 +297,7 @@ function updateLCD() {
 
 // ---------- Pad-Leiste ----------
 const PB = {};
-const BANK_TITLES = ['Boom-Bap-Kern', 'Drums 2', 'Hats, Becken, Toms, Perc', 'Keys', 'Dusty Bap Drums', 'Dusty Bap Chops', 'Dark Hill Drums & Latin', 'Dark Hill Keys & FX', 'Preset Grey Fog', 'Preset Memphis Grave', 'Preset Coffin Choir', 'Synth', 'Crate Diggers Drums', 'Crate Diggers Bass & Keys', 'Import 1', 'Import 2', 'Kiez 808 Drums', 'Kiez 808 Hits & Bass', 'Kiez Shouts & Extras', 'Import 3'];
+const BANK_TITLES = ['Boom-Bap-Kern', 'Drums 2', 'Hats, Becken, Toms, Perc', 'Keys', 'Dusty Bap Drums', 'Dusty Bap Chops', 'Dark Hill Drums & Latin', 'Dark Hill Keys & FX', 'Preset Grey Fog', 'Preset Memphis Grave', 'Preset Coffin Choir', 'Synth', 'Crate Diggers Drums', 'Crate Diggers Bass & Keys', 'Import 1', 'Import 2', 'Kiez 808 Drums', 'Kiez 808 Hits & Bass', 'Kiez Shouts & Extras', 'Eigene Shouts / Import', 'Shouts 2', 'Vocal Chops', 'Percussion Plus', 'Melodie Plus'];
 function buildPadbar() {
   const bar = $('#padbar');
   PB.bank = seg(Array.from(BANK_NAMES, (n, i) => [i, n, BANK_TITLES[i]]), P().cur.bank, (b) => setBank(b), 'banks');
@@ -761,7 +761,7 @@ function showHelp() {
     ['Umschalt + Pad-Taste', 'leiser Anschlag'],
     ['Leertaste', 'Play / Stop'],
     ['T', 'Aufnahme an/aus'],
-    [', und .', 'Bank zurück / vor (A–T)'],
+    [', und .', 'Bank zurück / vor (A–X)'],
     ['[ und ]', 'Pattern zurück / vor'],
     ['Strg+Z / Strg+Umschalt+Z', 'Rückgängig / Wiederholen'],
     ['Strg+S', 'Projekt im Browser speichern'],
@@ -773,6 +773,7 @@ function showHelp() {
     ['VOCALS', 'Spur wählen → Aufnahme: nach dem Vorzähler läuft der Beat, die Stimme wird synchron mitgeschnitten'],
     ['Step lange drücken', 'Velocity, Tune, Roll und Chance (Step spielt nur manchmal)'],
     ['⚖ (SEQ, Mixer, Menü)', 'Pattern bzw. Pads auf gleiche Lautheit und saubere Stimmung bringen'],
+    ['📢 Shouts', 'Shouts in den Beat setzen (SEQ, Menü Pattern/Pads, Einfach-Modus); eigener Shout per Mikrofon landet auf Bank T'],
     ['APC mini mk2: Scene 1–5', 'Modus PADS · SEQ · LANE · MIX · MENÜ (Belegung im Bereich APC)'],
     ['APC: Scene 6 / 7 / 8', 'Seite blättern · Play/Stop · Aufnahme'],
     ['APC: Shift + Pad', 'Pad/Spur wählen, ohne zu spielen'],
@@ -844,6 +845,7 @@ function menus() {
       ...LENGTHS.map((l) => mi(`Länge ${l / 16} Takt${l > 16 ? 'e' : ''}`, () => setPatternLength(l), { checked: ptnLen === l, radio: true })),
       '-',
       mi('🎲 Beat-Generator …', showGenerator),
+      mi('📢 Shouts in den Beat', addShouts),
       mi('⚖ Pattern auf gleiche Lautheit bringen', () => levelPatterns(false)),
       mi('⚖ Alle Patterns angleichen', () => levelPatterns(true)),
       '-',
@@ -862,6 +864,9 @@ function menus() {
     ] },
     { id: 'pads', label: 'Pads', items: [
       ...Array.from(BANK_NAMES, (n, i) => mi(`Bank ${n} · ${bankTitle(i)}`, () => setBank(i), { checked: p.cur.bank === i, radio: true, kbd: i === 0 ? ', .' : '' })),
+      '-',
+      mi('📢 Shouts in den Beat', addShouts),
+      mi('🎤 Eigenen Shout aufnehmen (Bank T)', recordShout),
       '-',
       mi(`Bank ${BANK_NAMES[p.cur.bank]}: Pegel & Stimmung angleichen`, () => relevelPads(false)),
       mi('Alle Bänke: Pegel & Stimmung angleichen', () => relevelPads(true)),
@@ -895,7 +900,7 @@ function menus() {
       '-',
       ...TABS.map(([id, label]) => mi(VIEW_NAMES[id] || label, () => showView(id), { checked: S.view === id, radio: true })),
       '-',
-      mi('Bänke-Übersicht (A–T)', () => { S.bankTab = 'banks'; showView('samples'); }),
+      mi('Bänke-Übersicht (A–X)', () => { S.bankTab = 'banks'; showView('samples'); }),
       mi('Pad-Bereich anzeigen', togglePadsPanel, { checked: !S.hidePads }),
       mi('Vollbild', toggleFullscreen),
     ] },
@@ -1014,7 +1019,9 @@ BUILDERS.seq = (root) => {
   pg.node.title = 'Pattern-Pegel: Lautstärke dieses Patterns (alle Spuren)';
   const lvB = el('button', { class: 'btn', type: 'button', text: '⚖ Angleichen', title: 'Pattern auf gleiche Lautheit wie die anderen bringen (misst das Pattern)' });
   lvB.addEventListener('click', () => levelPatterns(false));
-  root.append(el('div', { class: 'row' }, lenSeg, pageSeg, velSeg, genB, feel.node, pg.node, lvB));
+  const shB = el('button', { class: 'btn', type: 'button', text: '📢 Shouts', title: 'Shouts aus den Bänken S, T und U an passende Stellen im Pattern setzen' });
+  shB.addEventListener('click', addShouts);
+  root.append(el('div', { class: 'row' }, lenSeg, pageSeg, velSeg, genB, shB, feel.node, pg.node, lvB));
 
   const groove = el('select', { class: 'sel-in', 'aria-label': 'Groove laden' },
     el('option', { value: '', text: 'Groove laden …' }),
@@ -1557,7 +1564,7 @@ BUILDERS.samples = (root) => {
     el('div', {}, el('h2', { class: 'vh', text: 'Sample-Bank' }),
       el('p', { class: 'muted vsub', text: `${list.length} Klänge · ${packsN} Packs · ${own} eigene · Ziel-Pad ${padLabel(P().cur.pad)}` })),
     el('div', { class: 'row', style: { marginBottom: '0' } }, addB, packB, recB, expB)));
-  const tabs = seg([['sounds', 'KLÄNGE'], ['banks', 'BÄNKE A–T']], S.bankTab || 'sounds', (v) => { S.bankTab = v; renderView('samples'); }, 'teal sb-tabs');
+  const tabs = seg([['sounds', 'KLÄNGE'], ['banks', 'BÄNKE A–X']], S.bankTab || 'sounds', (v) => { S.bankTab = v; renderView('samples'); }, 'teal sb-tabs');
   root.append(el('div', { class: 'row' }, tabs));
   if ((S.bankTab || 'sounds') === 'banks') { buildKitCard(root); buildBankCards(root); } else buildSoundBrowser(root);
 };
@@ -1781,7 +1788,7 @@ function buildBankCards(root) {
       el('div', { class: 'bk-head' }, el('b', { class: 'bk-l', text: BANK_NAMES[b] }), el('div', { class: 'bk-t' }, el('div', { text: bankTitle(b) }), el('small', { text: `${used}/16 Pads belegt` })), ren),
       cells, el('div', { class: 'row', style: { marginBottom: '0', marginTop: '8px' } }, open, kitB, exp, clr)));
   }
-  root.append(el('p', { class: 'hint', text: 'Pad antippen = auswählen und hören, doppelt tippen = im Pad-Editor öffnen. Freie Bänke (O, P, T) füllt der Pack-Import automatisch; belegte werden übersprungen.' }), grid);
+  root.append(el('p', { class: 'hint', text: 'Pad antippen = auswählen und hören, doppelt tippen = im Pad-Editor öffnen. Freie Bänke (O, P, T) füllt der Pack-Import automatisch; belegte werden übersprungen. U–X: Shouts & Sounds.' }), grid);
 }
 
 function updateSampleTarget() {
@@ -2828,7 +2835,7 @@ BUILDERS.file = (root) => {
       ioItem('▦', 'APC mini mk2', 'LEDs, 5 Modi am Gerät, Fader – Controller-Ansicht öffnen', () => showView('apc'), { pri: !!(S.apc && S.apc.connected) }),
       el('p', { class: 'hint', text: 'Startnote … +15 spielt die 16 Pads der aktuellen Bank, ab +16 die Pads ab B01 direkt (bis Note 127). MIDI Start/Stop steuern den Transport. Browser: Web MIDI (Chrome/Edge). Android-App: USB-MIDI über das System.' })),
     el('div', { class: 'card', id: 'about' }, el('h3', { text: 'Über BAP-50' }),
-      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in vier Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-2.3.0.apk" style="color:var(--teal)">BAP-50-2.3.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
+      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in fünf Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers, Shouts &amp; Sounds), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-2.4.0.apk" style="color:var(--teal)">BAP-50-2.4.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
 };
 
 function loadProject(raw, msg) {
@@ -2848,7 +2855,7 @@ function loadProject(raw, msg) {
 // =====================================================================
 const GEN = { style: 'boombap', density: 2, bars: 2, tempo: true, keep: false, extra: null, key: 0 };
 // Zusatz-Bank passend zur Klang-Bank (Drums + Bass/Hits liegen in Nachbarbänken)
-const GEN_PAIR = { 12: [13], 16: [17, 18], 17: [16, 18] };
+const GEN_PAIR = { 12: [13], 16: [17, 18, 20], 17: [16, 18, 20] };
 function bankItems(b) {
   const out = [];
   for (let k = 0; k < 16; k++) {
@@ -3404,6 +3411,103 @@ function paintVox() {
 }
 
 // =====================================================================
+// SHOUTS – Liste, „Shouts in den Beat“, eigener Shout
+// =====================================================================
+const SHOUT_BANKS = [18, 19, 20]; // S (Kiez Shouts), T (eigene Shouts), U (Shouts 2)
+const OWN_BANK = 19;
+
+// Alle Shout-Pads (Kategorie Vocal, keine gesungenen Vocal-Chops), eigene zuerst
+function shoutPads() {
+  const out = [];
+  for (const b of [OWN_BANK, 18, 20]) {
+    for (let k = 0; k < 16; k++) {
+      const i = b * 16 + k;
+      const pad = P().pads[i];
+      const m = pad.s && S.catalog.meta(pad.s);
+      if (m && m.cat === 'vox' && !/^vocal|einatmen/i.test(m.name)) out.push({ i, name: m.name, dur: m.dur, own: b === OWN_BANK });
+    }
+  }
+  return out;
+}
+
+// Setzt 2–3 Shouts an typische Stellen: Phrase am Anfang, kurze Rufe auf Zählzeit 4 jedes zweiten Takts
+function addShouts() {
+  const list = shoutPads();
+  if (!list.length) { toast('Keine Shouts gefunden'); return null; }
+  const ptn = curPtn();
+  pushUndo(true);
+  for (const b of SHOUT_BANKS) for (let k = 0; k < 16; k++) { const i = b * 16 + k; delete ptn.steps[i]; if (ptn.tune) delete ptn.tune[i]; if (ptn.roll) delete ptn.roll[i]; }
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const short = list.filter((x) => x.dur < 1.25);
+  const long = list.filter((x) => x.dur >= 1.25);
+  const used = [];
+  const bars = ptn.len / 16;
+  if (long.length && Math.random() < 0.85) { const s = pick(long); setStep(s.i, 0, 112); used.push(s.name); }
+  if (short.length) {
+    const s = pick(short);
+    for (let b = 1; b < bars; b += 2) setStep(s.i, b * 16 + 12, 116);
+    if (bars === 1) setStep(s.i, 12, 116);
+    used.push(s.name);
+    if (bars >= 4 && short.length > 1 && Math.random() < 0.6) {
+      const s2 = pick(short.filter((x) => x !== s));
+      setStep(s2.i, (bars - 1) * 16 + 14, 108);
+      used.push(s2.name);
+    }
+  }
+  refreshSeq();
+  dirty();
+  if (!S.seq.playing) togglePlay(false);
+  toast('Shouts: ' + used.join(' · '));
+  return used;
+}
+
+// Eigenen Shout aufnehmen (max. 3 s), getrimmt und gemastert auf Bank T
+const SHOUT_REC = { rec: null, timer: 0 };
+async function recordShout() {
+  if (SHOUT_REC.rec) { SHOUT_REC.rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Aufnahme wird hier nicht unterstützt'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } }); } catch (_) { toast('Kein Mikrofonzugriff'); return; }
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearTimeout(SHOUT_REC.timer);
+    stream.getTracks().forEach((t) => t.stop());
+    SHOUT_REC.rec = null;
+    updateShoutUi();
+    try {
+      const buf = await S.ctx.decodeAudioData(await new Blob(chunks, { type: rec.mimeType || 'audio/webm' }).arrayBuffer());
+      const y = master(toMono(buf), buf.sampleRate, 'vox', { maxSec: 3 });
+      if (!y || y.length < buf.sampleRate * 0.1) { toast('Zu leise – nochmal lauter rufen'); return; }
+      const p = P();
+      const free = Array.from({ length: 16 }, (_, k) => OWN_BANK * 16 + k).filter((i) => !p.pads[i].s);
+      const next = free.length ? free[0] : OWN_BANK * 16 + ((p.ownShout || 0) % 16);
+      p.ownShout = (p.ownShout || 0) + 1;
+      const name = 'Mein Shout ' + p.ownShout;
+      const { id, stored } = await S.catalog.addUser(name, y, buf.sampleRate, 'eigener shout vocal', 'vox', null, undefined, 'Eigene Shouts');
+      pushUndo(true);
+      p.pads[next] = padForSample(id, 'vox');
+      S.engine.strip(next);
+      S.engine.updatePad(next);
+      if (!p.bankNames) p.bankNames = {};
+      p.bankNames[OWN_BANK] = 'Eigene Shouts';
+      S.engine.trigger(next, 118);
+      updatePads();
+      dirty();
+      updateShoutUi(true);
+      if (S.view === 'samples') renderView('samples');
+      toast(`${name} gespeichert (Bank ${BANK_NAMES[OWN_BANK]})${stored ? '' : ' – nur für diese Sitzung'}`);
+    } catch (_) { toast('Aufnahme nicht lesbar'); }
+  };
+  rec.start();
+  SHOUT_REC.rec = rec;
+  SHOUT_REC.timer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 3000);
+  updateShoutUi();
+  toast('Jetzt rufen! (max. 3 Sekunden)');
+}
+
+// =====================================================================
 // EINFACH-MODUS – ein Bildschirm, große Tasten: Stil antippen, Beat läuft, Rap drauf, speichern
 // =====================================================================
 const EASY_STYLES = [
@@ -3414,7 +3518,9 @@ const EASY_STYLES = [
   { id: 'bounce', label: 'Kiez Bounce', icon: '🔊', banks: [16, 17, 18] },
   { id: 'crunk', label: 'Crunk', icon: '📢', banks: [16, 17, 18] },
 ];
-const EASY = { on: false, style: null, pads: [], play: null, rec: null, recLab: null, bpm: null, bankLab: null, styleBtns: [], last: '' };
+const EASY = { on: false, style: null, pads: [], play: null, rec: null, recLab: null, bpm: null, bankLab: null, styleBtns: [], last: '', shoutBox: null, shoutAll: false, ownBtn: null, groupBtns: [] };
+// Schnellwahl der Klanggruppen (Bänke) im Einfach-Modus
+const EASY_GROUPS = [['Drums', 0], ['Kiez Drums', 16], ['808 & Hits', 17], ['Shouts', 18], ['Shouts 2', 20], ['Vocal', 21], ['Percussion', 22], ['Melodie', 23], ['Eigene', 19]];
 const UI_KEY = 'bap50.ui';
 
 function easyMode() {
@@ -3426,7 +3532,7 @@ function setUiMode(mode) {
   try { localStorage.setItem(UI_KEY, mode); } catch (_) { /* egal */ }
   document.body.classList.toggle('easy-on', EASY.on);
   $('#easy').hidden = !EASY.on;
-  if (EASY.on) { updateEasy(); updateEasyPads(); window.scrollTo({ top: 0 }); } else { updatePads(); renderView(S.view); updateBottomNav(); }
+  if (EASY.on) { updateEasy(); updateEasyPads(); updateShoutUi(true); window.scrollTo({ top: 0 }); } else { updatePads(); renderView(S.view); updateBottomNav(); }
 }
 
 function easyBeat(st) {
@@ -3503,8 +3609,26 @@ function buildEasy() {
     EASY.pads[local] = b;
     grid.append(b);
   }
+  EASY.groupBtns = EASY_GROUPS.map(([label, bank]) => {
+    const g = el('button', { type: 'button', class: 'ez-chip', text: label });
+    g.addEventListener('click', () => setBank(bank));
+    g._bank = bank;
+    return g;
+  });
   root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>3</b> Selbst spielen' }),
+    el('div', { class: 'ez-chips' }, ...EASY.groupBtns),
     el('div', { class: 'ez-row ez-bankrow' }, prev, EASY.bankLab, next), grid));
+
+  // Shouts
+  EASY.shoutBox = el('div', { class: 'ez-shouts' });
+  const inBeat = el('button', { type: 'button', class: 'ez-btn ez-hot', text: '📢 Shouts in den Beat' });
+  inBeat.addEventListener('click', () => { addShouts(); });
+  EASY.ownBtn = el('button', { type: 'button', class: 'ez-btn', text: '🎤 Eigener Shout' });
+  EASY.ownBtn.addEventListener('click', recordShout);
+  EASY.moreBtn = el('button', { type: 'button', class: 'ez-more' });
+  EASY.moreBtn.addEventListener('click', () => { EASY.shoutAll = !EASY.shoutAll; updateShoutUi(true); });
+  root.append(el('section', { class: 'ez-card' }, el('h2', { class: 'ez-step', html: '<b>📢</b> Shouts – antippen zum Abspielen' }),
+    el('div', { class: 'ez-row' }, inBeat, EASY.ownBtn), EASY.shoutBox, EASY.moreBtn));
 
   // 4. Rap + Speichern
   EASY.rec = el('button', { type: 'button', class: 'ez-rec' });
@@ -3516,6 +3640,7 @@ function buildEasy() {
     el('div', { class: 'ez-row' }, EASY.rec, save), EASY.recLab));
   updateEasy();
   updateEasyPads();
+  updateShoutUi(true);
 }
 
 function updateEasy() {
@@ -3546,6 +3671,26 @@ function updateEasyPads() {
     b.classList.toggle('empty', !pad.s);
   }
   if (EASY.bankLab) EASY.bankLab.textContent = `Bank ${BANK_NAMES[P().cur.bank]} · ${bankTitle(P().cur.bank)}`;
+  for (const g of EASY.groupBtns) g.classList.toggle('on', g._bank === P().cur.bank);
+}
+
+// Shout-Tasten (eigene zuerst); ohne „Alle“ die ersten 12
+function updateShoutUi(rebuild = false) {
+  if (EASY.ownBtn) {
+    const rec = !!SHOUT_REC.rec;
+    EASY.ownBtn.textContent = rec ? '■ Stop (Aufnahme läuft)' : '🎤 Eigener Shout';
+    EASY.ownBtn.classList.toggle('rec', rec);
+  }
+  if (!EASY.shoutBox || (!rebuild && EASY.shoutBox.childElementCount)) return;
+  const list = shoutPads();
+  const shown = EASY.shoutAll ? list : list.slice(0, 12);
+  EASY.shoutBox.replaceChildren(...shown.map((x) => {
+    const b = el('button', { type: 'button', class: 'ez-shout' + (x.own ? ' own' : ''), text: x.name.replace(/^Shout /, '') });
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (S.ctx.state !== 'running') S.ctx.resume(); S.engine.trigger(x.i, 118); if (S.seq.playing && S.seq.rec) S.seq.recordHit(x.i, 118); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150); });
+    return b;
+  }));
+  EASY.moreBtn.hidden = list.length <= 12;
+  EASY.moreBtn.textContent = EASY.shoutAll ? 'Weniger zeigen ▲' : `Alle ${list.length} Shouts zeigen ▼`;
 }
 
 function paintEasy() {

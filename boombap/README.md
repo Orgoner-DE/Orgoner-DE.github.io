@@ -1,6 +1,17 @@
 # BAP-50 – Boom-Bap-Sampler im Browser
 
-Version **2.3.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+Version **2.4.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+
+## Neu in 2.4 – mehr Shouts und Sounds
+
+- **Pack „Shouts & Sounds“ (64 echte CC0-Aufnahmen, Bänke U–X, insgesamt 24 Bänke / 384 Pads):**
+  - **U Shouts 2:** Ay, Go, Oh, Argh, Hey Tief, Oi Gang, Ey Gang, Yeah Tief, Turn It Up, Move It, All Right, Are You Ready, Light It Up, Here We Go Now, 1-2-3-Go, Drop The Bass (Karoryfer 272 Merry Orks; Liedzitate und Kraftausdrücke der Quelle ausgelassen).
+  - **V Vocal Chops:** gesungenes „Ah“ auf C, Eb, F, G, Bb (zwei Oktaven), langes Ah, rückwärts, Stotter-Ah, Oh/Ow/Ay/Ee-Chops, Einatmen.
+  - **W Percussion Plus:** Agogo hoch/tief, Woodblock, Triangel, Tamburin, Shaker, Cabasa, Claves, Bongos, Conga, Darbuka, Amboss, Bremstrommel, Vibraslap, Ratsche (VCSL).
+  - **X Melodie Plus:** Kuhglocken auf Eb/F/G/Bb (mit der C-Kuhglocke aus S eine Moll-Pentatonik für Memphis-Melodien), Glockenspiel, Röhrenglocke, Marimba, Kalimba, Okarina, Handglocke, Cello-Pizzicato C/G, E-Bass C/G, Flexaton, Windspiel.
+  - Alle tonalen Aufnahmen per Tonhöhenmessung exakt auf C-Moll gestimmt (Glocken nach benannter Note).
+- **Einfach-Modus:** neuer Bereich „Shouts“ mit großen Tasten (antippen = abspielen), „📢 Shouts in den Beat“ (setzt passende Shouts ins Pattern: Phrase am Anfang, Ruf auf Zählzeit 4), „🎤 Eigener Shout“ (bis 3 s per Mikrofon, automatisch geschnitten und gemastert, landet auf Bank T und erscheint zuerst in der Liste). Schnellwahl der Klanggruppen über den Pads (Drums, Kiez Drums, 808 & Hits, Shouts, Shouts 2, Vocal, Percussion, Melodie, Eigene).
+- **Profi-Modus:** „📢 Shouts“ im Sequencer, Menü Pattern/Pads → „Shouts in den Beat“ und „Eigenen Shout aufnehmen“; Beat-Generator (Kiez) nimmt Shouts 2 mit; APC mini mk2 mit sechs Bankseiten.
 
 ## Neu in 2.3 – Einfach-Modus
 
@@ -100,6 +111,7 @@ python3 boombap/tools/build_packs.py --cache /tmp/bap-cache     # Dusty Bap + Da
 python3 boombap/tools/build_pack_cd.py --cache /tmp/bap-cache   # Crate Diggers
 python3 boombap/tools/retune_samples.py                         # tonale Samples stimmen (vor Kiez 808)
 python3 boombap/tools/build_pack_kz.py                          # Kiez 808 (Synthese + gestimmte CC0-Aufnahmen)
+python3 boombap/tools/build_pack_ss.py                          # Shouts & Sounds (nach Kiez 808)
 python3 boombap/tools/analyze_samples.py --report               # Lautheit + Stimmung messen → samples.json
 ```
 

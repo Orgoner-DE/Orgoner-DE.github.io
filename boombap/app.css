@@ -764,3 +764,27 @@ body.easy-on { padding-bottom: 0; }
 }
 .ez-bankrow { flex-wrap: nowrap; }
 .ez-bankrow .ez-banklab { flex: 1 1 0; white-space: normal; line-height: 1.2; font-size: 15px; }
+
+/* ---------- 2.4: Shouts & Klanggruppen im Einfach-Modus ---------- */
+.ez-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ez-chip { border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); border-radius: 999px; padding: 8px 12px; font: 700 13px Archivo, sans-serif; cursor: pointer; }
+.ez-chip.on { background: var(--teal); color: #06201d; border-color: var(--teal); }
+.ez-hot { background: var(--amber); color: #1b1408; border-color: var(--amber); }
+.ez-btn.rec { background: var(--red); color: #fff; border-color: var(--red); animation: vxRec 1s steps(1) infinite; }
+.ez-shouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ez-shout { min-height: 58px; border-radius: 12px; border: 1px solid #000; background: linear-gradient(#3b4a3c, #2c372d); color: #dff7df; font: 700 14px/1.15 Archivo, sans-serif;
+  cursor: pointer; padding: 6px; box-shadow: inset 0 3px 0 var(--c-vox); touch-action: manipulation; overflow: hidden; }
+.ez-shout.own { box-shadow: inset 0 3px 0 var(--amber); background: linear-gradient(#4a4232, #37311f); color: #fff1d6; }
+.ez-shout.hit { background: var(--c-vox); color: #102010; }
+.ez-more { justify-self: center; border: 0; background: none; color: var(--teal); font: 700 14px Archivo, sans-serif; cursor: pointer; padding: 6px 10px; }
+@media (max-width: 520px) {
+  .ez-shouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ez-shout { min-height: 54px; font-size: 13px; }
+  .ez-chip { padding: 7px 10px; font-size: 12.5px; }
+}
+/* 24 Bänke: am Handy zwei Reihen à 12 */
+@media (max-width: 640px) {
+  .seg.banks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .seg.banks button { padding: 7px 0; }
+  .seg.banks button + button { border-left: 1px solid #000; }
+}
