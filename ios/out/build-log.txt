@@ -1,4 +1,5 @@
-Lauf 3 · Sat Dec  5 04:26:29 UTC 2026
+Lauf 5 · Wed Dec  9 14:23:15 UTC 2026
+** BUILD SUCCEEDED **
 ---
 == Werkzeuge
 ProductName:		macOS
@@ -13,16 +14,26 @@ Build version 17F113
 [34m==>[0m [1mPouring xcodegen--2.49.0.arm64_tahoe.bottle.tar.gz[0m
 🍺  /opt/homebrew/Cellar/xcodegen/2.49.0: 38 files, 10MB
 + cp wegda/index.html ios/WegDa/index.html
-++ grep -o 'name="wds-version" content="[0-9.]*"' wegda/index.html
+++ sed -n 's/.*name="wds-version" content="\([0-9.]*\)".*/\1/p' wegda/index.html
 ++ head -1
-++ grep -o '[0-9.]*"'
-++ tr -d '"'
-+ VER='
++ VER=3.2
++ VER=3.2
++ sed -i '' 's/MARKETING_VERSION: ".*"/MARKETING_VERSION: "3.2"/; s/CURRENT_PROJECT_VERSION: ".*"/CURRENT_PROJECT_VERSION: "5"/' ios/project.yml
++ cd ios
++ xcodegen generate
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/Orgoner-DE.github.io/Orgoner-DE.github.io/ios/WegDa.xcodeproj
++ xcodebuild -project WegDa.xcodeproj -scheme WegDa -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
++ tail -5 ../xb.log
+    cd /Users/runner/work/Orgoner-DE.github.io/Orgoner-DE.github.io/ios
+    /usr/bin/touch -c /Users/runner/work/Orgoner-DE.github.io/Orgoner-DE.github.io/ios/build/Build/Products/Release-iphoneos/WegDa.app
 
+** BUILD SUCCEEDED **
 
-3.2'
-+ sed -i '' 's/MARKETING_VERSION: ".*"/MARKETING_VERSION: "
-
-
-3.2"/; s/CURRENT_PROJECT_VERSION: ".*"/CURRENT_PROJECT_VERSION: "3"/' ios/project.yml
-sed: 1: "s/MARKETING_VERSION: ". ...": unescaped newline inside substitute pattern
++ mkdir -p Payload
++ cp -R build/Build/Products/Release-iphoneos/WegDa.app Payload/
++ zip -qry ../WegDaStudio.ipa Payload
++ ls -la ../WegDaStudio.ipa
+-rw-r--r--  1 runner  staff  8588484 Dec  9 14:23 ../WegDaStudio.ipa
