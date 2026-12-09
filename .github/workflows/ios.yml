@@ -39,7 +39,8 @@ jobs:
           mkdir -p ios/out
           { echo "Lauf $GITHUB_RUN_NUMBER · $(date -u)"; grep -E "error:|BUILD (SUCCEEDED|FAILED)|\*\* " xb.log 2>/dev/null | head -60; echo ---; tail -80 build.log; } > ios/out/build-log.txt 2>/dev/null || true
           [ -f WegDaStudio.ipa ] && cp WegDaStudio.ipa wegda/WegDaStudio.ipa
+          git checkout -- ios/project.yml 2>/dev/null || true
           git config user.name "wegda-bot"; git config user.email "actions@users.noreply.github.com"
           git add ios/out/build-log.txt; [ -f wegda/WegDaStudio.ipa ] && git add wegda/WegDaStudio.ipa
           git commit -m "iOS-Build $GITHUB_RUN_NUMBER: $(grep -o 'BUILD [A-Z]*' xb.log 2>/dev/null | tail -1)" || exit 0
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          ok=0; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && { ok=1; break; }; sleep 5; done; [ $ok = 1 ] || { echo 'Zurückspielen fehlgeschlagen'; git status; exit 1; }
