@@ -11,6 +11,8 @@
   "Host (Windows-Programm oder Android-App) liefert die Seite selbst aus und zeigt die Adresse in der Lobby",
   "Touch-Pads im Gast-Bildschirm: APC-mini-Belegung mit 64 Pads, 9 Fadern, Solo- und Szenentasten – MIDI übers Netz, LED-Farben kommen zurück",
   "Echter APC mini am Gast-Gerät (App/PC) steuert den Server übers Netz, LEDs inklusive",
-  "Safari-Feinschliff: Ton auch bei Lautlos-Schalter (iPhone), Unschärfe-Effekte, Funk-Aufnahme im Safari-Format"
- ]
+  "Safari-Feinschliff: Ton auch bei Lautlos-Schalter (iPhone), Unschärfe-Effekte, Funk-Aufnahme im Safari-Format",
+  "iPhone-/iPad-App (IPA) wird bei jedem Update automatisch auf GitHub gebaut – Installation per Sideloadly oder AltStore"
+ ],
+ "ipa": "WegDaStudio.ipa"
 }
