@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u6rvVE4JowINtRFh/Zkk1lhxxgZWFgfDh7fwCVKohVA=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lKWfeZ2+QIysG2YoG3W42pxvk9we52E33yV6+DtQnKc=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -737,6 +737,9 @@ function toast(msg, ms = 2200) {
 }
 
 /* ---------------- MIDI ---------------- */
+/* Akai APC mini mk2: Pad-Noten 0–31 = Hotcues/Sample-Pads Deck A–D (8 je Deck, Reihe nach Noten).
+   Weitere Bedienelemente per MIDI-Learn zuordnen (Belegung nicht fest, da nicht verifiziert). */
+const APC_MINI2_PRESET = (() => { const m = {}; for (let n = 0; n < 32; n++) m['n0:' + n] = { id: `deck${'ABCD'[n >> 3]}.pad${(n & 7) + 1}`, rel: false }; return m; })();
 const MIDI = {
   map: {}, learning: false, target: null, access: null, inputs: [], outputs: [], last: '', connected: false, fbState: {}, learnBuf: null, monitor: null, pick: {},
   opts: { soft: true, led: true },
@@ -806,6 +809,8 @@ const MIDI = {
     }
     this.pick[k] = nv; c.set(nv);
   },
+  isApc(name) { return /APC\s*mini/i.test(name || ''); },
+  applyApcPreset() { this.map = Object.assign({}, this.map, APC_MINI2_PRESET); this.save(); toast('APC mini mk2: Pads belegt (Deck A–D, Hotcues)', 3000); },
   learnMsg(k, st, b) {
     const c = CTL[this.target]; if (!c) return;
     if (st === 0x80 || (st === 0x90 && b[2] === 0)) return;
@@ -2391,6 +2396,7 @@ const APP = window.APP = {
     this.applyDeckCount(); this.applyRouting();
     this.bindKeys();
     MIDI.load(); if (window.AndroidMidi) MIDI.connect();
+    MIDI.onDevices = (() => { const prev = MIDI.onDevices; return () => { if (prev) prev(); if (MIDI.inputs.some(n => MIDI.isApc(n)) && !Object.keys(MIDI.map).some(k => k.startsWith('n0:'))) MIDI.applyApcPreset(); }; })();
     S3.init();
     Remote.init();
     let last = performance.now();
@@ -2479,6 +2485,7 @@ const APP = window.APP = {
         MIDI.map = map; MIDI.save(); toast(`Importiert: ${Object.keys(map).length} Zuordnungen`); render();
       } catch (e) { toast('Ungültige Datei'); }
     }));
+    act('APC mini mk2 Preset', () => MIDI.applyApcPreset());
     act('Alle löschen', () => { if (confirm('Alle MIDI-Zuordnungen löschen?')) { MIDI.map = {}; MIDI.save(); render(); } });
     const render = () => {
       dev.innerHTML = ''; const p = h('p');

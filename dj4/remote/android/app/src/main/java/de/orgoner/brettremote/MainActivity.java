@@ -22,6 +22,7 @@ import java.io.ByteArrayInputStream;
 public final class MainActivity extends Activity {
     private WebView web;
     private Discovery discovery;
+    private MidiBridge midi;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -47,6 +48,8 @@ public final class MainActivity extends Activity {
         // Die Seite kommt von https://appassets…, der PC spricht ws:// im lokalen Netz.
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         discovery = new Discovery(this, web);
+        midi = new MidiBridge(this, web);
+        web.addJavascriptInterface(midi, "AndroidMidi");
         web.addJavascriptInterface(discovery, "AndroidRemote");
         web.setWebViewClient(new WebViewClientCompat() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -78,6 +81,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
     @Override protected void onDestroy() {
         if (discovery != null) { discovery.stop(); discovery = null; }
+        if (midi != null) { midi.close(); midi = null; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

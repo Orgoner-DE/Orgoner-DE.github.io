@@ -444,6 +444,26 @@ window.R_found = info => {
   found.forEach(f => { const b = h('button', 'b'); b.append(h('span', '', '🖥 ' + f.name), h('small', '', f.host + ':' + f.port)); b.onclick = () => { $('#ip').value = f.host + ':' + f.port; $('#pin').focus(); }; box.appendChild(b); });
 };
 if (window.AndroidRemote && AndroidRemote.discover) { try { AndroidRemote.discover(); } catch (e) {} }
+/* ---------- MIDI-Controller (APC mini mk2): Pads 0–31 → Deck A–D Hotcues ---------- */
+const APC2 = {}; for (let n = 0; n < 32; n++) APC2[n] = { id: `deck${LET[n >> 3]}.pad${(n & 7) + 1}` };
+function midiIn(bytes) {
+  if (!bytes || bytes.length < 2) return;
+  const st = bytes[0] & 0xf0, note = bytes[1], vel = bytes[2] || 0;
+  if ((st === 0x90 || st === 0x80) && APC2[note] && (bytes[0] & 0x0f) === 0) {
+    const id = APC2[note].id, down = st === 0x90 && vel > 0;
+    send({ t: 'btn', id, down }); if (down) vib(10);
+    toast(`${id.replace('deck', 'Deck ').replace('.pad', ' · Pad ')} ${down ? '▼' : '▲'}`, 500);
+  }
+}
+window.DJP4_MIDI_receive = ev => { try { midiIn(ev.bytes || ev); } catch (e) {} };
+window.DJP4_MIDI_devices = list => { const names = (list || []).map(d => d.name).join(', '); if (names) toast('MIDI: ' + names, 2500); };
+if (window.AndroidMidi && AndroidMidi.connect) { try { AndroidMidi.connect(); } catch (e) {} }
+else if (navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess({ sysex: false }).then(acc => {
+    const bind = () => acc.inputs.forEach(i => { i.onmidimessage = e => midiIn(Array.from(e.data)); });
+    acc.onstatechange = bind; bind();
+  }).catch(() => {});
+}
 if ($('#ip').value && /^\d{4}$/.test($('#pin').value)) $('#go').click();
 </script>
 </body>
