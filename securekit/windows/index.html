@@ -42,12 +42,24 @@
     <ol>
       <li>Beide Dateien in einen Ordner laden.</li>
       <li>Rechtsklick auf <code>Start-als-Admin.bat</code> → <b>Als Administrator ausführen</b> (UAC bestätigen).</li>
-      <li>Im Menü: <b>1</b> = Status prüfen, <b>2</b> = Abwehr aktivieren (sicher), <b>3</b> = scharf, <b>4</b> = Update.</li>
+      <li>Im Menü: <b>1</b> Status · <b>2</b> aktivieren (sicher) · <b>3</b> scharf · <b>4</b> Hintergrund einrichten · <b>5</b> Hintergrund entfernen · <b>6</b> Update.</li>
       <li>Nach „Aktivieren" einmal neu starten.</li>
     </ol>
     <div class="warn">„Sicher" setzt die riskanteren Regeln (Ransomware-Schutz, ASR) erst in den <b>Audit-Modus</b> –
     sie protokollieren, blockieren aber noch nichts, damit nichts kaputtgeht. Läuft alles rund, mit Menüpunkt&nbsp;3
     scharf schalten.</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Selbstständig im Hintergrund</h2>
+    <p class="mut" style="margin:0 0 6px">Menüpunkt <b>4</b> richtet eine <b>geplante Aufgabe</b> ein. Danach läuft die Abwehr
+    von allein – <b>unsichtbar als SYSTEM</b>, bei jedem <b>Systemstart</b> und <b>täglich um 09:00</b>:</p>
+    <ul class="mut" style="margin:0">
+      <li>hält den Schutz an (schaltet ihn wieder ein, falls etwas ihn deaktiviert hat)</li>
+      <li>aktualisiert die Virensignaturen</li>
+      <li>protokolliert nach <code>C:\ProgramData\SecureKit\abwehr.log</code></li>
+    </ul>
+    <p class="mut" style="margin:8px 0 0">Entfernen jederzeit mit Menüpunkt <b>5</b>.</p>
   </div>
 
   <div class="card">

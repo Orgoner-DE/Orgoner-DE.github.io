@@ -23,12 +23,19 @@ param(
     [switch]$Status,
     [switch]$Apply,
     [switch]$Aggressive,
-    [switch]$Update
+    [switch]$Update,
+    [switch]$Background,   # unsichtbarer, nicht-interaktiver Lauf (fuer die Aufgabenplanung)
+    [switch]$Install,      # Hintergrund-Aufgabe einrichten (Autostart + taeglich)
+    [switch]$Uninstall     # Hintergrund-Aufgabe wieder entfernen
 )
 
-$Version   = "1.0.0"
+$Version   = "1.1.0"
 $UpdateBase = "https://orgoner-de.github.io/securekit/windows"
 $ErrorActionPreference = "SilentlyContinue"
+
+$TaskName = "SecureKit-Abwehr-777"
+$HomeDir  = Join-Path $env:ProgramData "SecureKit"
+$LogFile  = Join-Path $HomeDir "abwehr.log"
 
 # ---------- Hilfsfunktionen ----------
 function Head($t){ Write-Host ""; Write-Host "==== $t ====" -ForegroundColor Cyan }
@@ -50,6 +57,8 @@ function Ensure-Admin {
         if ($Status){ $args += " -Status" }
         if ($Apply){ $args += " -Apply" }
         if ($Aggressive){ $args += " -Aggressive" }
+        if ($Install){ $args += " -Install" }
+        if ($Uninstall){ $args += " -Uninstall" }
         Start-Process powershell -Verb RunAs -ArgumentList $args
         exit
     }
@@ -190,21 +199,101 @@ function Do-Update {
     Write-Host ""
 }
 
+# ---------- HINTERGRUND / AUFGABENPLANUNG ----------
+function Log($t){
+    try{
+        New-Item $HomeDir -ItemType Directory -Force | Out-Null
+        ("{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $t) | Out-File $LogFile -Append -Encoding utf8
+    } catch {}
+}
+
+# Nicht-interaktiver Lauf fuer die geplante Aufgabe:
+# haelt den sicheren Schutz an (idempotent) und protokolliert den Status.
+function Run-Background {
+    New-Item $HomeDir -ItemType Directory -Force | Out-Null
+    Log "Hintergrund-Lauf gestartet (v$Version)"
+    try{
+        Set-MpPreference -DisableRealtimeMonitoring $false
+        Set-MpPreference -MAPSReporting Advanced
+        Set-MpPreference -PUAProtection Enabled
+        Set-MpPreference -EnableNetworkProtection Enabled
+        Set-MpPreference -DisableScriptScanning $false
+        Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+        Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
+        foreach($id in $AsrRules.Keys){
+            Add-MpPreference -AttackSurfaceReductionRules_Ids $id -AttackSurfaceReductionRules_Actions AuditMode
+        }
+        Update-MpSignature
+        $mp = Get-MpComputerStatus
+        Log ("Status: Echtzeit={0}  SignaturAlter={1}Tage  Firewall=an" -f `
+             $mp.RealTimeProtectionEnabled, $mp.AntivirusSignatureAge)
+        Log "Hintergrund-Lauf ok"
+    } catch {
+        Log ("FEHLER: " + $_.Exception.Message)
+    }
+}
+
+function Install-Task {
+    Banner
+    Head "Hintergrund-Abwehr einrichten"
+    # Skript an einen festen Ort kopieren, damit die Aufgabe stabil bleibt
+    New-Item $HomeDir -ItemType Directory -Force | Out-Null
+    $target = Join-Path $HomeDir "Windows-Abwehr.ps1"
+    Copy-Item $PSCommandPath $target -Force
+    Ok "Skript installiert nach: $target"
+
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" `
+        -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$target`" -Background"
+    $trigStart = New-ScheduledTaskTrigger -AtStartup
+    $trigDaily = New-ScheduledTaskTrigger -Daily -At "09:00"
+    $principal = New-ScheduledTaskPrincipal -UserId "NT AUTHORITY\SYSTEM" `
+        -LogonType ServiceAccount -RunLevel Highest
+    $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+        -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+
+    Register-ScheduledTask -TaskName $TaskName -Action $action `
+        -Trigger $trigStart,$trigDaily -Principal $principal -Settings $settings `
+        -Description "2HARD4YOU SecureKit - haelt den Windows-Schutz automatisch an (Autostart + taeglich 09:00)." `
+        -Force | Out-Null
+    Ok "Geplante Aufgabe '$TaskName' angelegt (Autostart + taeglich 09:00)"
+    Info "Laeuft unsichtbar als SYSTEM. Log: $LogFile"
+    Info "Jetzt einmal testen:  Start-ScheduledTask -TaskName '$TaskName'"
+    Write-Host ""
+    $now = Read-Host "  Jetzt einmal im Hintergrund ausfuehren? (j/n)"
+    if ($now -eq 'j'){ Run-Background; Ok "Durchlauf fertig – siehe Log." }
+    Write-Host ""
+}
+
+function Uninstall-Task {
+    Banner
+    Head "Hintergrund-Abwehr entfernen"
+    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+    if (-not (Get-ScheduledTask -TaskName $TaskName -EA SilentlyContinue)){
+        Ok "Geplante Aufgabe entfernt"
+    } else { Bad "Aufgabe konnte nicht entfernt werden" }
+    Info "Installierte Kopie/Log bleibt unter $HomeDir (kannst du loeschen)."
+    Write-Host ""
+}
+
 # ---------- MENUE ----------
 function Menu {
     Banner
     Write-Host "  1) Status pruefen"
     Write-Host "  2) Abwehr aktivieren (sicher)"
     Write-Host "  3) Abwehr aktivieren (scharf/blockierend)"
-    Write-Host "  4) Auf Updates pruefen"
-    Write-Host "  5) Beenden"
+    Write-Host "  4) Hintergrund-Abwehr EINRICHTEN (laeuft selbststaendig)" -ForegroundColor Cyan
+    Write-Host "  5) Hintergrund-Abwehr entfernen"
+    Write-Host "  6) Auf Updates pruefen"
+    Write-Host "  7) Beenden"
     Write-Host ""
     $c = Read-Host "  Auswahl"
     switch($c){
         "1"{ Show-Status }
         "2"{ Ensure-Admin; Apply-Hardening }
         "3"{ $script:Aggressive = $true; Ensure-Admin; Apply-Hardening }
-        "4"{ Do-Update }
+        "4"{ Ensure-Admin; Install-Task }
+        "5"{ Ensure-Admin; Uninstall-Task }
+        "6"{ Do-Update }
         default{ return }
     }
     Write-Host "  Weiter mit Enter..." -ForegroundColor DarkGray; Read-Host | Out-Null
@@ -212,7 +301,10 @@ function Menu {
 }
 
 # ---------- Ablauf ----------
+if ($Background){ Run-Background; return }   # stiller Lauf (Aufgabenplanung)
 if ($Update){ Do-Update; return }
 if ($Status){ Show-Status; return }
+if ($Install){ Ensure-Admin; Install-Task; return }
+if ($Uninstall){ Ensure-Admin; Uninstall-Task; return }
 if ($Apply){ Ensure-Admin; Apply-Hardening; return }
 Menu
