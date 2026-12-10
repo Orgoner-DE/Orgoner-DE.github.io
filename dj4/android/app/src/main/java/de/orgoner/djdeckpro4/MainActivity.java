@@ -28,11 +28,16 @@ import java.io.OutputStream;
 
 /** 1312er Brett – native Android-Hülle. Die Web-App liegt in den APK-Assets und wird über
  *  https://appassets.androidplatform.net geladen (sicherer Kontext für AudioWorklet und IndexedDB). */
+final class UsbManagerAction {
+    static boolean isAttach(Intent i) { return i != null && "android.hardware.usb.action.USB_DEVICE_ATTACHED".equals(i.getAction()); }
+}
+
 public final class MainActivity extends Activity {
     private static final int PICK_FILE = 2001;
     private static final int SAVE_FILE = 2002;
     private WebView web;
     private MidiBridge midiBridge;
+    private S3Bridge s3Bridge;
     private ValueCallback<Uri[]> chooser;
     private OutputStream out;
     private boolean receiving, waitingForSave;
@@ -64,6 +69,8 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new ExportBridge(), "AndroidExport");
         midiBridge = new MidiBridge(this, web);
         web.addJavascriptInterface(midiBridge, "AndroidMidi");
+        s3Bridge = new S3Bridge(this, web);
+        web.addJavascriptInterface(s3Bridge, "AndroidS3");
         web.setWebViewClient(new WebViewClientCompat() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl(); String sc = u.getScheme();
@@ -104,6 +111,10 @@ public final class MainActivity extends Activity {
         } else {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (s3Bridge != null && UsbManagerAction.isAttach(intent)) s3Bridge.connect();
     }
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
 
@@ -175,6 +186,7 @@ public final class MainActivity extends Activity {
         closeOutput();
         if (chooser != null) { chooser.onReceiveValue(null); chooser = null; }
         if (midiBridge != null) { midiBridge.close(); midiBridge = null; }
+        if (s3Bridge != null) { s3Bridge.destroy(); s3Bridge = null; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

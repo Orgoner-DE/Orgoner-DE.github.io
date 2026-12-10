@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native Instruments Traktor Kontrol S3 (VID 0x17CC, PID 0x1900) -->
+    <usb-device vendor-id="6092" product-id="6400" />
+</resources>

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f1nPfTIgWWw6/auq9oopdzY+MYpuJHH7KBPRE+1I5G0=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/o4VvBl7NrC35VJ9+YcURdM1fHSoUwnpyE4KMfAvj0k=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -2301,7 +2301,7 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 const VERSION = '5.0.0';
 
 const DEFAULT_SETTINGS = {
-  deckCount: 4, haptic: true, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
+  deckCount: 4, haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
   loadLock: true, autoGain: true, keylock: true, jogSens: 1, brake: 0, start: 0, cruise: false,
   minBpm: 85, waveColor: 'spectrum', keyNotation: 'camelot', recFormat: 'auto', masterSink: '', cueSink: '', fxVisible: true, browserVisible: true,
 };
@@ -2325,6 +2325,7 @@ const APP = window.APP = {
     this.applyDeckCount(); this.applyRouting();
     this.bindKeys();
     MIDI.load(); if (window.AndroidMidi) MIDI.connect();
+    S3.init();
     let last = performance.now();
     const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; this.frame(now, dt); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
@@ -2374,6 +2375,19 @@ const APP = window.APP = {
     this.openMidi();
   },
   midiMenu() { this.openMidi(); },
+  s3Help() {
+    const rows = [['PLAY / CUE', 'Play/Pause, Cue (SHIFT+PLAY: Stopp am Cue, SHIFT+CUE: Anfang)'], ['SYNC', 'Sync an/aus (SHIFT: Master)'], ['KEYLOCK', 'Keylock (SHIFT: Key-Sync)'],
+      ['HOTCUES', 'Pads = Hotcues (SHIFT: Pad-Modus Loop/Roll/Jump/Grid)'], ['SAMPLES', 'Pads = Sample-Pads (links 1–8, rechts 9–16)'], ['Pads 1–8', 'je nach Modus Hotcue/Loop/Roll/Jump/Grid'],
+      ['FLUX / REV', 'Flux an/aus, Rückwärts solange gedrückt'], ['QUANT / Jog-Taste', 'Quantisieren, Jog Vinyl ↔ Nudge'], ['Jogwheel', 'Berühren = Scratch, Rand drehen = Pitch-Bend, SHIFT = schnell suchen'],
+      ['LOOP-Encoder', 'Drehen: Loopgröße ½/×2, Drücken: Loop an/aus (SHIFT: Reloop)'], ['BEATJUMP-Encoder', 'Drehen: Sprungweite, Drücken: springen (SHIFT: zurück)'],
+      ['BROWSE-Encoder', 'Track wählen, Drücken (LOAD): ins Deck laden, STAR: bewerten'], ['A/C, B/D', 'Deck-Umschaltung links/rechts (Tempo-Fader mit Soft-Takeover)'],
+      ['Mixer', 'Gain, EQ, Filter-Knopf, Volume, Crossfader, Master, Kopfhörer Mix/Volume'], ['FX-Taste unter Filter', 'Filter an/aus; gedrückt halten + FX 1–4 = Unit dem Kanal zuweisen'],
+      ['FX 1–4 / Filter-Taste', 'FX-Unit an/aus / alle Effekte aus'], ['Kopfhörer-Tasten', 'Vorhören je Kanal'], ['EXT', 'Master-Clock an/aus']];
+    const m = h('div', 'modal'); m.innerHTML = '<div class="mbox wide"><div class="mt">Traktor Kontrol S3 – Belegung</div><div class="set"></div><button class="b mclose">Schließen</button></div>';
+    const S = $('.set', m); rows.forEach(([a, b]) => { const r = h('div', 'maprow'); const x = h('span'); x.textContent = a; const y = h('span', 'dim'); y.textContent = b; r.append(x, y); S.appendChild(r); });
+    const note = h('p', 'dim'); note.textContent = 'Protokoll-Angaben (Byte-Positionen) nach dem freien DJ-Projekt Mixxx. Getestet mit simulierten Reports – bitte bei Abweichungen melden.'; S.appendChild(note);
+    $('.mclose', m).onclick = () => m.remove(); m.addEventListener('pointerdown', e => { if (e.target === m) m.remove(); }); document.body.appendChild(m);
+  },
   async openMidi() {
     if (this._midiOpen) return; this._midiOpen = true;
     const ok = await MIDI.connect();
@@ -2411,10 +2425,16 @@ const APP = window.APP = {
       });
     };
     const sec = t => { const e = h('h3'); e.textContent = t; S.appendChild(e); };
+    const s3 = h('div', 'keys'), s3b = h('div', 'sbtns');
+    const s3r = () => { s3.innerHTML = ''; const q = h('p'); q.textContent = `Status: ${S3.status}. ` + (S3.supported() ? 'Fertige Belegung wie in Traktor – kein MIDI-Learn nötig. Tonausgabe über die S3-Soundkarte: Einstellungen → Routing „4-Kanal“ (1/2 Master, 3/4 Kopfhörer).' : (/Android/.test(navigator.userAgent) ? 'Am Handy bitte die Android-App (APK) mit USB-OTG-Kabel nutzen.' : 'Benötigt Chrome oder Edge am PC/Mac (WebHID).')); s3.appendChild(q); };
+    const s3c = h('button', 'b xs'); s3c.textContent = 'Traktor S3 verbinden'; s3c.onclick = async () => { await S3.connect(); s3r(); }; s3b.appendChild(s3c);
+    const s3h = h('button', 'b xs'); s3h.textContent = 'S3-Belegung anzeigen'; s3h.onclick = () => this.s3Help(); s3b.appendChild(s3h);
+    S3.onChange = s3r; s3r();
+    sec('Traktor Kontrol S3'); S.append(s3, s3b);
     sec('Geräte'); S.append(dev, mon); sec('Optionen'); S.append(opts, acts); sec(`Zuordnungen`); S.appendChild(list);
     MIDI.monitor = (k, b) => { mon.textContent = `${MIDI.pretty(k)} · Wert ${b[2] ?? ''}` + (MIDI.map[k] ? ' → ' + MIDI.label(MIDI.map[k].id) : ' (nicht zugewiesen)'); mon.classList.add('hit'); clearTimeout(mon._t); mon._t = setTimeout(() => mon.classList.remove('hit'), 150); };
     MIDI.onDevices = render; render();
-    const close = () => { MIDI.monitor = null; MIDI.onDevices = null; m.remove(); this._midiOpen = false; };
+    const close = () => { MIDI.monitor = null; MIDI.onDevices = null; S3.onChange = null; m.remove(); this._midiOpen = false; };
     $('.mclose', m).onclick = close; m.addEventListener('pointerdown', e => { if (e.target === m) close(); });
     document.body.appendChild(m);
   },
@@ -2727,6 +2747,10 @@ const APP = window.APP = {
     sec('MIDI');
     const mb = h('div', 'sbtns'); const mbb = h('button', 'b xs'); mbb.textContent = 'MIDI-Steuerung öffnen'; mbb.onclick = () => { m.remove(); this.openMidi(); }; mb.appendChild(mbb);
     row(`Zuordnungen: ${Object.keys(MIDI.map).length}`, mb, 'Geräte, Live-Monitor, Learn, Soft-Takeover, LED-Rückmeldung');
+    sec('Traktor Kontrol S3');
+    const s3b = h('div', 'sbtns'); const s3c = h('button', 'b xs'); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; s3c.onclick = async () => { await S3.connect(); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; }; s3b.appendChild(s3c);
+    row('Controller', s3b, 'PC/Mac: Chrome/Edge · Android: App mit USB-OTG');
+    row('S3-Tempo-Fader umkehren', check('s3TempoInvert'));
     sec('Leistung');
     row('Leistungsmodus', select('perf', [['auto', 'Automatisch (empfohlen)'], ['quality', 'Hohe Qualität'], ['eco', 'Sparsam (30 fps Grafik, geringe Auflösung)']], () => { this.ecoAuto = false; this.decks.forEach(d => d.resize()); }), 'Automatisch schaltet bei Überlast die Grafik herunter, der Ton bleibt unberührt');
     row('Audio-Puffer', select('audioBuf', [['auto', 'Automatisch (Handy: ausgewogen)'], ['interactive', 'Klein – geringste Latenz'], ['balanced', 'Mittel – ausgewogen'], ['playback', 'Groß – keine Knackser auf schwachen Geräten']]), 'Gilt nach Neustart der App');
@@ -2837,6 +2861,7 @@ const APP = window.APP = {
       if (draw) d.draw(now);
     }
     if (this._fc % 2 === 0) this.mixer.drawMeters();
+    if (S3.on && this._fc % 3 === 0) S3.leds(now);
     const mt = this.masterTempo(); const ct = mt ? mt.toFixed(2) : '—'; if (ct !== this._ct) this.cbpm.textContent = this._ct = ct;
     if (Rec.on) { const t = DeckConst.fmtT((performance.now() - Rec.t0) / 1000); if (t !== this._rt) this.recTime.textContent = this._rt = t; }
     this._work = (this._work || 0) * 0.9 + (performance.now() - t0) * 0.1;
@@ -2973,6 +2998,12 @@ class Browser {
     if (e.target.closest('.ra')) { const t = Library.tracks.get(id); t.rating = ((t.rating || 0) + 1) % 6; Library.save(t); this.refresh(); return; }
     this.sel = id; $$('.tr.sel', this.list).forEach(x => x.classList.remove('sel')); r.classList.add('sel');
   }
+  moveSel(d) {
+    const rows = $$('.tr', this.list); if (!rows.length) return;
+    let i = rows.findIndex(r => r.dataset.id === this.sel); i = clamp(i < 0 ? 0 : i + d, 0, rows.length - 1);
+    this.sel = rows[i].dataset.id; rows.forEach(r => r.classList.toggle('sel', r === rows[i])); rows[i].scrollIntoView({ block: 'nearest' });
+  }
+  rateSelected() { const t = Library.tracks.get(this.sel); if (!t) return; t.rating = ((t.rating || 0) + 1) % 6; Library.save(t); this.refresh(); }
   loadSelected(deck) { if (this.sel) deck.load(Library.tracks.get(this.sel)); else toast('Kein Track im Browser ausgewählt'); }
   rowMenu(id) {
     const t = Library.tracks.get(id); if (!t) return;
@@ -3116,6 +3147,220 @@ function applyFxPreset(u, name) {
   unit.rebuild(); APP.renderFxUnit(u);
 }
 function applyFxSetup(name) { (FX_SETUPS[name] || []).forEach((p, u) => applyFxPreset(u, p)); toast(name + ' geladen – Effekte mit ON aktivieren'); }
+
+/* Native Instruments Traktor Kontrol S3 – direkte HID-Anbindung (WebHID am PC/Mac, USB-Host in der Android-App).
+   Byte-Positionen/Bitmasken des S3-Protokolls nach den Angaben des freien Mixxx-Projekts; eigene Umsetzung. */
+const S3 = {
+  VID: 0x17cc, PID: 0x1900, dev: null, via: '', on: false, status: 'nicht verbunden',
+  side: [0, 1], shift: [false, false], samples: [false, false], prev: {}, tick: [null, null], touch: [false, false], pick: {}, held: new Set(), usedHold: false,
+  outA: new Uint8Array(0x52), outB: new Uint8Array(0x4e), sentA: '', sentB: '', lastB: 0,
+  // Eingänge, kurzer Report 0x01: [Byte, Maske] links / rechts (Byte 0 = Report-ID)
+  BTN: {
+    play: [[0x03, 0x01], [0x06, 0x02]], cue: [[0x02, 0x80], [0x06, 0x01]], shift: [[0x01, 0x01], [0x04, 0x02]], sync: [[0x02, 0x08], [0x05, 0x10]],
+    keylock: [[0x02, 0x10], [0x05, 0x20]], hotcues: [[0x02, 0x20], [0x05, 0x40]], samples: [[0x02, 0x40], [0x05, 0x80]],
+    pad0: [[0x03, 0x02], [0x06, 0x04]], pad1: [[0x03, 0x04], [0x06, 0x08]], pad2: [[0x03, 0x08], [0x06, 0x10]], pad3: [[0x03, 0x10], [0x06, 0x20]],
+    pad4: [[0x03, 0x20], [0x06, 0x40]], pad5: [[0x03, 0x40], [0x06, 0x80]], pad6: [[0x03, 0x80], [0x07, 0x01]], pad7: [[0x04, 0x01], [0x07, 0x02]],
+    load: [[0x09, 0x01], [0x09, 0x08]], preview: [[0x01, 0x08], [0x04, 0x10]], star: [[0x01, 0x10], [0x04, 0x20]], libfocus: [[0x01, 0x20], [0x04, 0x40]],
+    maximize: [[0x01, 0x40], [0x04, 0x80]], loopPush: [[0x09, 0x04], [0x09, 0x20]], jumpPush: [[0x09, 0x02], [0x09, 0x10]], reverse: [[0x01, 0x04], [0x04, 0x08]],
+    flux: [[0x01, 0x02], [0x04, 0x04]], quant: [[0x01, 0x80], [0x05, 0x01]], jogBtn: [[0x02, 0x01], [0x05, 0x02]], jogTouch: [[0x0a, 0x10], [0x0a, 0x20]],
+  },
+  DECKSEL: [[0x02, 0x02, 0, 0], [0x02, 0x04, 0, 2], [0x05, 0x04, 1, 1], [0x05, 0x08, 1, 3]],        // A, C (links), B, D (rechts)
+  ENC: { browse: [[0x0b, 0x0f], [0x0c, 0xf0]], loop: [[0x0c, 0x0f], [0x0d, 0xf0]], jump: [[0x0b, 0xf0], [0x0d, 0x0f]] },
+  PFL: [[0x08, 0x01], [0x08, 0x02], [0x07, 0x80], [0x08, 0x04]], FXON: [[0x07, 0x10], [0x07, 0x20], [0x07, 0x08], [0x07, 0x40]],
+  FXB: [[0x08, 0x80], [0x08, 0x08], [0x08, 0x10], [0x08, 0x20], [0x08, 0x40]], EXT: [0x07, 0x04], JOG: [0x0e, 0x12],
+  // langer Report 0x02: 12-Bit-Werte (16 Bit little endian)
+  TEMPO: [0x01, 0x0d], VOL: [0x05, 0x07, 0x03, 0x09], GAIN: [0x11, 0x13, 0x0f, 0x15], FILT: [0x39, 0x3b, 0x37, 0x3d],
+  EQ: [[0x25, 0x27, 0x29], [0x2b, 0x2d, 0x2f], [0x1f, 0x21, 0x23], [0x31, 0x33, 0x35]], XF: 0x0b, MASTER: 0x17, HMIX: 0x1d, HVOL: 0x1b,
+  // Ausgänge (Byte-Position im Report inkl. Report-ID → Index = Position − 1)
+  LED: { shift: [0x01, 0x1a], flux: [0x02, 0x1b], reverse: [0x03, 0x1c], preview: [0x04, 0x1d], star: [0x05, 0x1e], libfocus: [0x06, 0x1f], maximize: [0x07, 0x20],
+    quant: [0x08, 0x21], jogBtn: [0x09, 0x22], sync: [0x0c, 0x25], keylock: [0x0d, 0x26], hotcues: [0x0e, 0x27], samples: [0x0f, 0x28], cue: [0x10, 0x29], play: [0x11, 0x2a] },
+  LED_PAD: [0x12, 0x2b], LED_WHEEL: [0x43, 0x4b], LED_DECK: [0x0a, 0x23, 0x0b, 0x24], LED_PFL: [0x39, 0x3a, 0x38, 0x3b], LED_FXON: [0x35, 0x36, 0x34, 0x37], LED_FXB: [0x40, 0x3c, 0x3d, 0x3e, 0x3f], LED_EXT: 0x33,
+  VU: [0x10, 0x1f, 0x01, 0x2e], VUPEAK: [0x1e, 0x2d, 0x0f, 0x3c], MVU: [0x3d, 0x46], MPEAK: [0x45, 0x4e],
+  COL: { off: 0x00, red: 0x04, orange: 0x0c, yellow: 0x14, lime: 0x18, green: 0x1c, aqua: 0x20, celeste: 0x24, sky: 0x28, blue: 0x2c, purple: 0x30, fuchsia: 0x34, magenta: 0x38, white: 0x44 },
+  DECKCOL: [0x24, 0x0c, 0x34, 0x18],
+
+  init() {
+    if (window.AndroidS3) {
+      window.DJP4_S3_in = reps => { for (const r of reps) this.input(Uint8Array.from(r)); };
+      window.DJP4_S3_status = st => { if (st === 'connected') this.onConnect('android'); else if (st === 'disconnected') this.onDisconnect(); else if (st === 'denied') { this.status = 'USB-Zugriff verweigert'; toast('Traktor S3: USB-Zugriff wurde nicht erlaubt'); } this.onChange && this.onChange(); };
+      try { window.AndroidS3.connect(); } catch (e) {}
+    } else if (navigator.hid) {
+      navigator.hid.addEventListener('connect', e => { if (this.match(e.device)) this.connectWeb(false); });
+      navigator.hid.addEventListener('disconnect', e => { if (e.device === this.dev) this.onDisconnect(); });
+      this.connectWeb(false);
+    }
+  },
+  supported() { return !!(window.AndroidS3 || navigator.hid); },
+  match(d) { return d.vendorId === this.VID && d.productId === this.PID; },
+  async connect() {
+    if (window.AndroidS3) { try { window.AndroidS3.connect(); } catch (e) {} return; }
+    if (!navigator.hid) { toast(/Android/.test(navigator.userAgent) ? 'Traktor S3 am Handy: bitte die Android-App (APK) nutzen' : 'WebHID fehlt – bitte Chrome oder Edge am PC/Mac verwenden', 4500); return; }
+    try { if (!(await this.connectWeb(true))) toast('Kein Traktor Kontrol S3 ausgewählt'); } catch (e) { toast('Traktor S3: ' + e.message, 4000); }
+  },
+  async connectWeb(ask) {
+    let devs = (await navigator.hid.getDevices()).filter(d => this.match(d));
+    if (!devs.length && ask) devs = await navigator.hid.requestDevice({ filters: [{ vendorId: this.VID, productId: this.PID }] });
+    const dev = devs.find(d => d.collections.some(c => c.usagePage === 0xff01)) || devs[0];
+    if (!dev) return false;
+    if (!dev.opened) await dev.open();
+    dev.oninputreport = e => { const b = new Uint8Array(e.data.byteLength + 1); b[0] = e.reportId; b.set(new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength), 1); this.input(b); };
+    this.dev = dev; this.onConnect('webhid'); return true;
+  },
+  onConnect(via) {
+    this.via = via; this.on = true; this.status = 'verbunden (' + (via === 'webhid' ? 'USB/WebHID' : 'Android-USB') + ')'; this.prev = {}; this.tick = [null, null]; this.sentA = this.sentB = '';
+    if (APP.deckCount < 4) { APP.settings.deckCount = 4; APP.saveSettings(); APP.applyDeckCount(); }
+    toast('Traktor Kontrol S3 verbunden'); this.onChange && this.onChange();
+  },
+  onDisconnect() { this.on = false; this.dev = null; this.via = ''; this.status = 'getrennt'; toast('Traktor Kontrol S3 getrennt'); this.onChange && this.onChange(); },
+  send(id, data) {
+    if (this.via === 'webhid' && this.dev) this.dev.sendReport(id, data).catch(() => {});
+    else if (this.via === 'android' && window.AndroidS3) { let b = ''; for (let i = 0; i < data.length; i++) b += String.fromCharCode(data[i]); try { window.AndroidS3.send(id, btoa(b)); } catch (e) {} }
+  },
+  deck(s) { return APP.decks[this.side[s]]; },
+  bit(b, d) { return (b[d[0]] & d[1]) !== 0; },
+  u16(b, o) { return b[o] | (b[o + 1] << 8); },
+  norm(v) { return v === 2047 ? 0.5 : clamp(v / 4095, 0, 1); },
+  input(b) {
+    const id = b[0], p = this.prev[id]; this.prev[id] = b;
+    if (id === 1) this.short(b, p); else if (id === 2) this.long(b, p);
+  },
+  short(b, p) {
+    if (!p) { this.tick = this.JOG.map(o => b[o]); return; }
+    for (const [name, defs] of Object.entries(this.BTN)) for (let s = 0; s < 2; s++) { const now = this.bit(b, defs[s]); if (now !== this.bit(p, defs[s])) this.button(s, name, now); }
+    for (const [o, m, s, d] of this.DECKSEL) if (this.bit(b, [o, m]) && !this.bit(p, [o, m])) this.selectDeck(s, d);
+    for (let ch = 0; ch < 4; ch++) {
+      if (this.bit(b, this.PFL[ch]) && !this.bit(p, this.PFL[ch])) APP.mixer.setCue(ch, !(APP.mixer.cueOn && APP.mixer.cueOn[ch]));
+      const f = this.bit(b, this.FXON[ch]); if (f !== this.bit(p, this.FXON[ch])) this.fxHold(ch, f);
+    }
+    for (let k = 0; k < 5; k++) if (this.bit(b, this.FXB[k]) && !this.bit(p, this.FXB[k])) this.fxButton(k);
+    if (this.bit(b, this.EXT) && !this.bit(p, this.EXT)) APP.setClock(!APP.clock.on);
+    for (const [name, defs] of Object.entries(this.ENC)) for (let s = 0; s < 2; s++) {
+      const [o, m] = defs[s], sh = m === 0xf0 ? 4 : 0, v = (b[o] & m) >> sh, pv = (p[o] & m) >> sh;
+      if (v !== pv) { let d = (v - pv) & 15; if (d > 7) d -= 16; this.encoder(s, name, d); }
+    }
+    for (let s = 0; s < 2; s++) {           // Jogwheel: 1 Byte Zähler (768 Schritte je Umdrehung)
+      const t = b[this.JOG[s]], pt = this.tick[s]; this.tick[s] = t; if (pt == null || t === pt) continue;
+      let d = (t - pt) & 255; if (d > 127) d -= 256; this.jog(s, d);
+    }
+  },
+  long(b, p) {
+    const ch = (o, fn) => { const v = this.u16(b, o); if (p && Math.abs(v - this.u16(p, o)) < 3) return; if (!p) return; fn(this.norm(v)); };
+    for (let i = 0; i < 4; i++) {
+      ch(this.VOL[i], n => APP.mixer.vol[i].set(n, true));
+      ch(this.GAIN[i], n => APP.mixer.trim[i].setNorm(n, true, true));
+      ch(this.FILT[i], n => APP.mixer.filt[i].setNorm(n, true, true));
+      ['hi', 'mid', 'lo'].forEach((band, k) => ch(this.EQ[i][k], n => APP.mixer.eq[i][band].setNorm(n, true, true)));
+    }
+    ch(this.XF, n => APP.mixer.xf.set(n, true));
+    ch(this.MASTER, n => APP.mixer.masterK.setNorm(n, true));
+    ch(this.HMIX, n => APP.mixer.cueMixK.setNorm(n, true, true));
+    ch(this.HVOL, n => APP.mixer.cueVolK.setNorm(n, true));
+    for (let s = 0; s < 2; s++) ch(this.TEMPO[s], n => this.tempo(s, n));
+  },
+  tempo(s, n) {
+    const d = this.deck(s), t = (APP.settings.s3TempoInvert ? 1 - n : n) * 2 - 1, k = 'tempo' + d.i, prev = this.pick[k];
+    if (!(Math.abs(t - d.tempo) < 0.04 || (prev != null && (prev - d.tempo) * (t - d.tempo) <= 0))) { this.pick[k] = t; return; }   // Soft-Takeover
+    this.pick[k] = t; d.setTempoFader(t); d.tempoF.set(d.tempo);
+  },
+  selectDeck(s, i) {
+    if (i >= APP.deckCount) { APP.settings.deckCount = 4; APP.saveSettings(); APP.applyDeckCount(); }
+    this.side[s] = i; this.touch[s] = false; APP.focusDeck(i); toast('S3 ' + (s ? 'rechts' : 'links') + ': Deck ' + LETTERS[i], 1000);
+  },
+  button(s, name, down) {
+    const d = this.deck(s), sh = this.shift[0] || this.shift[1];
+    if (name === 'shift') { this.shift[s] = down; APP.shift = this.shift[0] || this.shift[1]; setOn(APP.bShift, APP.shift); return; }
+    if (name.startsWith('pad')) {
+      const n = +name.slice(3);
+      if (this.samples[s]) { if (down) Sampler.hit(s * 8 + n); }
+      else if (down) d.padDown(n); else d.padUp(n);
+      return;
+    }
+    if (name === 'cue') { if (down) { if (sh) d.seek(0); else d.cueDown(); } else d.cueUp(); return; }
+    if (name === 'reverse') { d.setRev(down); return; }
+    if (name === 'jogTouch') { this.touch[s] = down; if (d.track && d.vinyl) { if (down) d.startScratch(); else if (d.scratching) d.endScratch(); } return; }
+    if (!down) return;
+    switch (name) {
+      case 'play': if (sh) { d.setPlay(false); d.seek(d.cuePos); } else d.togglePlay(); break;
+      case 'sync': if (sh) d.setMaster(!d.master); else d.setSync(!d.sync); break;
+      case 'keylock': if (sh) d.keySync(); else d.setKeylock(!d.keylock); break;
+      case 'hotcues': if (sh) { const m = ['cue', 'loop', 'roll', 'jump', 'grid']; d.padMode = m[(m.indexOf(d.padMode) + 1) % m.length]; toast('Pads: ' + d.padMode.toUpperCase(), 900); } else d.padMode = 'cue'; this.samples[s] = false; d.renderPads(); break;
+      case 'samples': this.samples[s] = !this.samples[s]; toast(this.samples[s] ? 'Pads: Sample-Pads ' + (s ? '9–16' : '1–8') : 'Pads: Deck', 900); break;
+      case 'flux': d.setSlip(!d.slip); break;
+      case 'quant': APP.quant = !APP.quant; setOn(APP.bQ, APP.quant); break;
+      case 'jogBtn': d.vinyl = !d.vinyl; toast('Jog: ' + (d.vinyl ? 'Vinyl/Scratch' : 'Nudge'), 900); break;
+      case 'load': APP.browser.loadSelected(d); break;
+      case 'preview': APP.mixer.setCue(d.i, !(APP.mixer.cueOn && APP.mixer.cueOn[d.i])); break;
+      case 'star': APP.browser.rateSelected(); break;
+      case 'libfocus': if (matchMedia('(max-width: 760px), (max-height: 520px)').matches) APP.setView(APP.view === 'browser' ? 'decks' : 'browser'); else { APP.settings.browserVisible = !APP.settings.browserVisible; APP.applyPanels(); } break;
+      case 'maximize': document.body.classList.toggle('showpads'); setOn(APP.bPads, document.body.classList.contains('showpads')); break;
+      case 'loopPush': if (sh) d.reloop(); else d.loopToggle(); break;
+      case 'jumpPush': d.beatJump(sh ? -JUMPS[d.jumpI] : JUMPS[d.jumpI]); break;
+    }
+  },
+  encoder(s, name, delta) {
+    const d = this.deck(s);
+    if (name === 'browse') APP.browser.moveSel(delta);
+    else if (name === 'loop') { if (this.shift[0] || this.shift[1]) d.beatJump(delta * Math.min(1, LOOPS[d.loopI])); else d.loopSize(delta > 0 ? 1 : -1); }
+    else if (name === 'jump') { d.jumpI = clamp(d.jumpI + delta, 0, JUMPS.length - 1); d.sendState(); }
+  },
+  jog(s, ticks) {
+    const d = this.deck(s); if (!d.track) return;
+    const sec = ticks / 768 * 1.8;
+    if (this.touch[s] && d.scratching) d.scrAcc += sec;
+    else if (this.shift[0] || this.shift[1]) d.seek(d.rawPos() + sec * 8);
+    else if (d.playing) d.bendAcc += sec;
+    else d.seek(d.rawPos() + sec);
+  },
+  fxHold(ch, down) {
+    if (down) { this.held.add(ch); this.usedHold = false; return; }
+    this.held.delete(ch);
+    if (!this.usedHold) { const c = CTL['mix' + LETTERS[ch] + '.filteron']; if (c) { c.press(true); c.press(false); } }
+  },
+  fxButton(k) {
+    if (k === 0) { APP.units.forEach((u, i) => { u.slots.forEach(x => x.on = false); u.single.on = false; u.update(); APP.renderFxUnit(i); }); toast('Alle Effekte aus', 900); return; }
+    const u = APP.units[k - 1];
+    if (this.held.size) { this.usedHold = true; this.held.forEach(ch => APP.assignFx(k - 1, ch, !u.assign[ch])); return; }
+    if (u.mode === 'group') u.slots[0].on = !u.slots[0].on; else u.single.on = !u.single.on;
+    u.update(); APP.renderFxUnit(k - 1);
+  },
+  // ---------- LEDs ----------
+  leds(now) {
+    if (!this.on) return;
+    const A = this.outA, col = (c, on) => on ? c + 3 : c + 1, basic = on => on ? 0xff : 0x04, set = (o, v) => { A[o - 1] = v; };
+    const mx = APP.mixer;
+    for (let s = 0; s < 2; s++) {
+      const d = this.deck(s), c = this.DECKCOL[d.i], L = (k) => this.LED[k][s];
+      set(L('shift'), basic(this.shift[s])); set(L('flux'), col(c, d.slip)); set(L('reverse'), basic(d.rev));
+      set(L('preview'), col(c, !!(mx.cueOn && mx.cueOn[d.i]))); set(L('star'), col(c, false)); set(L('libfocus'), col(c, APP.settings.browserVisible));
+      set(L('maximize'), col(c, document.body.classList.contains('showpads'))); set(L('quant'), col(c, APP.quant)); set(L('jogBtn'), col(c, d.vinyl));
+      set(L('sync'), col(c, d.sync)); set(L('keylock'), col(c, d.keylock)); set(L('hotcues'), col(c, !this.samples[s])); set(L('samples'), col(c, this.samples[s]));
+      set(L('cue'), col(c, !!d.track && !d.playing && Math.abs(d.curPos - d.cuePos) < 0.05)); set(L('play'), basic(d.playing && (now % 1000 < 900 || true)));
+      for (let n = 0; n < 8; n++) {
+        let v = 0;
+        if (this.samples[s]) v = col(this.COL.lime, false);
+        else if (d.padMode === 'cue') { const q = d.cues[n]; v = q ? col(q.type === 'loop' ? this.COL.green : this.COL.blue, true) : 0; }
+        else v = col({ loop: this.COL.green, roll: this.COL.orange, jump: this.COL.purple, grid: this.COL.yellow }[d.padMode] || this.COL.white, false);
+        set(this.LED_PAD[s] + n, v);
+      }
+      const seg = d.track ? Math.floor(((d.curPos || 0) / 1.8 % 1) * 8) : -1;
+      for (let n = 0; n < 8; n++) set(this.LED_WHEEL[s] + n, n === seg ? 0x7f : (d.loop.on && d.track ? 0x18 : 0));
+    }
+    for (let i = 0; i < 4; i++) {
+      const active = this.side[0] === i || this.side[1] === i;
+      set(this.LED_DECK[i], col(this.DECKCOL[i], active)); set(this.LED_PFL[i], basic(!!(mx.cueOn && mx.cueOn[i]))); set(this.LED_FXON[i], basic(mx.filtOn[i]));
+    }
+    set(this.LED_FXB[0], basic(false));
+    for (let k = 1; k < 5; k++) { const u = APP.units[k - 1]; set(this.LED_FXB[k], col([this.COL.red, this.COL.green, this.COL.blue, this.COL.yellow][k - 1], u.on && (u.mode === 'group' ? u.slots.some(x => x.on) : u.single.on))); }
+    set(this.LED_EXT, basic(APP.clock.on));
+    const ka = A.join(','); if (ka !== this.sentA) { this.sentA = ka; this.send(0x80, A); }
+    if (now - this.lastB > 50) {              // VU-Meter höchstens 20x pro Sekunde
+      this.lastB = now; const B = this.outB, setB = (o, v) => { B[o - 1] = v; };
+      for (let i = 0; i < 4; i++) { const v = (mx.meters[i][0]._v || 0), lit = v * 14; for (let n = 0; n < 14; n++) setB(this.VU[i] + n, n < lit ? 0x7f : 0); setB(this.VUPEAK[i], v > 0.985 ? 0x7e : 0); }
+      [mx.mL, mx.mR].forEach((el, k) => { const v = el._v || 0, lit = v * 8; for (let n = 0; n < 8; n++) setB(this.MVU[k] + n, n < lit ? 0x7f : 0); setB(this.MPEAK[k], v > 0.985 ? 0x7e : 0); });
+      const kb = B.join(','); if (kb !== this.sentB) { this.sentB = kb; this.send(0x81, B); }
+    }
+  },
+};
 
 /* Eingebettete 30-Sekunden-Loops in die Bibliothek übernehmen (einmalig) */
 async function installLoops() {
