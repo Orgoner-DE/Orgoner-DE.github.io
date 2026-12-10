@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'de.orgoner.brettremote'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'de.orgoner.brettremote'
+        minSdk 26
+        targetSdk 35
+        versionCode 100
+        versionName '1.0.0'
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            // Signatur mit dem Debug-Schlüssel des Build-Servers, damit die APK direkt installierbar ist.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

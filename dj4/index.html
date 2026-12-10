@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aLqPLvi3iO6ZTzRye5Gb/2cjDVZLNpcvp6ouWcMzu3A=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RiGKEcZJYM6v28Rig4p6vuFQyIRNPR3BExcpMWbXNTY=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -109,6 +109,9 @@ body.midilearn .learned { outline: 2px solid var(--ok) !important; }
 .maplist { display: flex; flex-direction: column; gap: 2px; }
 .maprow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 4px 6px; border-bottom: 1px solid #1d2128; }
 .dim { color: var(--dim); }
+.rminfo { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 8px 0; }
+.rminfo div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.rminfo small { display: block; color: var(--dim); font-size: 11px; } .rminfo b { font-size: 22px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 
 /* ---------- App-Gerüst (Desktop/Tablet) ---------- */
 #app { position: fixed; inset: 0; padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto minmax(150px, 30vh) auto; grid-template-areas: "top" "fx" "stage" "mini" "browser" "nav"; gap: 4px; }
@@ -514,7 +517,7 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
       </g>
       <g filter="url(#rough)"><text x="500" y="430" text-anchor="middle" class="sten" transform="rotate(-2 500 430)">SOUNDSYSTEM</text></g>
     </svg></div>
-    <p class="sub intro-fade">v5.1 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
+    <p class="sub intro-fade">v5.2 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
     <button id="startBtn" class="b start intro-fade">▶ Start</button>
     <p id="splashErr" class="err"></p>
     <p class="hint intro-fade">Deine Musik bleibt auf deinem Gerät (lokale Bibliothek). Unterstützt MP3, WAV, AAC/M4A, FLAC, OGG/Opus.</p>
@@ -2310,10 +2313,10 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 /* ---- app.js ---- */
 /* 1312er Brett – App: Mixer, FX-Units, Browser, Master-Clock & Sync, Mix-Recorder, Tastatur, MIDI, Einstellungen, Layout */
 'use strict';
-const VERSION = '5.1.0';
+const VERSION = '5.2.0';
 
 const DEFAULT_SETTINGS = {
-  deckCount: 4, theme: 'underground', uiScale: 'auto', haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
+  deckCount: 4, remoteOn: false, theme: 'underground', uiScale: 'auto', haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
   loadLock: true, autoGain: true, keylock: true, jogSens: 1, brake: 0, start: 0, cruise: false,
   minBpm: 85, waveColor: 'spectrum', keyNotation: 'camelot', recFormat: 'auto', masterSink: '', cueSink: '', fxVisible: true, browserVisible: true,
 };
@@ -2339,6 +2342,7 @@ const APP = window.APP = {
     this.bindKeys();
     MIDI.load(); if (window.AndroidMidi) MIDI.connect();
     S3.init();
+    Remote.init();
     let last = performance.now();
     const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; this.frame(now, dt); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
@@ -2375,6 +2379,7 @@ const APP = window.APP = {
     this.recTime = $('.rtime', t);
     this.bMidi = btn(g2, { id: 'midiBtn', label: 'MIDI', cls: 'xs', onDown: () => this.midiToggle(), title: 'MIDI-Steuerung: Geräte, Learn, Zuordnungen' });
     this.bMidi.id = 'midiBtn';
+    if (window.desktop) btn(g2, { label: 'REMOTE', cls: 'xs dsk', onDown: () => openRemotePanel(), title: 'Fernbedienung per Tablet/Handy' });
     btn(g2, { id: 'look', label: 'LOOK', cls: 'xs dsk', onDown: () => this.cycleTheme(), title: 'Farbthema wechseln' });
     btn(g2, { label: '⚙', cls: 'xs', onDown: () => this.openSettings(), title: 'Einstellungen' });
     btn(g2, { label: '⛶', cls: 'xs', onDown: () => this.fullscreen(), title: 'Vollbild' });
@@ -3169,6 +3174,95 @@ function applyTheme(key) {
   const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = t.v.bg;
   document.body.style.background = t.v.bg;
   APP.browser && APP.browser.refresh();
+  if (typeof Remote !== 'undefined') Remote.sendTheme();
+}
+
+/* Fernbedienung (nur im Windows-Programm): Tablet/Handy steuern das Pult über das lokale Netz */
+const Remote = {
+  clients: 0, last: {}, timer: null, waveSent: {},
+  init() {
+    if (!window.desktop) return;
+    window.desktop.onRemote(m => { try { this.msg(m); } catch (e) { console.warn(e); } });
+    if (APP.settings.remoteOn) window.desktop.remoteEnable(true);
+  },
+  msg(m) {
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'join': this.clients++; this.reset(); toast('Fernbedienung verbunden: ' + String(m.name || '').slice(0, 40)); this.start(); this.sendTheme(); break;
+      case 'leave': this.clients = Math.max(0, this.clients - 1); if (!this.clients) this.stop(); toast('Fernbedienung getrennt'); break;
+      case 'resync': this.reset(); this.sendTheme(); break;
+      case 'btn': { const c = typeof m.id === 'string' && CTL[m.id]; if (c && c.kind === 'btn') c.press(!!m.down); break; }
+      case 'ctl': { const c = typeof m.id === 'string' && CTL[m.id]; if (c && c.kind === 'cont' && typeof m.v === 'number' && isFinite(m.v)) c.set(clamp(m.v, 0, 1)); break; }
+      case 'jog': {
+        const d = APP.decks[m.d | 0]; if (!d || !d.track) break;
+        if (m.touch === true && d.vinyl) d.startScratch(); else if (m.touch === false && d.scratching) d.endScratch();
+        if (typeof m.s === 'number' && isFinite(m.s)) { const sec = clamp(m.s, -3, 3); if (d.scratching) d.scrAcc += sec; else if (d.playing) d.bendAcc += sec; else d.seek(d.rawPos() + sec); }
+        break;
+      }
+      case 'seek': { const d = APP.decks[m.d | 0]; if (d && d.track && typeof m.pos === 'number' && isFinite(m.pos)) d.jumpTo(clamp(m.pos, 0, d.duration)); break; }
+      case 'load': { const d = APP.decks[m.d | 0], t = typeof m.id === 'string' && Library.tracks.get(m.id); if (d && t) d.load(t); break; }
+      case 'list': {
+        const ids = [...Library.tracks.keys()].slice(0, 2000), kn = APP.settings.keyNotation;
+        const list = ids.map(id => { const t = Library.tracks.get(id); return { id, t: t.title, a: t.artist || '', b: t.bpm ? String(Math.round(t.bpm * 10) / 10) : '', k: t.key ? Analysis.keyName(t.key, 0, kn) : '' }; }).sort((x, y) => x.t.localeCompare(y.t));
+        window.desktop.sendRemote({ t: 'tracks', list }); break;
+      }
+    }
+  },
+  reset() { this.last = {}; this.waveSent = {}; },
+  start() { if (!this.timer) this.timer = setInterval(() => this.push(), 80); },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  sendTheme() { if (!this.clients || !window.desktop) return; const t = THEMES[APP.settings.theme] || THEMES.underground; window.desktop.sendRemote({ t: 'theme', v: t.v, decks: t.decks }); },
+  push() {
+    const ch = {};
+    for (const [id, c] of Object.entries(CTL)) {
+      let v;
+      if (c.kind === 'cont' && c.get) v = Math.round(c.get() * 1000) / 1000;
+      else if (c.kind === 'btn' && c.el) v = c.el.classList.contains('on') ? 1 : 0;
+      else continue;
+      if (this.last[id] !== v) { this.last[id] = v; ch[id] = v; }
+    }
+    const mx = APP.mixer;
+    const decks = APP.decks.slice(0, APP.deckCount).map(d => ({
+      L: d.L, id: d.track ? d.track.id : '', t: d.track ? d.track.title : '', a: d.track ? (d.track.artist || '') : '',
+      bpm: d.track && d.grid.bpm ? d.bpm().toFixed(2) : '–', key: d.track ? Analysis.keyName(d.track.key, d.keyShift(), APP.settings.keyNotation) : '',
+      pos: Math.round((d.curPos || 0) * 100) / 100, dur: Math.round(d.duration * 100) / 100, pl: d.playing, sc: d.scratching, loop: d.loop.on,
+      pm: d.padMode, cues: d.cues.map(q => q ? (q.type === 'loop' ? 2 : 1) : 0), ls: LOOPLBL[d.loopI], js: JUMPLBL[d.jumpI],
+      pct: ((d.rate - 1) * 100).toFixed(1), vu: Math.round((mx.meters[d.i][0]._v || 0) * 100) / 100,
+    }));
+    window.desktop.sendRemote({ t: 'state', ch, decks, n: APP.deckCount, bpm: APP.masterTempo() ? APP.masterTempo().toFixed(2) : '—',
+      fx: APP.units.map(u => ({ mode: u.mode, names: u.types().map(k => FX.FX_DEFS[k].name) })), pads: (Sampler.kits[Sampler.kit] || []).map(x => x.name), kit: Sampler.kit });
+    APP.decks.forEach(d => {
+      if (!d.bins || !d.track || this.waveSent[d.track.id]) return;
+      const nb = d.bins.length / 4, N = 400, p = new Array(N).fill(0);
+      for (let i = 0; i < nb; i++) { const k = Math.floor(i / nb * N); if (d.bins[i * 4] > p[k]) p[k] = d.bins[i * 4]; }
+      this.waveSent[d.track.id] = true; window.desktop.sendRemote({ t: 'wave', id: d.track.id, p });
+    });
+  },
+};
+async function openRemotePanel() {
+  if (!window.desktop) { toast('Fernbedienung gibt es im Windows-Programm'); return; }
+  const m = h('div', 'modal'); m.innerHTML = '<div class="mbox wide"><div class="mt">Fernbedienung (Tablet/Handy)</div><div class="set rmp"></div><button class="b mclose">Schließen</button></div>';
+  const S = $('.rmp', m); let timer = null;
+  const render = async () => {
+    const info = await window.desktop.remoteInfo(); S.innerHTML = '';
+    const p = (txt, cls) => { const e = h('p', cls || ''); e.textContent = txt; S.appendChild(e); return e; };
+    const sw = h('div', 'sbtns'), on = h('button', 'b xs' + (info.enabled ? ' on' : '')); on.textContent = info.enabled ? 'Fernbedienung AN' : 'Fernbedienung aktivieren';
+    on.onclick = async () => { APP.settings.remoteOn = !info.enabled; APP.saveSettings(); await window.desktop.remoteEnable(!info.enabled); render(); };
+    sw.appendChild(on);
+    if (info.enabled) { const np = h('button', 'b xs'); np.textContent = 'Neue PIN'; np.onclick = async () => { await window.desktop.newPin(); render(); }; sw.appendChild(np); }
+    S.appendChild(sw);
+    if (info.error) p('Fehler: ' + info.error, 'dim');
+    if (info.enabled) {
+      const big = h('div', 'rminfo'); big.innerHTML = '<div><small>PC-Adresse</small><b class="ipx"></b></div><div><small>PIN</small><b class="pinx"></b></div><div><small>Verbunden</small><b class="clx"></b></div>'; S.appendChild(big);
+      $('.ipx', big).textContent = (info.ips.length ? info.ips.join('  ·  ') : '– kein Netzwerk –'); $('.pinx', big).textContent = info.pin; $('.clx', big).textContent = String(info.clients);
+      p('Tablet/Handy (Android): App „1312er Remote“ öffnen – der PC erscheint automatisch, PIN eingeben.', 'dim');
+      p('iPhone/iPad oder jedes andere Gerät: im Browser http://' + (info.ips[0] || 'PC-IP') + ':' + info.port + ' öffnen.', 'dim');
+      p('Beim ersten Aktivieren fragt Windows nach der Firewall – „Zugriff zulassen“ (privates Netzwerk) wählen.', 'dim');
+    } else p('Die Fernbedienung ist aus. Beim Aktivieren öffnet das Programm Port 13120 im lokalen Netz (PIN-geschützt).', 'dim');
+  };
+  await render(); timer = setInterval(() => { if (!m.isConnected) clearInterval(timer); else render(); }, 3000);
+  $('.mclose', m).onclick = () => m.remove(); m.addEventListener('pointerdown', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
 }
 
 /* FX-Presets */

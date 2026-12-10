@@ -2,7 +2,7 @@ name: Build 1312er Brett (Windows Setup)
 on:
   push:
     branches: [main, ccr-2a31763f-1oek8m]
-    paths: ["dj4/index.html", "dj4/desktop/**", ".github/workflows/dj4-pc.yml"]
+    paths: ["dj4/index.html", "dj4/desktop/**", "dj4/remote/remote.html", ".github/workflows/dj4-pc.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,7 +24,7 @@ jobs:
         working-directory: dj4/desktop
         run: npm install --no-audit --no-fund
       - name: Copy web app
-        run: mkdir -p dj4/desktop/web && cp dj4/index.html dj4/desktop/web/index.html
+        run: mkdir -p dj4/desktop/web && cp dj4/index.html dj4/desktop/web/index.html && cp dj4/remote/remote.html dj4/desktop/web/remote.html
       - name: Build setup.exe
         working-directory: dj4/desktop
         env:
