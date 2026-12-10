@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureKit – Windows Abwehr</title>
+<style>
+  :root{--bg:#07070b;--panel:#14141f;--line:#262638;--txt:#e8e8f2;--mut:#7a7a92;--acc:#00e5ff;--ok:#3ddc84;--acc2:#ff2d78}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Roboto,sans-serif;line-height:1.55;padding:0 0 40px}
+  header{padding:18px 16px;background:linear-gradient(90deg,#0b0b14,#141423);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;letter-spacing:.5px}.logo b{color:var(--acc)}.logo span{color:var(--acc2)}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:6px 0}h2{font-size:16px;color:var(--acc);margin:22px 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .dl{display:block;text-decoration:none;background:linear-gradient(135deg,var(--acc),#0099cc);color:#001;
+      font-weight:700;padding:14px 16px;border-radius:12px;margin:10px 0;text-align:center}
+  .dl.sec{background:#20202c;color:var(--txt);border:1px solid var(--line)}
+  code{background:#000;padding:2px 7px;border-radius:5px;color:var(--acc);font-size:13px}
+  ol li,ul li{margin:6px 0}.mut{color:var(--mut);font-size:13px}
+  .ok{color:var(--ok)}
+  .warn{background:rgba(255,204,51,.08);border:1px solid #ffcc33;border-radius:10px;padding:10px 12px;color:#ffe08a;font-size:13px;margin:12px 0}
+</style>
+</head>
+<body>
+<header><div class="logo"><b>SECURE</b>KIT <span>777</span> · Windows Abwehr</div></header>
+<main>
+  <h1>Windows-Abwehr – funktionierende Härtung</h1>
+  <p class="mut">Prüft und aktiviert die <b>echten</b> Schutzmechanismen von Windows: Microsoft&nbsp;Defender,
+  Firewall, Ransomware-Schutz, SmartScreen, Netzwerkschutz, SMBv1-Abschaltung und Angriffsflächen-Regeln (ASR).
+  Kein Fake-Virenscanner – es härtet, was Windows bereits mitbringt. Alles reversibel, nur für den eigenen PC.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Herunterladen</h2>
+    <a class="dl" href="Start-als-Admin.bat" download>▶ Start-als-Admin.bat</a>
+    <a class="dl sec" href="Windows-Abwehr.ps1" download>Windows-Abwehr.ps1 (das Skript)</a>
+    <p class="mut">Beide Dateien in denselben Ordner legen.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">So geht's</h2>
+    <ol>
+      <li>Beide Dateien in einen Ordner laden.</li>
+      <li>Rechtsklick auf <code>Start-als-Admin.bat</code> → <b>Als Administrator ausführen</b> (UAC bestätigen).</li>
+      <li>Im Menü: <b>1</b> = Status prüfen, <b>2</b> = Abwehr aktivieren (sicher), <b>3</b> = scharf, <b>4</b> = Update.</li>
+      <li>Nach „Aktivieren" einmal neu starten.</li>
+    </ol>
+    <div class="warn">„Sicher" setzt die riskanteren Regeln (Ransomware-Schutz, ASR) erst in den <b>Audit-Modus</b> –
+    sie protokollieren, blockieren aber noch nichts, damit nichts kaputtgeht. Läuft alles rund, mit Menüpunkt&nbsp;3
+    scharf schalten.</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Was es aktiviert</h2>
+    <ul class="mut">
+      <li class="ok">Defender: Echtzeit-, Cloud-, PUA- und Netzwerkschutz + Signatur-Update</li>
+      <li class="ok">Ransomware-Schutz (Überwachte Ordner)</li>
+      <li class="ok">Firewall für alle Profile</li>
+      <li class="ok">SmartScreen erzwungen</li>
+      <li class="ok">SMBv1 (altes, unsicheres Protokoll) aus</li>
+      <li class="ok">9 ASR-Regeln (Office-Missbrauch, LSASS-Diebstahl, böse Skripte, USB …)</li>
+    </ul>
+  </div>
+
+  <p class="mut">Teil von <a href="../" style="color:var(--acc)">SecureKit 777</a> · 2HARD4YOU // Mittelthüringen ·
+  Update im Skript über Menüpunkt 4.</p>
+</main>
+</body>
+</html>
