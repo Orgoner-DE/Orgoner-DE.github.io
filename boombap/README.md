@@ -144,3 +144,9 @@ Das Skript lädt die Originale von raw.githubusercontent.com, braucht `ffmpeg` u
 ## Android-App
 
 `native/Android` ist eine WebView-App, die die Web-App aus den Assets lädt (virtuelle HTTPS-Adresse, offline). Export über den System-Dateidialog, Mikrofon für Chop, USB-MIDI über `android.media.midi` (Eingang und Ausgang für die LEDs). Der Workflow `.github/workflows/boombap-android.yml` baut bei Änderungen an `boombap/` ein Debug-APK und legt es unter `boombap/download/` ab.
+
+## Windows-App
+
+`native/Windows` ist eine Electron-Hülle (64 Bit), die die Web-App offline aus dem Paket lädt (eigenes `app://`-Protokoll; Mikrofon, Web MIDI und Audioausgang-Wahl freigegeben). Die Samples liegen dort als FLAC. Der Installer `download/BAP-50-<version>-Setup.exe` installiert ohne Adminrechte nach `%LOCALAPPDATA%\Programs\BAP-50`, legt Desktop- und Startmenü-Verknüpfungen an und lässt sich über „Apps & Features“ entfernen (Einstellungen und eigene Samples unter `%APPDATA%\BAP-50` bleiben erhalten). Der Installer ist nicht signiert, Windows SmartScreen warnt deshalb beim ersten Start.
+
+Bauen unter Linux: `cd native/Windows && ./build.sh` (braucht Node.js, ffmpeg, Python mit Pillow und `makensis` aus dem Paket `nsis`; kein Wine nötig).

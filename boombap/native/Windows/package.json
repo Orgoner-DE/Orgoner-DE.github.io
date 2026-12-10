@@ -1,0 +1,46 @@
+{
+  "name": "bap50",
+  "productName": "BAP-50",
+  "version": "3.0.0",
+  "description": "BAP-50 Boom-Bap-Sampler für Windows (Electron, Setup per NSIS: installer.nsi)",
+  "author": "Orgoner-DE",
+  "license": "SEE LICENSE IN app/samples/LICENSE.md",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "de.orgoner.bap50",
+    "productName": "BAP-50",
+    "copyright": "BAP-50 · Samples CC0 (siehe LICENSE.md)",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*"
+    ],
+    "asar": true,
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    }
+  }
+}
