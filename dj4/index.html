@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RiGKEcZJYM6v28Rig4p6vuFQyIRNPR3BExcpMWbXNTY=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u6rvVE4JowINtRFh/Zkk1lhxxgZWFgfDh7fwCVKohVA=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -177,6 +177,7 @@ body.showpads #fx { display: none; } body.showpads #pads { display: grid; }
 .deck, #mixer, .fxunit, .bmain, .bside, #pads { box-shadow: 0 1px 0 #ffffff08 inset, 0 8px 24px #0000002e; }
 #top { background: linear-gradient(180deg, var(--panel2), var(--panel)); }
 .dl { box-shadow: 0 0 0 1px #0004 inset; }
+.mkn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin: 8px 0; }
 /* Leistung */
 .deck, #mixer, .fxunit, #pads, .bmain { contain: layout style; }
 .meter i, .mmeter i, .phase i { will-change: transform; }
@@ -890,6 +891,7 @@ class DeckProc extends AudioWorkletProcessor{
   case'adj':this.adj=m.v;break;
   case'scr':this.scr=!!m.on;if(m.on){this.scrSm=this.speed;this.scrVel=0}break;
   case'vel':this.scrVel=m.v;break;
+  case'scrk':this.scrK=m.v;break;
   case'loop':this.loopOn=!!m.on;this.la=m.a*this.bsr;this.lb=m.b*this.bsr;
    if(m.on&&this.pos>this.lb){this.fade();this.pos=this.la+((this.pos-this.la)%(this.lb-this.la))}break;
   case'slip':this.slip=!!m.on;this.shadow=this.pos;break;
@@ -915,7 +917,7 @@ class DeckProc extends AudioWorkletProcessor{
   const mt=(Math.abs(ratio-1)>1e-4)?1:0;const W=this.W,M=this.M,bL=this.bL,bR=this.bR,L=this.L,R=this.R,len=this.len;
   for(let i=0;i<n;i++){
    let sp;
-   if(this.scr){this.scrSm+=(this.scrVel-this.scrSm)*0.003;sp=this.scrSm;this.speed=sp;}
+   if(this.scr){this.scrSm+=(this.scrVel-this.scrSm)*(this.scrK||0.012);sp=this.scrSm;this.speed=sp;}
    else{const d=tgt-this.speed;if(d>0)this.speed+=Math.min(d,up);else if(d<0)this.speed+=Math.max(d,-(this.playing?up:dn));sp=this.speed;}
    const p=this.pos;let l=0,r=0;
    if(p>=1&&p<len-3){l=this.rd(L,p);r=this.rd(R,p);}
@@ -989,7 +991,9 @@ const Engine = {
     this.limiter.threshold.value = -1.5; this.limiter.knee.value = 0; this.limiter.ratio.value = 20;
     this.limiter.attack.value = 0.002; this.limiter.release.value = 0.12;
     this.masterOut = c.createGain();
-    this.masterBus.connect(this.masterVol).connect(this.limiter).connect(this.masterOut);
+    this.buildMaster(c);
+    this.masterBus.connect(this.masterVol).connect(this.mEqLo);
+    this.mWOut.connect(this.mSat); this.mSat.connect(this.limiter).connect(this.masterOut);
     this.masterMeterL = c.createAnalyser(); this.masterMeterR = c.createAnalyser();
     this.masterMeterL.fftSize = this.masterMeterR.fftSize = 512;
     const spl = c.createChannelSplitter(2); this.masterOut.connect(spl);
@@ -1008,6 +1012,8 @@ const Engine = {
     for (let i = 0; i < 4; i++) this.decks.push(new Channel(this, i));
     this.routing = 'stereo';
     this.applyRouting('stereo');
+    this.applyMaster(window.APP ? APP.settings.mast : null);
+    this.setVinyl(window.APP ? APP.settings.vinyl : 'normal');
     this.ready = true;
   },
   /* Kompatibilitätsmodus: gleicher Prozessor-Code auf dem Haupt-Thread (z. B. wenn die Datei lokal geöffnet wird) */
@@ -1040,6 +1046,43 @@ const Engine = {
     };
     if (noOut) { const g = c.createGain(); g.gain.value = 0; sp.connect(g).connect(c.destination); }
     return sp;
+  },
+  buildMaster(c) {
+    this.mEqLo = c.createBiquadFilter(); this.mEqLo.type = 'lowshelf'; this.mEqLo.frequency.value = 110;
+    this.mEqMid = c.createBiquadFilter(); this.mEqMid.type = 'peaking'; this.mEqMid.frequency.value = 2800; this.mEqMid.Q.value = 0.8;
+    this.mEqHi = c.createBiquadFilter(); this.mEqHi.type = 'highshelf'; this.mEqHi.frequency.value = 9000;
+    this.mComp = c.createDynamicsCompressor(); this.mComp.knee.value = 6; this.mComp.attack.value = 0.02; this.mComp.release.value = 0.25;
+    this.mWIn = c.createGain();
+    this.mEqLo.connect(this.mEqMid).connect(this.mEqHi).connect(this.mComp).connect(this.mWIn);
+    // Stereo-Breite über Mitte/Seite: L' = a·L + b·R, R' = b·L + a·R (w=1 unverändert)
+    const sp = c.createChannelSplitter(2), mg = c.createChannelMerger(2), oL = c.createGain(), oR = c.createGain();
+    this.mAL = c.createGain(); this.mAR = c.createGain(); this.mBL = c.createGain(); this.mBR = c.createGain();
+    this.mWIn.connect(sp);
+    sp.connect(this.mAL, 0); sp.connect(this.mBL, 0); sp.connect(this.mBR, 1); sp.connect(this.mAR, 1);
+    this.mAL.connect(oL); this.mBR.connect(oL); this.mBL.connect(oR); this.mAR.connect(oR);
+    oL.connect(mg, 0, 0); oR.connect(mg, 0, 1);
+    this.mWOut = c.createGain(); mg.connect(this.mWOut);
+    this.mSat = c.createWaveShaper();
+  },
+  satCurve(d) { // weiche Sättigung; Kleinsignal-Verstärkung bleibt 1
+    const n = 1024, cv = new Float32Array(n), a = 1 + 2 * d;
+    for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = d <= 0 ? x : Math.tanh(a * x) / a; }
+    return cv;
+  },
+  applyMaster(m) {
+    if (!this.mEqLo) return;
+    const M = Object.assign({}, DEFAULT_MAST, m || {}), t = this.ctx.currentTime, st = (pr, v) => pr.setTargetAtTime(v, t, 0.02);
+    const on = !M.bypass, w = on ? M.width : 1, same = 0.5 * (1 + w), cross = 0.5 * (1 - w);
+    st(this.mEqLo.gain, on ? M.lo : 0); st(this.mEqMid.gain, on ? M.mid : 0); st(this.mEqHi.gain, on ? M.hi : 0);
+    st(this.mComp.threshold, on ? M.thr : 0); st(this.mComp.ratio, on ? M.ratio : 1);
+    st(this.mAL.gain, same); st(this.mAR.gain, same); st(this.mBL.gain, cross); st(this.mBR.gain, cross);
+    st(this.mWIn.gain, on ? Math.pow(10, M.makeup / 20) : 1);
+    this.mSat.curve = this.satCurve(on ? M.drive : 0);
+    st(this.limiter.threshold, M.ceil);
+  },
+  setVinyl(v) { // Scratch-Glättung: straff = schnelle Reaktion, weich = mehr Glättung
+    const k = { tight: 0.03, normal: 0.012, soft: 0.004 }[v] || 0.012;
+    this.decks.forEach(c => c.send({ t: 'scrk', v: k }));
   },
   setCueMix(v) { // 0 = nur Cue, 1 = nur Master
     if (!this.cueMixCue) return;
@@ -2315,7 +2358,14 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 'use strict';
 const VERSION = '5.2.0';
 
+const DEFAULT_MAST = { lo: 0, mid: 0, hi: 0, thr: -18, ratio: 1.5, width: 1, drive: 0, ceil: -1.5, makeup: 0, bypass: false };
+const MAST_PRESETS = {
+  'Clean': { lo: 0, mid: 0, hi: 0, thr: -18, ratio: 1.5, width: 1, drive: 0, ceil: -1.5, makeup: 0, bypass: false },
+  'Club Loud': { lo: 2, mid: 0, hi: 1.5, thr: -16, ratio: 3, width: 1.1, drive: 0.35, ceil: -0.5, makeup: 2.5, bypass: false },
+  'Vinyl Warm': { lo: 1.5, mid: -0.5, hi: -1.5, thr: -14, ratio: 2, width: 0.9, drive: 0.5, ceil: -1, makeup: 1, bypass: false },
+};
 const DEFAULT_SETTINGS = {
+  vinyl: 'normal', mast: { ...DEFAULT_MAST },
   deckCount: 4, remoteOn: false, theme: 'underground', uiScale: 'auto', haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
   loadLock: true, autoGain: true, keylock: true, jogSens: 1, brake: 0, start: 0, cruise: false,
   minBpm: 85, waveColor: 'spectrum', keyNotation: 'camelot', recFormat: 'auto', masterSink: '', cueSink: '', fxVisible: true, browserVisible: true,
@@ -2381,6 +2431,7 @@ const APP = window.APP = {
     this.bMidi.id = 'midiBtn';
     if (window.desktop) btn(g2, { label: 'REMOTE', cls: 'xs dsk', onDown: () => openRemotePanel(), title: 'Fernbedienung per Tablet/Handy' });
     btn(g2, { id: 'look', label: 'LOOK', cls: 'xs dsk', onDown: () => this.cycleTheme(), title: 'Farbthema wechseln' });
+    btn(g2, { id: 'masterbtn', label: 'MASTER', cls: 'xs on', onDown: () => this.openMaster(), title: 'Mastering: Master-Kette und Vinyl-Flow' });
     btn(g2, { label: '⚙', cls: 'xs', onDown: () => this.openSettings(), title: 'Einstellungen' });
     btn(g2, { label: '⛶', cls: 'xs', onDown: () => this.fullscreen(), title: 'Vollbild' });
   },
@@ -2713,6 +2764,33 @@ const APP = window.APP = {
     $$('#nav .navb').forEach(b => setOn(b, b.dataset.v === v));
     setTimeout(() => this.decks.forEach(d => d.resize()), 30);
   },
+  /* ---------------- Mastering ---------------- */
+  openMaster() {
+    const M = this.settings.mast = Object.assign({}, DEFAULT_MAST, this.settings.mast);
+    const save = () => { this.saveSettings(); Engine.applyMaster(M); };
+    const m = h('div', 'modal'); m.innerHTML = '<div class="mbox wide"><div class="mt">Mastering <small>Master-Kette · Vinyl-Flow</small></div><div class="set mastp"></div><button class="b mclose">Fertig</button></div>';
+    const S = $('.mastp', m);
+    const pr = h('div', 'sbtns');
+    Object.keys(MAST_PRESETS).forEach(name => { const b = h('button', 'b xs'); b.textContent = name; b.onclick = () => { Object.assign(M, MAST_PRESETS[name]); save(); m.remove(); this.openMaster(); toast('Preset: ' + name, 1200); }; pr.appendChild(b); });
+    const bp = h('button', 'b xs' + (M.bypass ? ' on' : '')); bp.textContent = M.bypass ? 'MASTER AUS (Bypass)' : 'MASTER AN';
+    bp.onclick = () => { M.bypass = !M.bypass; save(); bp.textContent = M.bypass ? 'MASTER AUS (Bypass)' : 'MASTER AN'; setOn(bp, M.bypass); };
+    pr.appendChild(bp);
+    S.appendChild(pr);
+    const kn = h('div', 'mkn'); S.appendChild(kn);
+    const K = (key, label, min, max, fmt, bip) => new Knob(kn, { id: 'mast.' + key, label, min, max, value: M[key], def: DEFAULT_MAST[key], bipolar: !!bip, fmt, onChange: v => { M[key] = v; save(); } });
+    const dB = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+    K('lo', 'BASS', -12, 12, dB, true); K('mid', 'MITTE', -12, 12, dB, true); K('hi', 'HÖHEN', -12, 12, dB, true);
+    K('thr', 'GLUE', -40, 0, v => v.toFixed(0) + ' dB'); K('ratio', 'RATIO', 1, 10, v => v.toFixed(1) + ':1');
+    K('drive', 'SÄTTIGUNG', 0, 1, v => Math.round(v * 100) + '%'); K('width', 'BREITE', 0, 2, v => Math.round(v * 100) + '%');
+    K('makeup', 'MAKE-UP', 0, 6, v => '+' + v.toFixed(1) + ' dB'); K('ceil', 'CEILING', -6, 0, dB);
+    const vr = h('label', 'srow'); vr.innerHTML = '<span>Vinyl-Ansprache<small>Wie schnell der Teller auf die Hand reagiert (Scratch, Nudge)</small></span>';
+    const vs = h('select'); [['tight', 'Straff – schnelle Reaktion'], ['normal', 'Normal'], ['soft', 'Weich – mehr Glättung']].forEach(([v, l]) => { const o = h('option'); o.value = v; o.textContent = l; if (this.settings.vinyl === v) o.selected = true; vs.appendChild(o); });
+    vs.onchange = () => { this.settings.vinyl = vs.value; this.saveSettings(); Engine.setVinyl(vs.value); toast('Vinyl-Ansprache: ' + vs.value, 1200); };
+    vr.appendChild(vs); S.appendChild(vr);
+    $('.mclose', m).onclick = () => m.remove(); m.addEventListener('pointerdown', e => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+  },
+
   /* ---------------- Popup-Menü / Modal ---------------- */
   popMenu(title, items) {
     const m = h('div', 'modal menu'); m.innerHTML = `<div class="mbox"><div class="mt"></div><div class="mi"></div><button class="b mclose">Schließen</button></div>`;
