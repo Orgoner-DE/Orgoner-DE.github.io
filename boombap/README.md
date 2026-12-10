@@ -1,6 +1,24 @@
 # BAP-50 – Boom-Bap-Sampler im Browser
 
-Version **2.4.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+Version **3.0.0** · läuft unter `/boombap/` dieser Seite, als PWA installierbar und offline nutzbar.
+
+## Neu in 3.0 – Geräte & Audio
+
+Neuer Bereich **„Geräte & Audio“** (Profi: Tab GERÄTE; Einfach-Modus: „⚙ Geräte“ oben rechts):
+
+- **Automatische Erkennung** angesteckter MIDI-Controller am Namen, Profil pro Gerät umstellbar:
+  - **Akai APC mini mk2** – RGB-LEDs, 5 Modi, Fader (wie bisher).
+  - **Akai APC mini (mk1)** – gleiche Bedienung, LEDs in Grün/Rot/Gelb (Track-Tasten 64–71, Scene 82–89, Shift 98, Fader CC 48–56).
+  - **Akai MPC** – Pads in der Notenbelegung „Classic MPC“ (Pad 1 = 37, Pad 2 = 36 …); alternativ **chromatisch ab 36** (MPD/MPK/Pad-Controller).
+  - **Native Instruments Traktor Kontrol S3** – MIDI-Modus (linke FLX-Taste beim Einstecken halten, Pads blinken grün). Die Belegung ist fest im Gerät und nicht veröffentlicht, deshalb wird sie angelernt.
+  - **M-Audio Trigger Finger** – Voreinstellung Noten 36–51, sonst anlernen; Fader/Regler zuweisbar.
+  - **Standard** – Startnote wie bisher.
+- **🥁 Pads anlernen:** 16 Pads nacheinander anschlagen – fertig (funktioniert mit jedem Controller, auch den Performance-Pads beider S3-Decks).
+- **Tasten & Regler anlernen:** Play/Stop, Stop, Aufnahme, Metronom, Tap, Bank ◀ ▶, Pattern ◀ ▶, Beat würfeln, Shouts in den Beat, Rückgängig, Full Level, Note Repeat, Level Pad 1–8, Master, Swing, Tempo, Endlos-Regler für Pattern/Bank. Gilt pro Gerät, bleibt gespeichert, einzeln löschbar.
+- **MIDI-Monitor:** zeigt die zuletzt empfangene Nachricht (Gerät, Note/CC, Kanal, Wert).
+- **Audio:** Ausgang wählen (Browser mit Ausgabewahl), Latenz Niedrig/Normal/Stabil, Testton, Anzeige von Abtastrate und Latenz. Android nutzt USB-Audio (z. B. Traktor S3, Audio-Interface) automatisch.
+
+Hinweis: Die APC-mini-mk1-, Trigger-Finger- und MPC-Werte stammen aus Herstellerangaben bzw. verbreiteten Belegungen und wurden mit simulierten Geräten getestet; weicht ein Gerät ab, hilft „Pads anlernen“.
 
 ## Neu in 2.4 – mehr Shouts und Sounds
 

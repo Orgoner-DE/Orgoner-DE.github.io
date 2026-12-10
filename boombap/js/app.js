@@ -16,6 +16,7 @@ import { readZip, makeZip } from './zip.js';
 import { detectBpm, decideLoop, isMelodic, chopLoop, master, classifyDrum } from './chopper.js';
 import { renderSynth, randomize, SYNTH_PRESETS, SYNTH_DEFAULT, WAVES, CHORDS, CHORD_NAMES } from './synth.js';
 import { Apc, MODES as APC_MODES, cssFor } from './apc.js';
+import { MidiHub, PROFILES, ACTIONS, actionLabel, keyText, detectProfile } from './midi.js';
 
 const S = {
   ctx: null, catalog: new Catalog(), engine: null, seq: null, project: null, history: new History(),
@@ -110,7 +111,9 @@ async function boot() {
   $('#bootMsg').textContent = 'Lade Samples …';
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    S.ctx = new AC({ latencyHint: 'interactive' });
+    const ap = audioPrefs();
+    S.ctx = new AC({ latencyHint: ap.latency || 'interactive' });
+    if (ap.sink && S.ctx.setSinkId) { try { await S.ctx.setSinkId(ap.sink); } catch (_) { /* Gerät fehlt: Standardausgang */ } }
     if (S.ctx.state === 'suspended') await S.ctx.resume();
     await S.catalog.load(S.ctx, (d, n) => {
       $('#bootFill').style.width = Math.round((d / n) * 100) + '%';
@@ -130,6 +133,8 @@ async function boot() {
       onSongPos: (i) => { S.songPos = i; S.needSongRefresh = true; },
     });
     S.apc = new Apc(apcApi());
+    S.hub = new MidiHub(hubApi());
+    S.hub.onChange(refreshSetup);
     buildUI();
     $('#boot').hidden = true;
     $('#app').hidden = false;
@@ -149,7 +154,7 @@ async function boot() {
 }
 
 // ---------- Aufbau ----------
-const TABS = [['seq', 'SEQUENCER', '▤', 'Spielen'], ['pad', 'PAD-EDIT', '◉'], ['mix', 'MIXER', '☰'], ['song', 'SONG', '≡'], ['vox', 'VOCALS', '🎤'], ['samples', 'SAMPLE-BANK', '▥', 'Klänge'], ['synth', 'SYNTH', '∿'], ['chop', 'CHOP', '✂'], ['file', 'IMPORT / EXPORT', '⇅', 'Daten'], ['apc', 'APC', '▦']];
+const TABS = [['seq', 'SEQUENCER', '▤', 'Spielen'], ['pad', 'PAD-EDIT', '◉'], ['mix', 'MIXER', '☰'], ['song', 'SONG', '≡'], ['vox', 'VOCALS', '🎤'], ['samples', 'SAMPLE-BANK', '▥', 'Klänge'], ['synth', 'SYNTH', '∿'], ['chop', 'CHOP', '✂'], ['file', 'IMPORT / EXPORT', '⇅', 'Daten'], ['apc', 'GERÄTE', '⚙']];
 const BUILDERS = {};
 
 function buildUI() {
@@ -907,8 +912,9 @@ function menus() {
     { id: 'midi', label: 'MIDI', items: [
       mi(S.midi ? 'MIDI ist aktiv' : 'MIDI aktivieren', enableMidi, { disabled: !!S.midi }),
       '-',
-      { header: true, label: 'APC mini mk2' + (S.apc && S.apc.connected ? ' · verbunden' : '') },
-      mi('Controller-Ansicht (LED-Spiegel) …', () => showView('apc')),
+      mi('⚙ Geräte & Audio (Controller anlernen) …', () => showView('apc')),
+      '-',
+      { header: true, label: 'APC mini' + (S.apc && S.apc.connected ? ' · verbunden' : '') },
       mi('Steuerung + LEDs', () => { S.apc.setEnabled(!S.apc.enabled); if (S.view === 'apc') renderView('apc'); }, { checked: !!(S.apc && S.apc.enabled) }),
       ...APC_MODES.map(([k, l], n) => mi(`Modus ${l}`, () => S.apc.setMode(k), { checked: !!S.apc && S.apc.mode === k, radio: true, kbd: 'Scene ' + (n + 1) })),
       mi('LED-Test', () => { S.apc.ledTest(); }),
@@ -927,8 +933,8 @@ function menus() {
 
 // ---------- Untere Navigation (Handy/Tablet) ----------
 const NAV = [['pads', 'PADS', '▦'], ['seq', 'SEQ', '▤'], ['pad', 'EDIT', '◉'], ['mix', 'MIX', '☰'], ['samples', 'BANK', '▥'], ['vox', 'VOX', '🎤'], ['song', 'SONG', '≡'], ['more', 'MEHR', '⋯']];
-const MORE = [['synth', 'Synth-Sampler', '∿', 'Eigene Klänge bauen'], ['chop', 'Chop & Aufnahme', '✂', 'Loops zerschneiden'], ['file', 'Import / Export', '⇅', 'Projekte, WAV, Backups'], ['apc', 'APC mini mk2', '▦', 'Controller & LEDs']];
-const VIEW_NAMES = { synth: 'Synth-Sampler', seq: 'Sequencer', pad: 'Pad-Editor', mix: 'Mixer', samples: 'Sample-Bank', chop: 'Chop & Aufnahme', song: 'Song', file: 'Import / Export', apc: 'Controller (APC mini mk2)', vox: 'Vocals (Aufnahme über den Beat)' };
+const MORE = [['synth', 'Synth-Sampler', '∿', 'Eigene Klänge bauen'], ['chop', 'Chop & Aufnahme', '✂', 'Loops zerschneiden'], ['file', 'Import / Export', '⇅', 'Projekte, WAV, Backups'], ['apc', 'Geräte & Audio', '⚙', 'APC, MPC, Traktor S3, Trigger Finger, Audio']];
+const VIEW_NAMES = { synth: 'Synth-Sampler', seq: 'Sequencer', pad: 'Pad-Editor', mix: 'Mixer', samples: 'Sample-Bank', chop: 'Chop & Aufnahme', song: 'Song', file: 'Import / Export', apc: 'Geräte, MIDI & Audio', vox: 'Vocals (Aufnahme über den Beat)' };
 
 function buildBottomNav() {
   const nav = $('#botnav');
@@ -2832,10 +2838,10 @@ BUILDERS.file = (root) => {
   root.append(el('div', { class: 'io-grid', style: { marginTop: '10px' } },
     el('div', { class: 'card' }, el('h3', { text: 'MIDI-Eingang' }),
       el('div', { class: 'row' }, midiBtn, base, el('span', { class: 'muted', id: 'midiState', text: S.midiStatus })),
-      ioItem('▦', 'APC mini mk2', 'LEDs, 5 Modi am Gerät, Fader – Controller-Ansicht öffnen', () => showView('apc'), { pri: !!(S.apc && S.apc.connected) }),
+      ioItem('⚙', 'Geräte & Audio', 'APC mini, MPC, Traktor S3, Trigger Finger anlernen · Audio-Ausgang & Latenz', () => showView('apc'), { pri: !!(S.hub && S.hub.devs.size) }),
       el('p', { class: 'hint', text: 'Startnote … +15 spielt die 16 Pads der aktuellen Bank, ab +16 die Pads ab B01 direkt (bis Note 127). MIDI Start/Stop steuern den Transport. Browser: Web MIDI (Chrome/Edge). Android-App: USB-MIDI über das System.' })),
     el('div', { class: 'card', id: 'about' }, el('h3', { text: 'Über BAP-50' }),
-      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in fünf Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers, Shouts &amp; Sounds), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-2.4.0.apk" style="color:var(--teal)">BAP-50-2.4.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
+      el('div', { class: 'prose', html: `<p>${S.catalog.list.filter((m) => m.builtin && !['synth', 'kz'].includes(m.pack)).length} echte Aufnahmen in fünf Packs (Core 50, Dusty Bap, Dark Hill, Crate Diggers, Shouts &amp; Sounds), ${S.catalog.list.filter((m) => m.pack === 'kz').length} Klänge im Pack Kiez 808 (808-Synthese, teils mit diesen Aufnahmen geschichtet) plus ${S.catalog.list.filter((m) => m.pack === 'synth').length} Synth-Werksklänge. Alle Quellen stehen unter <b>CC0 1.0</b>; Herkunft und Bearbeitung je Sample in <code>samples/samples.json</code>.</p><ul>${libs}</ul>${isNativeApp() ? '' : '<p><b>Android:</b> <a href="download/BAP-50-3.0.0.apk" style="color:var(--teal)">BAP-50-3.0.0.apk</a> (Debug-Build, Installation aus unbekannten Quellen erlauben).</p>'}<p>Eigene Gestaltung, keine Herstellerlogos. Gerätenamen (z. B. APC mini mk2) stehen nur als Hinweis auf die Kompatibilität; keine Verbindung zum Hersteller.</p>` }))));
 };
 
 function loadProject(raw, msg) {
@@ -3563,7 +3569,10 @@ function buildEasy() {
   root.replaceChildren();
   const pro = el('button', { type: 'button', class: 'ez-pro', text: 'Profi-Modus ›' });
   pro.addEventListener('click', () => setUiMode('pro'));
-  root.append(el('div', { class: 'ez-head' }, el('div', { class: 'brand' }, el('b', { html: 'BAP<span>-50</span>' }), el('small', { text: 'EINFACH' })), pro));
+  const dev = el('button', { type: 'button', class: 'ez-pro ez-dev', text: '⚙ Geräte' });
+  dev.addEventListener('click', openSetupDialog);
+  EASY.devBtn = dev;
+  root.append(el('div', { class: 'ez-head' }, el('div', { class: 'brand' }, el('b', { html: 'BAP<span>-50</span>' }), el('small', { text: 'EINFACH' })), el('div', { class: 'row', style: { marginBottom: '0', flexWrap: 'nowrap' } }, dev, pro)));
 
   // 1. Stil
   EASY.styleBtns = EASY_STYLES.map((s) => {
@@ -3648,6 +3657,7 @@ function updateEasy() {
   const playing = S.seq && S.seq.playing;
   const rec = !!S.voxRec;
   EASY.play.textContent = playing ? '■ Stop' : '▶ Play';
+  if (EASY.devBtn) EASY.devBtn.textContent = S.hub && S.hub.devs.size ? `⚙ Geräte (${S.hub.devs.size})` : '⚙ Geräte';
   EASY.play.classList.toggle('on', !!playing);
   EASY.bpm.textContent = Math.round(P().bpm) + ' BPM';
   EASY.bankLab.textContent = `Bank ${BANK_NAMES[P().cur.bank]} · ${bankTitle(P().cur.bank)}`;
@@ -3704,6 +3714,150 @@ function paintEasy() {
 }
 
 // =====================================================================
+// GERÄTE & AUDIO – MIDI-Controller (APC mini, MPC, Traktor S3, Trigger Finger …), Anlernen, Audio
+// =====================================================================
+const AUDIO_KEY = 'bap50.audio.v1';
+function audioPrefs() { try { return JSON.parse(localStorage.getItem(AUDIO_KEY) || '{}') || {}; } catch (_) { return {}; } }
+function saveAudioPrefs(o) { try { localStorage.setItem(AUDIO_KEY, JSON.stringify({ ...audioPrefs(), ...o })); } catch (_) { /* egal */ } }
+const SETUP_ROOTS = new Set();
+
+function refreshSetup() {
+  for (const r of Array.from(SETUP_ROOTS)) {
+    if (!r.isConnected) { SETUP_ROOTS.delete(r); continue; }
+    buildSetup(r, r._simple);
+  }
+  if (EASY.on) updateEasy();
+}
+
+function testTone() {
+  if (S.ctx.state !== 'running') S.ctx.resume();
+  const t = S.ctx.currentTime + 0.05;
+  for (let k = 0; k < 4; k++) S.engine.click(t + k * 0.25, k === 0);
+}
+
+function buildSetup(root, simple = false) {
+  root._simple = simple;
+  SETUP_ROOTS.add(root);
+  root.replaceChildren();
+  const hub = S.hub;
+  // zweiter Port des APC mini mk2 („Notes“) wird nicht eigens aufgeführt
+  const devs = Array.from(hub.devs.values()).filter((d) => !(/apc\s*mini\s*mk\s*2/i.test(d.name) && detectProfile(d.name) === 'generic' && hub.chosen(d.name) === 'auto'));
+
+  // --- MIDI-Geräte ---
+  const midiCard = el('div', { class: 'card su-card' }, el('h3', { text: '🎛 MIDI-Controller' }));
+  if (!S.midi) {
+    const on = el('button', { class: 'btn pri', type: 'button', text: 'MIDI aktivieren' });
+    on.addEventListener('click', enableMidi);
+    midiCard.append(el('div', { class: 'row' }, on), el('p', { class: 'hint', text: 'Controller per USB anstecken (am Handy mit OTG-Adapter), dann aktivieren. Erkannt werden APC mini mk2 und mk1, Akai MPC/MPD, Traktor Kontrol S3 und M-Audio Trigger Finger – jedes andere MIDI-Gerät lässt sich anlernen.' }));
+  } else if (!devs.length) {
+    midiCard.append(el('p', { class: 'muted', text: 'Kein Gerät gefunden – per USB anstecken. Die Liste aktualisiert sich von selbst.' }));
+  }
+  for (const d of devs) {
+    const chosen = hub.chosen(d.name);
+    const det = detectProfile(d.name);
+    const sel = el('select', { class: 'sel-in', 'aria-label': 'Profil für ' + d.name },
+      el('option', { value: 'auto', text: `Automatisch: ${PROFILES[det].name}`, selected: chosen === 'auto' }),
+      ...Object.entries(PROFILES).map(([k, v]) => el('option', { value: k, text: v.name, selected: chosen === k })));
+    sel.addEventListener('change', () => { hub.setProfile(d.name, sel.value); if (S.midiRebind) S.midiRebind(); });
+    const prof = PROFILES[hub.profileOf(d.name)];
+    const n = Object.keys(hub.mapOf(d.name)).length;
+    const wiz = el('button', { class: 'btn pri', type: 'button', text: '🥁 Pads anlernen' });
+    wiz.addEventListener('click', () => hub.startPadWizard());
+    const clr = el('button', { class: 'btn', type: 'button', text: `Belegung löschen (${n})`, disabled: !n });
+    clr.addEventListener('click', () => { if (confirm(`Angelernte Belegung von „${d.name}“ löschen?`)) hub.clearMap(d.name); });
+    const ledHere = S.apc.connected && S.apc.deviceName === d.name;
+    const apcInfo = prof.kind === 'apc' ? el('span', { class: 'su-ok', text: ledHere ? (S.apc.enabled ? '● LEDs aktiv' : '○ LEDs aus') : '○ ohne LED-Ausgang' }) : null;
+    midiCard.append(el('div', { class: 'su-dev' },
+      el('div', { class: 'su-name' }, el('b', { text: d.name }), apcInfo),
+      sel, el('p', { class: 'hint', text: prof.hint }),
+      el('div', { class: 'row', style: { marginBottom: '0' } }, wiz, clr)));
+  }
+  // Anlern-Status + Monitor
+  if (hub.learn) {
+    const stop = el('button', { class: 'btn', type: 'button', text: 'Abbrechen' });
+    stop.addEventListener('click', () => hub.cancelLearn());
+    const txt = hub.learn.mode === 'pads' ? `Pad ${hub.learn.k + 1} von 16 am Gerät anschlagen … (Reihenfolge wie die Pads in der App: unten links beginnend)` : `„${actionLabel(hub.learn.action)}“: jetzt die Taste oder den Regler am Gerät bewegen …`;
+    midiCard.append(el('div', { class: 'su-learn' }, el('b', { text: '● Anlernen' }), el('span', { text: txt }), stop));
+  }
+  const mon = el('p', { class: 'su-mon', id: 'suMon' });
+  midiCard.append(mon);
+  paintMonitor(mon);
+
+  // --- Funktionen anlernen ---
+  const fnBox = el('div', { class: 'su-fns' });
+  for (const [id, label, kind] of ACTIONS) {
+    if (kind === 'pad') continue;
+    const b = el('button', { type: 'button', class: 'su-fn' + (hub.learn && hub.learn.action === id ? ' on' : ''), text: label, title: kind === 'abs' ? 'Fader oder Drehregler' : kind === 'rel' ? 'Endlos-Regler / Encoder' : 'Taste' });
+    b.addEventListener('click', () => hub.startLearn(id));
+    fnBox.append(b);
+  }
+  const assigned = el('div', { class: 'su-assigned' });
+  for (const d of devs) {
+    const map = hub.mapOf(d.name);
+    const keys = Object.keys(map).filter((k) => !map[k].startsWith('pad:'));
+    if (!keys.length) continue;
+    assigned.append(el('b', { text: d.name }));
+    for (const k of keys) {
+      const x = el('button', { type: 'button', class: 'btn sm', 'aria-label': 'Zuweisung löschen', text: '✕' });
+      x.addEventListener('click', () => { delete hub.entry(d.name).map[k]; hub.save(); hub.notify(); });
+      assigned.append(el('div', { class: 'su-row' }, el('span', { text: `${actionLabel(map[k])} ← ${keyText(k)}` }), x));
+    }
+  }
+  const fnCard = el('div', { class: 'card su-card' }, el('h3', { text: '🎚 Tasten & Regler anlernen' }),
+    el('p', { class: 'hint', text: 'Funktion antippen, dann am Controller die Taste drücken bzw. den Fader/Regler bewegen. Gilt pro Gerät und bleibt gespeichert.' }), fnBox, assigned);
+
+  // --- Audio ---
+  const ap = audioPrefs();
+  const outRow = el('div', { class: 'row' });
+  if (S.ctx.setSinkId && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    const outSel = el('select', { class: 'sel-in', 'aria-label': 'Audio-Ausgang' }, el('option', { value: '', text: 'Standard-Ausgang' }));
+    navigator.mediaDevices.enumerateDevices().then((list) => {
+      list.filter((x) => x.kind === 'audiooutput' && x.deviceId && x.deviceId !== 'default').forEach((x, k) => outSel.append(el('option', { value: x.deviceId, text: x.label || `Ausgang ${k + 1}`, selected: x.deviceId === ap.sink })));
+    }).catch(() => {});
+    outSel.addEventListener('change', async () => {
+      try { await S.ctx.setSinkId(outSel.value); saveAudioPrefs({ sink: outSel.value }); toast('Ausgang gewechselt'); testTone(); } catch (_) { toast('Ausgang nicht verfügbar'); }
+    });
+    outRow.append(el('span', { class: 'lab', text: 'Ausgang' }), outSel);
+  } else {
+    outRow.append(el('p', { class: 'hint', style: { margin: '0' }, text: 'Ausgang folgt dem System: Android nutzt ein angestecktes USB-Audio-Gerät (z. B. Traktor S3, Audio-Interface) automatisch.' }));
+  }
+  const latSeg = seg([['interactive', 'NIEDRIG'], ['balanced', 'NORMAL'], ['playback', 'STABIL']], ap.latency || 'interactive', (v) => {
+    saveAudioPrefs({ latency: v });
+    toast('Latenz wird beim nächsten Start übernommen');
+    restart.hidden = false;
+  }, 'teal');
+  const restart = el('button', { class: 'btn', type: 'button', text: '↻ Jetzt neu starten', hidden: true });
+  restart.addEventListener('click', () => { saveAuto(P()); location.reload(); });
+  const test = el('button', { class: 'btn', type: 'button', text: '🔊 Testton' });
+  test.addEventListener('click', testTone);
+  const info = `${S.ctx.sampleRate} Hz · Puffer ${Math.round((S.ctx.baseLatency || 0) * 1000)} ms · Ausgabe ${Math.round((S.ctx.outputLatency || 0) * 1000)} ms`;
+  const audioCard = el('div', { class: 'card su-card' }, el('h3', { text: '🔊 Audio' }), outRow,
+    el('div', { class: 'row' }, el('span', { class: 'lab', text: 'Latenz' }), latSeg, restart),
+    el('div', { class: 'row', style: { marginBottom: '0' } }, test, el('span', { class: 'muted', style: { fontSize: '12.5px' }, text: info })),
+    el('p', { class: 'hint', text: 'Knackt es, „Stabil“ wählen; zum Live-Spielen „Niedrig“. Beim Rappen gleicht der Regler „Versatz“ im Vocal-Bereich die Verzögerung aus.' }));
+
+  if (simple) {
+    const more = el('details', { class: 'su-more' }, el('summary', { text: 'Weitere Tasten & Regler anlernen' }), fnCard);
+    root.append(midiCard, audioCard, more);
+  } else {
+    root.append(el('div', { class: 'su-grid' }, midiCard, audioCard), fnCard);
+  }
+}
+
+function paintMonitor(node) {
+  const n = node || document.getElementById('suMon');
+  if (!n) return;
+  const L = S.hub && S.hub.last;
+  n.textContent = L ? `Zuletzt empfangen: ${L.dev} · ${keyText(L.key)} · Wert ${L.val}` : 'Noch keine MIDI-Nachricht empfangen.';
+}
+
+function openSetupDialog() {
+  const box = el('div', { class: 'su-dlg' });
+  buildSetup(box, true);
+  openDialog('Geräte & Audio', box);
+}
+
+// =====================================================================
 // CONTROLLER (APC mini mk2)
 // =====================================================================
 const AM = { cells: [], track: [], scene: [], help: null, lab: '' };
@@ -3713,9 +3867,12 @@ BUILDERS.apc = (root) => {
   const midiB = el('button', { class: 'btn pri', type: 'button', text: S.midi ? 'MIDI aktiv' : 'MIDI aktivieren', disabled: !!S.midi });
   midiB.addEventListener('click', enableMidi);
   root.append(el('div', { class: 'sb-head' },
-    el('div', {}, el('h2', { class: 'vh', text: 'Controller · APC mini mk2' }),
+    el('div', {}, el('h2', { class: 'vh', text: 'Geräte, MIDI & Audio' }),
       el('p', { class: 'muted vsub', id: 'apcState', text: apcStateText() })),
     el('div', { class: 'row', style: { marginBottom: '0' } }, midiB)));
+  const setupBox = el('div', { class: 'su-box' });
+  buildSetup(setupBox, false);
+  root.append(setupBox, el('h3', { class: 'su-sub', text: 'APC mini – LED-Spiegel und Einstellungen' }));
 
   // Spiegel des Geräts
   const grid = el('div', { class: 'apc-grid', role: 'group', 'aria-label': 'Pads des Controllers' });
@@ -3849,12 +4006,13 @@ function midiParser(key, sink) {
 }
 function parseMidiBytes(bytes, devId, port) {
   const dev = S.midiDevs && S.midiDevs.get(String(devId));
-  const isApc = !!dev && dev.apc && (port | 0) === 0;
-  midiParser(String(devId) + ':' + (port | 0), (data) => routeMidi(data, isApc))(bytes);
+  // APC mini mk2 hat einen zweiten Port („Notes“): der läuft wie ein normales Notengerät
+  const notesPort = !!dev && S.hub.profileOf(dev.name) === 'apc2' && (port | 0) !== 0;
+  midiParser(String(devId) + ':' + (port | 0), (data) => routeMidi(data, notesPort ? null : String(devId)))(bytes);
 }
 
-function routeMidi(data, fromApc) {
-  if (fromApc && S.apc && S.apc.enabled && data[0] < 0xf0) { S.apc.onMidi(data); return; }
+function routeMidi(data, devId) {
+  if (devId != null && S.hub && S.hub.handle(devId, data)) return;
   onMidi({ data });
 }
 
@@ -3869,52 +4027,109 @@ function apcSend(bytes) {
 
 function midiAutoKey() { return 'bap50.midi.auto'; }
 
+// Android: APC unter den Geräten suchen (Profil nach Name oder Einstellung)
+function bindApcNative() {
+  let apc = null;
+  for (const d of (S.midiDevs || new Map()).values()) {
+    const p = S.hub.profileOf(d.name);
+    if (!apc && PROFILES[p] && PROFILES[p].kind === 'apc' && d.ins > 0) apc = { d, p };
+  }
+  S.apcNative = apc ? String(apc.d.id) : null;
+  if (apc) S.apc.setVariant(PROFILES[apc.p].variant);
+  S.apc.setConnected(!!apc, apc ? apc.d.name : '');
+}
+
 async function enableMidi() {
   try { localStorage.setItem(midiAutoKey(), '1'); } catch (_) { /* egal */ }
   if (window.BapMidi && window.BapMidi.connect) {
     window.BAP_midi = parseMidiBytes;
     window.BAP_midiDevices = (list) => {
       S.midiDevs = new Map();
-      let apc = null;
-      for (const d of list || []) {
-        const isApc = S.apc.isApc(d.name);
-        S.midiDevs.set(String(d.id), { ...d, apc: isApc });
-        if (isApc && d.ins > 0 && apc == null) apc = d;
-      }
-      S.apcNative = apc ? String(apc.id) : null;
-      S.apc.setConnected(!!apc, apc ? apc.name : '');
-      setMidiState(list && list.length ? 'Android MIDI: ' + list.map((d) => d.name).join(', ') : 'Kein MIDI-Gerät gefunden (USB anstecken)');
+      for (const d of list || []) S.midiDevs.set(String(d.id), d);
+      S.hub.setDevices((list || []).map((d) => ({ id: String(d.id), name: d.name })));
+      bindApcNative();
+      setMidiState(list && list.length ? 'Verbunden: ' + list.map((d) => d.name).join(', ') : 'Kein MIDI-Gerät gefunden (USB anstecken)');
     };
     window.BAP_midiReady = (id) => { if (String(id) === S.apcNative) { S.apc.resetSent(); S.apc.render(true); } };
+    S.midiRebind = bindApcNative;
     S.midi = { native: true };
     window.BapMidi.connect();
-    if (S.view === 'file' || S.view === 'apc') renderView(S.view);
+    refreshSetup();
     return;
   }
   if (!navigator.requestMIDIAccess) { setMidiState('Web MIDI wird hier nicht unterstützt (z. B. Safari)'); return; }
   try {
     S.midi = await navigator.requestMIDIAccess({ sysex: false });
     const bind = () => {
-      const names = [];
+      const devs = [];
       for (const inp of S.midi.inputs.values()) {
-        const apc = S.apc.isApc(inp.name);
-        inp.onmidimessage = (e) => routeMidi(Array.from(e.data), apc);
-        names.push(inp.name);
+        devs.push({ id: inp.id, name: inp.name });
+        const id = inp.id;
+        inp.onmidimessage = (e) => routeMidi(Array.from(e.data), id);
       }
+      S.hub.setDevices(devs);
+      // APC-Ausgang: erster Ausgang mit APC-Profil
       let out = null;
-      for (const o of S.midi.outputs.values()) if (!out && S.apc.isApc(o.name)) out = o;
+      let prof = null;
+      for (const o of S.midi.outputs.values()) {
+        const p = S.hub.profileOf(o.name);
+        if (!out && PROFILES[p] && PROFILES[p].kind === 'apc') { out = o; prof = p; }
+      }
       const changed = out !== S.apcOut;
       S.apcOut = out;
+      if (out) S.apc.setVariant(PROFILES[prof].variant);
       if (changed || !!out !== S.apc.connected) S.apc.setConnected(!!out, out ? out.name : '');
-      setMidiState(names.length ? 'Eingänge: ' + names.join(', ') : 'Kein MIDI-Gerät gefunden');
+      setMidiState(devs.length ? 'Verbunden: ' + devs.map((d) => d.name).join(', ') : 'Kein MIDI-Gerät gefunden');
     };
     S.midi.onstatechange = bind;
+    S.midiRebind = bind;
     bind();
-    if (S.view === 'file' || S.view === 'apc') renderView(S.view);
+    refreshSetup();
   } catch (e) {
     S.midi = null;
     setMidiState('MIDI-Zugriff abgelehnt');
   }
+}
+
+// ---------- Geräte-Hub: Aktionen der angelernten Tasten/Regler ----------
+function hubApi() {
+  return {
+    toast,
+    monitor: () => { S.needSetupMon = true; },
+    padDown(k, velo, key) {
+      if (S.ctx.state !== 'running') S.ctx.resume();
+      midiHeld.set(key, k);
+      padDown(k, S.fullLevel ? 127 : Math.max(1, velo || 100));
+    },
+    padUp(key) { const l = midiHeld.get(key); if (l != null) { midiHeld.delete(key); padUp(l); } },
+    apcHandles: () => !!(S.apc && S.apc.enabled),
+    apc: (data) => S.apc.onMidi(data),
+    action(id) {
+      const p = P();
+      const map = {
+        play: () => togglePlay(false), stop: stopTransport, rec: toggleRec, metro: toggleMetro, tap: tapTempo,
+        bankPrev: () => setBank((p.cur.bank + NUM_BANKS - 1) % NUM_BANKS), bankNext: () => setBank((p.cur.bank + 1) % NUM_BANKS),
+        ptnPrev: () => selectPattern(p.cur.ptn - 1), ptnNext: () => selectPattern(p.cur.ptn + 1),
+        gen: () => (EASY.on ? easyBeat(EASY.style || 'boombap') : runGenerator(true)),
+        shouts: addShouts, undo,
+        full: () => setFull(!S.fullLevel), repeat: () => setRepeat(S.seq.repeatDiv ? null : '1/16'),
+      };
+      if (map[id]) map[id]();
+    },
+    value(id, v) {
+      const p = P();
+      if (id.startsWith('vol:')) {
+        const i = bankBase() + +id.split(':')[1];
+        p.pads[i].vol = +v.toFixed(3);
+        S.engine.strip(i);
+        S.engine.updatePad(i);
+        if (S.view === 'mix') syncStrip(i);
+      } else if (id === 'master') { p.master.vol = +v.toFixed(3); S.engine.applyMaster(); apcRefresh(); }
+      else if (id === 'swing') { p.swing = Math.round(50 + v * 25); updateTransport(); updateLCD(); }
+      else if (id === 'tempo') setBpm(Math.round(60 + v * 120));
+      dirty();
+    },
+  };
 }
 
 function setMidiState(t) {
@@ -4034,8 +4249,9 @@ function apcApi() {
 function apcStateText() {
   if (!S.apc) return '';
   if (!S.midi) return 'MIDI ist aus – „MIDI aktivieren“ antippen';
-  if (!S.apc.connected) return 'Kein APC mini mk2 gefunden – per USB anstecken';
-  return (S.apc.enabled ? 'Verbunden: ' : 'Verbunden (Steuerung aus): ') + S.apc.deviceName;
+  const names = S.hub ? Array.from(S.hub.devs.values()).map((d) => d.name) : [];
+  if (!names.length) return 'Kein MIDI-Gerät gefunden – per USB anstecken';
+  return 'Verbunden: ' + names.join(', ') + (S.apc.connected ? (S.apc.enabled ? ' · APC-LEDs aktiv' : ' · APC-Steuerung aus') : '');
 }
 
 // ---------- Animationsschleife ----------
@@ -4079,6 +4295,7 @@ function frame() {
     paintVox();
   }
   if (EASY.on) paintEasy();
+  if (S.needSetupMon) { S.needSetupMon = false; paintMonitor(); }
   const now = performance.now();
   if (S.apc && (S.apc.connected || S.view === 'apc') && now - apcLast >= 33) {
     apcLast = now;

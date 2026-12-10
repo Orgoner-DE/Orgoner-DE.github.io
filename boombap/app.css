@@ -788,3 +788,33 @@ body.easy-on { padding-bottom: 0; }
   .seg.banks button { padding: 7px 0; }
   .seg.banks button + button { border-left: 1px solid #000; }
 }
+
+/* ---------- 3.0: Geräte & Audio ---------- */
+.su-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.su-card h3 { margin-top: 0; }
+.su-dev { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 8px; }
+.su-dev:first-of-type { border-top: 0; }
+.su-name { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.su-name b { font-size: 15px; }
+.su-ok { font-size: 12px; color: var(--teal); }
+.su-dev .sel-in { width: 100%; }
+.su-dev .hint { margin: 0; }
+.su-learn { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #3a1512; border: 1px solid #6b241d; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.su-learn b { color: #ff8a7a; animation: vxRec 1s steps(1) infinite; }
+.su-learn span { flex: 1 1 200px; }
+.su-mon { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 6px 0 0; overflow-wrap: anywhere; }
+.su-fns { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.su-fn { border: 1px solid var(--line2); background: var(--panel2); color: var(--text); border-radius: 9px; padding: 9px 8px; font: 600 12.5px Archivo, sans-serif; cursor: pointer; text-align: left; }
+.su-fn.on { background: var(--red); border-color: var(--red); color: #fff; }
+.su-assigned { display: grid; gap: 4px; font-size: 13px; }
+.su-assigned > b { margin-top: 6px; color: var(--amber2); }
+.su-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 3px 0; }
+.su-row span { min-width: 0; overflow-wrap: anywhere; }
+.su-sub { margin: 18px 0 10px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.su-more { margin-top: 12px; }
+.su-more summary { cursor: pointer; font-weight: 700; color: var(--teal); padding: 6px 0; }
+.su-dlg { display: grid; gap: 12px; min-width: min(560px, 86vw); }
+.su-dlg .card { margin: 0; }
+.ez-dev { color: var(--amber2); }
+@media (max-width: 980px) { .su-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .su-dlg { min-width: 0; } .su-fns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

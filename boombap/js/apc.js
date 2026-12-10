@@ -28,6 +28,19 @@ const BRIGHT = [0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96]; // 10 25 50 65 75 90 
 const PULSE = 0x99;
 const BLINK = 0x9d;
 
+// APC mini (mk1): gleiche Raster-Noten 0–63, Track-Tasten 64–71, Scene-Tasten 82–89, Shift 98, Fader CC 48–56.
+// LEDs: Velocity 0 aus, 1 grün, 2 grün blinkend, 3 rot, 4 rot blinkend, 5 gelb, 6 gelb blinkend.
+const MK1 = { track0: 64, scene0: 82, shift: 98 };
+const MK1_HUE = { 5: 'red', 49: 'red', 53: 'red', 57: 'red', 9: 'yellow', 13: 'yellow', 8: 'yellow', 3: 'yellow', 21: 'green', 17: 'green', 33: 'green', 37: 'green', 41: 'green', 45: 'green' };
+export function mk1Velocity([beh, col]) {
+  if (!col) return 0;
+  const blink = beh >= 0x97;
+  if (col === 1 || col === 2) return beh >= 0x95 ? 5 : 0; // Lauflicht auf leerem Step
+  if (!blink && beh <= 0x91) return 0; // mk1 kann nicht dimmen: schwache LEDs bleiben aus
+  const base = { green: 1, red: 3, yellow: 5 }[MK1_HUE[col] || 'green'];
+  return blink ? base + 1 : base;
+}
+
 const SETTINGS_KEY = 'bap50.apc.v1';
 function loadSettings() {
   try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (_) { return {}; }
@@ -55,6 +68,20 @@ export class Apc {
     this.listeners = new Set();
     this.testUntil = 0;
     this.pk = new Array(8).fill(0);
+    this.variant = 'mk2';
+  }
+
+  setVariant(v) {
+    if (v === this.variant) return;
+    this.variant = v === 'mk1' ? 'mk1' : 'mk2';
+    this.resetSent();
+    if (this.connected) this.render(true);
+    this.notify();
+  }
+
+  btnNote(kind, k) {
+    if (this.variant === 'mk1') return (kind === 'track' ? MK1.track0 : MK1.scene0) + k;
+    return (kind === 'track' ? TRACK0 : SCENE0) + k;
   }
 
   save() {
@@ -110,7 +137,7 @@ export class Apc {
   clearDevice() {
     const out = [];
     for (let n = 0; n < 64; n++) out.push(0x90, n, 0);
-    for (let k = 0; k < 8; k++) out.push(0x90, TRACK0 + k, 0, 0x90, SCENE0 + k, 0);
+    for (let k = 0; k < 8; k++) out.push(0x90, this.btnNote('track', k), 0, 0x90, this.btnNote('scene', k), 0);
     this.api.send(out);
     this.resetSent();
   }
@@ -265,14 +292,15 @@ export class Apc {
     this.frame = f;
     if (!this.enabled || !this.connected) return f;
     const out = [];
+    const mk1 = this.variant === 'mk1';
     for (let n = 0; n < 64; n++) {
       const [beh, col] = f.pads[n];
-      const key = beh * 128 + col;
-      if (force || this.sent.pads[n] !== key) { out.push(beh, n, col); this.sent.pads[n] = key; }
+      const key = mk1 ? mk1Velocity(f.pads[n]) : beh * 128 + col;
+      if (force || this.sent.pads[n] !== key) { if (mk1) out.push(0x90, n, key); else out.push(beh, n, col); this.sent.pads[n] = key; }
     }
     for (let k = 0; k < 8; k++) {
-      if (force || this.sent.track[k] !== f.track[k]) { out.push(0x90, TRACK0 + k, f.track[k]); this.sent.track[k] = f.track[k]; }
-      if (force || this.sent.scene[k] !== f.scene[k]) { out.push(0x90, SCENE0 + k, f.scene[k]); this.sent.scene[k] = f.scene[k]; }
+      if (force || this.sent.track[k] !== f.track[k]) { out.push(0x90, this.btnNote('track', k), f.track[k]); this.sent.track[k] = f.track[k]; }
+      if (force || this.sent.scene[k] !== f.scene[k]) { out.push(0x90, this.btnNote('scene', k), f.scene[k]); this.sent.scene[k] = f.scene[k]; }
     }
     if (out.length) this.api.send(out);
     return f;
@@ -281,8 +309,15 @@ export class Apc {
   // ---------------- Eingaben ----------------
   // data: [status, d1, d2]; liefert true, wenn verarbeitet
   onMidi(data) {
-    const [st, d1, d2] = data;
+    const st = data[0];
+    const d2 = data[2];
+    let d1 = data[1];
     const cmd = st & 0xf0;
+    if (this.variant === 'mk1' && cmd !== 0xb0) {
+      if (d1 >= MK1.track0 && d1 < MK1.track0 + 8) d1 = TRACK0 + d1 - MK1.track0;
+      else if (d1 >= MK1.scene0 && d1 < MK1.scene0 + 8) d1 = SCENE0 + d1 - MK1.scene0;
+      else if (d1 === MK1.shift) d1 = SHIFT;
+    }
     if (cmd === 0xb0) { this.onFader(d1, d2); return true; }
     const on = cmd === 0x90 && d2 > 0;
     const off = cmd === 0x80 || (cmd === 0x90 && d2 === 0);
