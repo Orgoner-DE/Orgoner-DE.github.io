@@ -1,0 +1,40 @@
+{
+  "name": "1312er-brett",
+  "productName": "1312er Brett",
+  "version": "5.1.0",
+  "description": "1312er Brett – 4-Deck-DJ-Software mit Sync, Keylock, Loops, FX, Sample-Pads, MIDI und Traktor-Kontrol-S3-Unterstützung",
+  "main": "main.js",
+  "author": "Orgoner",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "44.11.4",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "de.orgoner.1312erbrett",
+    "productName": "1312er Brett",
+    "copyright": "5zehner Bagagge – Independent Major Label",
+    "files": ["main.js", "icon.png", "web/**"],
+    "directories": { "output": "dist" },
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.png",
+      "artifactName": "1312er-Brett-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "1312er Brett",
+      "uninstallDisplayName": "1312er Brett",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "language": "1031"
+    }
+  }
+}

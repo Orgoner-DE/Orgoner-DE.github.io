@@ -1,0 +1,48 @@
+name: Build 1312er Brett (Windows Setup)
+on:
+  push:
+    branches: [main, ccr-2a31763f-1oek8m]
+    paths: ["dj4/index.html", "dj4/desktop/**", ".github/workflows/dj4-pc.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dj4-pc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Electron + electron-builder
+        working-directory: dj4/desktop
+        run: npm install --no-audit --no-fund
+      - name: Copy web app
+        run: mkdir -p dj4/desktop/web && cp dj4/index.html dj4/desktop/web/index.html
+      - name: Build setup.exe
+        working-directory: dj4/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 1312er-Brett-Windows-Setup
+          path: dj4/desktop/dist/*.exe
+          if-no-files-found: error
+      - name: Publish as GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./dj4/desktop/package.json').version")
+          TAG="pc-v$V"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dj4/desktop/dist/*.exe --clobber
+          else
+            gh release create "$TAG" dj4/desktop/dist/*.exe --title "1312er Brett $V – Windows" --notes "Windows-Installer (setup.exe) für 1312er Brett $V." --target "$GITHUB_SHA"
+          fi

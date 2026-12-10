@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/o4VvBl7NrC35VJ9+YcURdM1fHSoUwnpyE4KMfAvj0k=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aLqPLvi3iO6ZTzRye5Gb/2cjDVZLNpcvp6ouWcMzu3A=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -18,7 +18,8 @@
 /* 1312er Brett – Layout & Look */
 :root {
   --bg: #0a0c10; --panel: #12151a; --panel2: #191d24; --panel3: #222731; --line: #2a303a; --txt: #dfe4ec; --dim: #7f8a98;
-  --acc: #2bc4f5; --ok: #3ddc84; --warn: #ffb020; --bad: #ff3b3b; --r: 7px;
+  --acc: #2bc4f5; --btn1: #262b34; --btn2: #1c2028; --btnb: #323946; --well: #07090c; --wave: #0c0e12; --pad: #1a1e25; --knob: #1e232b; --ktrack: #2e3540; --row: #0f1216; --sel: #1d2a38;
+  --ok: #3ddc84; --warn: #ffb020; --bad: #ff3b3b; --r: 7px;
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
   color-scheme: dark;
 }
@@ -56,7 +57,7 @@ button, select, input { font: inherit; color: inherit; }
 body.ready #splash { display: none; }
 
 /* ---------- Grundbausteine ---------- */
-.b { -webkit-appearance: none; appearance: none; background: linear-gradient(#262b34, #1c2028); border: 1px solid #323946; border-radius: var(--r); color: var(--txt); padding: 6px 10px; min-height: 30px; cursor: pointer; touch-action: manipulation; font-weight: 600; letter-spacing: .02em; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.b { -webkit-appearance: none; appearance: none; background: linear-gradient(var(--btn1), var(--btn2)); border: 1px solid var(--btnb); border-radius: var(--r); color: var(--txt); padding: 6px 10px; min-height: 30px; cursor: pointer; touch-action: manipulation; font-weight: 600; letter-spacing: .02em; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .b:active, .b.pressed { filter: brightness(1.35); }
 .b.on { background: var(--dc, var(--acc)); color: #000; border-color: transparent; }
 .b.xs { padding: 3px 8px; min-height: 26px; font-size: 11px; }
@@ -67,8 +68,8 @@ select { background: var(--panel3); border: 1px solid var(--line); border-radius
 
 .knob { --ks: 34px; position: relative; display: flex; flex-direction: column; align-items: center; touch-action: none; cursor: ns-resize; width: calc(var(--ks) + 8px); }
 .knob svg { width: var(--ks); height: var(--ks); display: block; }
-.knob .kb { fill: #1e232b; stroke: #0b0d10; stroke-width: 1.5; }
-.knob .kt { fill: none; stroke: #2e3540; stroke-width: 3.2; stroke-linecap: round; }
+.knob .kb { fill: var(--knob); stroke: #0b0d10; stroke-width: 1.5; }
+.knob .kt { fill: none; stroke: var(--ktrack); stroke-width: 3.2; stroke-linecap: round; }
 .knob .kv { fill: none; stroke: var(--dc, var(--acc)); stroke-width: 3.2; stroke-linecap: round; }
 .knob .kp { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
 .knob .kl { font-size: 9px; color: var(--dim); margin-top: -1px; letter-spacing: .05em; }
@@ -78,7 +79,7 @@ select { background: var(--panel3); border: 1px solid var(--line); border-radius
 .knob.eq.off-center .kp { stroke: var(--dc, var(--acc)); }
 
 .fader { position: relative; touch-action: none; }
-.fader .ftrack { position: absolute; background: #07090c; border: 1px solid #2c323c; border-radius: 3px; }
+.fader .ftrack { position: absolute; background: var(--well); border: 1px solid var(--btnb); border-radius: 3px; }
 .fader .fcenter { position: absolute; background: #556; }
 .fader .fcap { position: absolute; background: linear-gradient(#5a6270, #2c313a 45%, #1c2026 55%, #3a414c); border: 1px solid #000; border-radius: 4px; box-shadow: 0 2px 4px #0008; }
 .fader .fcap::after { content: ""; position: absolute; background: #fff; opacity: .85; }
@@ -162,6 +163,17 @@ body.showpads #fx { display: none; } body.showpads #pads { display: grid; }
 .spad.hit small { color: #000a; }
 .qb.on { --dc: #9cff00; }
 .fxpre { max-width: 92px; font-size: 10px; padding: 1px 2px; }
+/* HD-Feinschliff */
+@media (min-width: 1500px) and (min-height: 820px) {
+  #app { grid-template-rows: auto auto minmax(0, 3fr) auto minmax(130px, 1fr) auto; }
+  body.nobrowser #app { grid-template-rows: auto auto minmax(0, 1fr) auto 0 auto; }
+  .wavebox { min-height: 58px; } .ovw { height: 28px; }
+  .dhead { min-height: 36px; } .dbpm b { font-size: 20px; } .dtime b { font-size: 16px; } .dtitle .tt { font-size: 14px; }
+}
+#app { transition: none; }
+.deck, #mixer, .fxunit, .bmain, .bside, #pads { box-shadow: 0 1px 0 #ffffff08 inset, 0 8px 24px #0000002e; }
+#top { background: linear-gradient(180deg, var(--panel2), var(--panel)); }
+.dl { box-shadow: 0 0 0 1px #0004 inset; }
 /* Leistung */
 .deck, #mixer, .fxunit, #pads, .bmain { contain: layout style; }
 .meter i, .mmeter i, .phase i { will-change: transform; }
@@ -193,7 +205,7 @@ body.d2 #stage { grid-template-rows: minmax(0, 1fr); grid-template-areas: "dA mx
 .deck.endwarn .dtime b { color: var(--bad); }
 .dmenu { min-height: 26px; padding: 0 8px; }
 
-.wavebox { position: relative; flex: 1 1 64px; min-height: 36px; border-radius: 6px; overflow: hidden; background: #0c0e12; }
+.wavebox { position: relative; flex: 1 1 64px; min-height: 36px; border-radius: 6px; overflow: hidden; background: var(--wave); }
 .wavebox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .deck.scr .wavebox canvas { cursor: grabbing; }
 .wz { position: absolute; right: 3px; top: 3px; display: flex; gap: 2px; opacity: .6; }
@@ -222,7 +234,7 @@ body.d2 #stage { grid-template-rows: minmax(0, 1fr); grid-template-areas: "dA mx
 .ptabs .tab { flex: 1; min-height: 20px; padding: 1px 2px; font-size: 9px; border-radius: 5px; min-width: 0; }
 .ptabs .tab.on { --dc: #cfd6e0; }
 .pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; flex: 1; }
-.pad { min-height: 30px; padding: 2px; font-size: 12px; flex-direction: column; gap: 0; background: #1a1e25; border-color: #2d333d; }
+.pad { min-height: 30px; padding: 2px; font-size: 12px; flex-direction: column; gap: 0; background: var(--pad); border-color: var(--btnb); }
 .pad small { font-size: 8px; color: #000a; font-weight: 600; }
 .pad.set { background: color-mix(in srgb, var(--pc) 75%, #000); color: #000; border-color: var(--pc); }
 .pad.on { background: var(--pc); box-shadow: 0 0 8px var(--pc); }
@@ -235,7 +247,7 @@ body.d2 #stage { grid-template-rows: minmax(0, 1fr); grid-template-areas: "dA mx
 .dloop { display: flex; gap: 6px; justify-content: space-between; flex: none; }
 .lgrp { display: flex; gap: 2px; }
 .lgrp .b { min-height: 24px; padding: 1px 7px; }
-.lgrp .val { min-width: 34px; background: #0e1014; }
+.lgrp .val { min-width: 34px; background: var(--well); }
 .loopb { --dc: var(--ok); min-width: 38px; }
 
 /* Container-Queries: Deck passt sich der eigenen Größe an */
@@ -268,7 +280,7 @@ body.d2 #stage { grid-template-rows: minmax(0, 1fr); grid-template-areas: "dA mx
 .fxab.on { --dc: var(--warn); }
 .sfad { flex: 1 0 70px; min-height: 70px; display: flex; gap: 3px; width: 100%; justify-content: center; }
 .sfad .chfader { height: 100%; width: 30px; --capH: 22px; }
-.meter, .mmeter { display: flex; gap: 2px; width: 10px; background: #07090c; border-radius: 2px; padding: 1px; }
+.meter, .mmeter { display: flex; gap: 2px; width: 10px; background: var(--well); border-radius: 2px; padding: 1px; }
 .meter i, .mmeter i { flex: 1; transform-origin: bottom; transform: scaleY(0); background: linear-gradient(to top, #2bd66b 0%, #2bd66b 62%, #ffd23d 80%, #ff3b3b 100%); background-size: 100% 100%; border-radius: 1px; }
 .meter i.clip, .mmeter i.clip { box-shadow: 0 -2px 0 #f33; }
 .sbot { display: flex; gap: 2px; align-items: center; }
@@ -299,8 +311,8 @@ body.d2 #stage { grid-template-rows: minmax(0, 1fr); grid-template-areas: "dA mx
 .bhead span { cursor: pointer; } .bhead .sorted { color: var(--acc); }
 .blist { overflow: auto; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
 .tr { min-height: 30px; border-bottom: 1px solid #1a1e25; cursor: default; }
-.tr:nth-child(odd) { background: #0f1216; }
-.tr.sel { background: #1d2a38; }
+.tr:nth-child(odd) { background: var(--row); }
+.tr.sel { background: var(--sel); }
 .tr .ti { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr .ti small { display: none; }
 .tr .ar { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -502,7 +514,7 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
       </g>
       <g filter="url(#rough)"><text x="500" y="430" text-anchor="middle" class="sten" transform="rotate(-2 500 430)">SOUNDSYSTEM</text></g>
     </svg></div>
-    <p class="sub intro-fade">v5.0 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
+    <p class="sub intro-fade">v5.1 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
     <button id="startBtn" class="b start intro-fade">▶ Start</button>
     <p id="splashErr" class="err"></p>
     <p class="hint intro-fade">Deine Musik bleibt auf deinem Gerät (lokale Bibliothek). Unterstützt MP3, WAV, AAC/M4A, FLAC, OGG/Opus.</p>
@@ -650,7 +662,7 @@ class Fader {
     this.cap = el.querySelector('.fcap');
     parent && parent.appendChild(el);
     let pid = null, start = 0, sv = 0, lastTap = 0;
-    const posOf = e => { const r = el.getBoundingClientRect(); const cs = this.o.vertical ? this.cap.offsetHeight : this.cap.offsetWidth;
+    const posOf = e => { const r = el.getBoundingClientRect(), cr = this.cap.getBoundingClientRect(); const cs = this.o.vertical ? cr.height : cr.width;
       let n = this.o.vertical ? 1 - (e.clientY - r.top - cs / 2) / (r.height - cs) : (e.clientX - r.left - cs / 2) / (r.width - cs);
       if (this.o.invert) n = 1 - n; return clamp(n, 0, 1); };
     el.addEventListener('pointerdown', e => {
@@ -664,7 +676,7 @@ class Fader {
     });
     el.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return;
-      const r = el.getBoundingClientRect(); const len = (this.o.vertical ? r.height : r.width) - (this.o.vertical ? this.cap.offsetHeight : this.cap.offsetWidth);
+      const r = el.getBoundingClientRect(), cr = this.cap.getBoundingClientRect(); const len = (this.o.vertical ? r.height : r.width) - (this.o.vertical ? cr.height : cr.width);
       let d = ((this.o.vertical ? start - e.clientY : e.clientX - start) / Math.max(20, len)) * (this.o.relative ? 0.5 : 1);
       if (e.shiftKey || window.APP?.shift) d *= 0.2;
       if (this.o.invert) d = -d;
@@ -2105,7 +2117,7 @@ class Deck {
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e.clientX);
       if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; const r = (Math.abs(a - b) || 1) / pinch.d; this.zoom = clamp(Math.round(pinch.z - Math.log2(r) * 2.5), 0, ZOOMS.length - 1); return; }
       if (e.pointerId !== pid) return; const dx = e.clientX - lx; lx = e.clientX;
-      const secPerPx = ZOOMS[this.zoom] / cv.clientWidth; const ds = -dx * secPerPx;
+      const secPerPx = ZOOMS[this.zoom] / (cv.getBoundingClientRect().width || 1); const ds = -dx * secPerPx;
       if (this.scratching) this.scrAcc += ds; else this.seek(this.rawPos() + ds);
     });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (e.pointerId !== pid) return; pid = null; if (this.scratching) this.endScratch(); };
@@ -2184,7 +2196,7 @@ class Deck {
     const sig = Math.round(pos * pps) + '|' + this.zoom + '|' + W + 'x' + H + '|' + this.loop.on + this.loop.a + this.loop.b + (this.loopInPending ?? '') + '|' + (this._cv || 0) + '|' +
       this.grid.bpm + this.grid.offset + '|' + this.slip + Math.round((this.ps.sh || 0) * pps) + '|' + this.cuePos + '|' + (this.bins ? this.bins.length : 0) + '|' + this.app.settings.waveColor + '|' + (this.track && this.track.id);
     if (sig === this._sig) return; this._sig = sig;
-    c.fillStyle = '#0c0e12'; c.fillRect(0, 0, W, H);
+    c.fillStyle = APP.waveBg || '#0c0e12'; c.fillRect(0, 0, W, H);
     if (this.bins) {
       const TW = 512, key = this.zoom + '|' + W + 'x' + H + '|' + this.app.settings.waveColor + '|' + this.bins.length + '|' + (this.track && this.track.id);
       if (!this.tiles || this.tileKey !== key) { this.tiles = new Map(); this.tileKey = key; }
@@ -2259,7 +2271,7 @@ class Deck {
       }
       this.ovCache = oc;
     }
-    c.fillStyle = '#0c0e12'; c.fillRect(0, 0, W, H);
+    c.fillStyle = APP.waveBg || '#0c0e12'; c.fillRect(0, 0, W, H);
     if (!this.track) return;
     if (this.ovCache) c.drawImage(this.ovCache, 0, 0);
     const X = t => t / this.duration * W;
@@ -2298,10 +2310,10 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 /* ---- app.js ---- */
 /* 1312er Brett – App: Mixer, FX-Units, Browser, Master-Clock & Sync, Mix-Recorder, Tastatur, MIDI, Einstellungen, Layout */
 'use strict';
-const VERSION = '5.0.0';
+const VERSION = '5.1.0';
 
 const DEFAULT_SETTINGS = {
-  deckCount: 4, haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
+  deckCount: 4, theme: 'underground', uiScale: 'auto', haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
   loadLock: true, autoGain: true, keylock: true, jogSens: 1, brake: 0, start: 0, cruise: false,
   minBpm: 85, waveColor: 'spectrum', keyNotation: 'camelot', recFormat: 'auto', masterSink: '', cueSink: '', fxVisible: true, browserVisible: true,
 };
@@ -2321,6 +2333,7 @@ const APP = window.APP = {
     await installLoops();
     this.buildTop(); this.buildFx(); this.buildStage(); this.buildBrowser(); this.buildNav();
     Sampler.init(); buildPads();
+    applyTheme(this.settings.theme); this.applyZoom(); window.addEventListener('resize', () => this.applyZoom());
     this.restore();
     this.applyDeckCount(); this.applyRouting();
     this.bindKeys();
@@ -2362,6 +2375,7 @@ const APP = window.APP = {
     this.recTime = $('.rtime', t);
     this.bMidi = btn(g2, { id: 'midiBtn', label: 'MIDI', cls: 'xs', onDown: () => this.midiToggle(), title: 'MIDI-Steuerung: Geräte, Learn, Zuordnungen' });
     this.bMidi.id = 'midiBtn';
+    btn(g2, { id: 'look', label: 'LOOK', cls: 'xs dsk', onDown: () => this.cycleTheme(), title: 'Farbthema wechseln' });
     btn(g2, { label: '⚙', cls: 'xs', onDown: () => this.openSettings(), title: 'Einstellungen' });
     btn(g2, { label: '⛶', cls: 'xs', onDown: () => this.fullscreen(), title: 'Vollbild' });
   },
@@ -2747,6 +2761,9 @@ const APP = window.APP = {
     sec('MIDI');
     const mb = h('div', 'sbtns'); const mbb = h('button', 'b xs'); mbb.textContent = 'MIDI-Steuerung öffnen'; mbb.onclick = () => { m.remove(); this.openMidi(); }; mb.appendChild(mbb);
     row(`Zuordnungen: ${Object.keys(MIDI.map).length}`, mb, 'Geräte, Live-Monitor, Learn, Soft-Takeover, LED-Rückmeldung');
+    sec('Look & HD');
+    row('Farbthema', select('theme', Object.entries(THEMES).map(([k, t]) => [k, t.name]), v => applyTheme(v)));
+    row('Oberflächen-Größe', select('uiScale', [['auto', 'Automatisch (Full-HD 100 %, 1440p 125 %, 4K 150 %)'], ['1', '100 %'], ['1.15', '115 %'], ['1.3', '130 %'], ['1.5', '150 %'], ['1.75', '175 %']], () => this.applyZoom()), 'Größere Bedienelemente auf Full-HD-, 1440p- und 4K-Bildschirmen');
     sec('Traktor Kontrol S3');
     const s3b = h('div', 'sbtns'); const s3c = h('button', 'b xs'); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; s3c.onclick = async () => { await S3.connect(); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; }; s3b.appendChild(s3c);
     row('Controller', s3b, 'PC/Mac: Chrome/Edge · Android: App mit USB-OTG');
@@ -2835,11 +2852,18 @@ const APP = window.APP = {
   },
   /* ---------------- Laufzeit ---------------- */
   canvasDpr() {
-    const dpr = window.devicePixelRatio || 1, m = this.settings.perf;
-    if (m === 'eco' || this.ecoAuto) return 1;
-    if (m === 'quality') return Math.min(2, dpr);
-    return Math.min(this.coarse ? 1.5 : 2, dpr);
+    const dpr = window.devicePixelRatio || 1, m = this.settings.perf, z = this._zoom || 1;
+    if (m === 'eco' || this.ecoAuto) return z;
+    if (m === 'quality') return Math.min(3, Math.min(2, dpr) * z);
+    return Math.min(3, Math.min(this.coarse ? 1.5 : 2, dpr) * z);
   },
+  uiZoom() {   // HD: Oberfläche auf großen Bildschirmen größer skalieren
+    const s = this.settings.uiScale; if (s !== 'auto') return Number(s) || 1;
+    if (this.coarse) return 1; const w = innerWidth, hh = innerHeight;
+    return w >= 3200 && hh >= 1700 ? 1.5 : w >= 2400 && hh >= 1300 ? 1.25 : 1;
+  },
+  applyZoom() { const z = this.uiZoom(); if (z === this._zoom) return; this._zoom = z; $('#app').style.zoom = z === 1 ? '' : String(z); setTimeout(() => this.decks.forEach(d => d.resize()), 30); },
+  cycleTheme() { const k = Object.keys(THEMES); this.settings.theme = k[(k.indexOf(this.settings.theme) + 1) % k.length]; this.saveSettings(); applyTheme(this.settings.theme); toast('Look: ' + THEMES[this.settings.theme].name, 1400); },
   setEco(on) { if (this.ecoAuto === on) return; this.ecoAuto = on; this.decks.forEach(d => d.resize()); },
   frame(now, dt) {
     const t0 = performance.now(), s = this.settings;
@@ -3124,6 +3148,28 @@ function buildPads() {
   renderPads(); Sampler.preload();
 }
 function renderPads() { const ps = Sampler.kits[Sampler.kit] || []; $$('#pads .spad').forEach((b, i) => { const p = ps[i]; b.innerHTML = ''; b.append(document.createTextNode(p ? p.name : '–')); const sm = h('small'); sm.textContent = String(i + 1); b.appendChild(sm); }); }
+
+/* Farbthemen */
+const THEMES = {
+  underground: { name: 'Underground Acid', v: { bg: '#0a0c10', panel: '#12151a', panel2: '#191d24', panel3: '#222731', line: '#2a303a', txt: '#dfe4ec', dim: '#7f8a98', acc: '#2bc4f5', btn1: '#262b34', btn2: '#1c2028', btnb: '#323946', well: '#07090c', wave: '#0c0e12', pad: '#1a1e25', knob: '#1e232b', ktrack: '#2e3540', row: '#0f1216', sel: '#1d2a38' }, decks: ['#2bc4f5', '#ffa630', '#e05cff', '#8ee05a'] },
+  neon: { name: 'Neon Nacht', v: { bg: '#07061a', panel: '#100e2a', panel2: '#17143a', panel3: '#201c4a', line: '#2e2860', txt: '#ece9ff', dim: '#8c86b8', acc: '#00e5ff', btn1: '#241f52', btn2: '#17143a', btnb: '#3a3378', well: '#05041a', wave: '#09071f', pad: '#1a1640', knob: '#1c1844', ktrack: '#342d6e', row: '#0c0a24', sel: '#2a2470' }, decks: ['#00e5ff', '#ff2bd6', '#8c5bff', '#39ff88'] },
+  synthwave: { name: 'Synthwave Sunset', v: { bg: '#120714', panel: '#1d0d22', panel2: '#281230', panel3: '#33173d', line: '#45204f', txt: '#ffe9f3', dim: '#b58aa6', acc: '#ff7a3d', btn1: '#3a1a44', btn2: '#281230', btnb: '#5a2a66', well: '#0d040f', wave: '#150818', pad: '#2a1232', knob: '#2c1334', ktrack: '#4c2457', row: '#180a1c', sel: '#4a1e52' }, decks: ['#ff7a3d', '#ff3d9a', '#ffd23d', '#a259ff'] },
+  cyberlime: { name: 'Cyber Lime', v: { bg: '#0b0d0a', panel: '#121611', panel2: '#1a2017', panel3: '#232b1f', line: '#2f3a29', txt: '#eef7e6', dim: '#8a9a80', acc: '#c6ff00', btn1: '#262f22', btn2: '#1a2017', btnb: '#3a4733', well: '#060805', wave: '#0b0e09', pad: '#1b2217', knob: '#1d2419', ktrack: '#34402d', row: '#0f120d', sel: '#2b3a1c' }, decks: ['#c6ff00', '#00ffd0', '#ff9f1c', '#f2f2f2'] },
+  lavender: { name: 'Digital Lavender', v: { bg: '#100d18', panel: '#18142a', panel2: '#201b36', panel3: '#2a2344', line: '#3a3158', txt: '#f1ecff', dim: '#a397c4', acc: '#b79cff', btn1: '#2e2750', btn2: '#201b36', btnb: '#463b70', well: '#0b0913', wave: '#120f1d', pad: '#221c3a', knob: '#241e3e', ktrack: '#3e3566', row: '#141022', sel: '#3a2f66' }, decks: ['#b79cff', '#7fe3d6', '#ffb3c7', '#ffe08a'] },
+  ocean: { name: 'Tiefsee', v: { bg: '#050d12', panel: '#0b1820', panel2: '#10222c', panel3: '#172e3a', line: '#21404f', txt: '#e3f6ff', dim: '#7ea3b3', acc: '#2ee6c8', btn1: '#173240', btn2: '#10222c', btnb: '#2a5164', well: '#03080b', wave: '#071118', pad: '#11252f', knob: '#132833', ktrack: '#24465a', row: '#08141b', sel: '#1b4050' }, decks: ['#2ee6c8', '#4da3ff', '#ffcf5c', '#ff6b8b'] },
+  chrome: { name: 'Chrom & Acid', v: { bg: '#0d0e10', panel: '#17181b', panel2: '#1f2125', panel3: '#292b30', line: '#34373d', txt: '#f2f3f5', dim: '#8e939b', acc: '#e6e8eb', btn1: '#33363c', btn2: '#232529', btnb: '#474b52', well: '#08090a', wave: '#0e0f11', pad: '#24262a', knob: '#26282d', ktrack: '#40444b', row: '#131416', sel: '#34383f' }, decks: ['#e6e8eb', '#9cff00', '#4dd0ff', '#ff9f40'] },
+};
+function applyTheme(key) {
+  const t = THEMES[key] || THEMES.underground, root = document.documentElement;
+  Object.entries(t.v).forEach(([k, v]) => root.style.setProperty('--' + k, v));
+  root.dataset.theme = key; APP.waveBg = t.v.wave;
+  t.decks.forEach((c, i) => { DECK_COLORS[i] = c; });
+  APP.decks.forEach(d => { d.color = DECK_COLORS[d.i]; d.rgb = null; d.el.style.setProperty('--dc', d.color); d.ovCache = null; d.resize(); });
+  (APP.mixer.strips || []).forEach((st, i) => st.style.setProperty('--dc', DECK_COLORS[i]));
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = t.v.bg;
+  document.body.style.background = t.v.bg;
+  APP.browser && APP.browser.refresh();
+}
 
 /* FX-Presets */
 const FX_PRESETS = [
