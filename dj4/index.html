@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lKWfeZ2+QIysG2YoG3W42pxvk9we52E33yV6+DtQnKc=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nmnk1yKylYfOTBoj4mf4DKmUoK6eedBmXSGavqFYd4s=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -2195,7 +2195,7 @@ class Deck {
     cv.addEventListener('pointermove', e => {
       if (e.pointerId !== pid) return; const a = ang(e); let d = a - la; la = a;
       if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-      const ds = d / (2 * Math.PI) * 1.8 * this.app.settings.jogSens;
+      const ds = d / (2 * Math.PI) * this.app.revSec() * this.app.settings.jogSens;
       if (mode === 'scratch') this.scrAcc += ds; else if (this.playing) this.bendAcc += ds; else this.seek(this.rawPos() + ds);
     });
     const up = e => { if (e.pointerId !== pid) return; pid = null; if (mode === 'scratch') this.endScratch(); mode = null; };
@@ -2335,7 +2335,7 @@ class Deck {
   }
   drawJog(pos) {
     const cv = this.jog, W = cv.width, H = cv.height; if (!W || !H || this.jogVis === false) return;
-    const sig = Math.round(((pos / 1.8) % 1) * 720) + '|' + Math.round(pos / (this.duration || 1) * 400) + '|' + this.scratching + this.loop.on + !!this.track + W + 'x' + H;
+    const sig = Math.round(((pos / this.app.revSec()) % 1) * 720) + '|' + Math.round(pos / (this.duration || 1) * 400) + '|' + this.scratching + this.loop.on + !!this.track + W + 'x' + H;
     if (sig === this._jsig) return; this._jsig = sig;
     const c = this.jctx, r = Math.min(W, H) / 2 - 2, cx = W / 2, cy = H / 2;
     if (!this.jogBg) {
@@ -2347,7 +2347,7 @@ class Deck {
     }
     c.clearRect(0, 0, W, H); c.drawImage(this.jogBg, 0, 0);
     if (this.track) { c.strokeStyle = this.color; c.globalAlpha = 0.85; c.lineWidth = Math.max(3, r * 0.06); c.beginPath(); c.arc(cx, cy, r - c.lineWidth / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pos / (this.duration || 1))); c.stroke(); c.globalAlpha = 1; }
-    const a = (pos / 1.8) * Math.PI * 2 - Math.PI / 2;
+    const a = (pos / this.app.revSec()) * Math.PI * 2 - Math.PI / 2;
     c.strokeStyle = this.scratching ? '#fff' : this.color; c.lineWidth = Math.max(2, r * 0.05); c.lineCap = 'round';
     c.beginPath(); c.moveTo(cx + Math.cos(a) * r * 0.3, cy + Math.sin(a) * r * 0.3); c.lineTo(cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85); c.stroke();
     c.fillStyle = '#0b0d10'; c.beginPath(); c.arc(cx, cy, r * 0.22, 0, Math.PI * 2); c.fill();
@@ -2370,7 +2370,7 @@ const MAST_PRESETS = {
   'Vinyl Warm': { lo: 1.5, mid: -0.5, hi: -1.5, thr: -14, ratio: 2, width: 0.9, drive: 0.5, ceil: -1, makeup: 1, bypass: false },
 };
 const DEFAULT_SETTINGS = {
-  vinyl: 'normal', mast: { ...DEFAULT_MAST },
+  vinyl: 'normal', rpm: 33, mast: { ...DEFAULT_MAST },
   deckCount: 4, remoteOn: false, theme: 'underground', uiScale: 'auto', haptic: true, s3TempoInvert: false, perf: 'auto', audioBuf: 'auto', routing: 'stereo', xfCurve: 'smooth', xfReverse: false, tempoUpFaster: false, defRange: 2,
   loadLock: true, autoGain: true, keylock: true, jogSens: 1, brake: 0, start: 0, cruise: false,
   minBpm: 85, waveColor: 'spectrum', keyNotation: 'camelot', recFormat: 'auto', masterSink: '', cueSink: '', fxVisible: true, browserVisible: true,
@@ -2411,6 +2411,7 @@ const APP = window.APP = {
   },
   async unlock() { if (Engine.ctx && Engine.ctx.state !== 'running') { try { await Engine.ctx.resume(); } catch (e) {} } },
   async wake() { try { if ('wakeLock' in navigator && !this.wl) { this.wl = await navigator.wakeLock.request('screen'); this.wl.addEventListener('release', () => this.wl = null); } } catch (e) {} },
+  revSec() { return this.settings.rpm === 45 ? 60 / 45 : 1.8; }, // Sekunden Musik pro Plattenumdrehung
   saveSettings() { try { localStorage.setItem('djp4.settings', JSON.stringify(this.settings)); } catch (e) {} },
   /* ---------------- Top-Leiste ---------------- */
   buildTop() {
@@ -2836,6 +2837,7 @@ const APP = window.APP = {
     row('Ladeschutz für laufende Decks', check('loadLock'));
     row('Auto-Gain beim Laden', check('autoGain'));
     row('Cruise-Modus (Auto-DJ: nächster Track der Liste)', check('cruise'));
+    row('Plattenspieler-Drehzahl', select('rpm', [[33, '33⅓ U/min (Standard)'], [45, '45 U/min (schneller)']], () => {}), 'Bestimmt, wie viel Musik eine Umdrehung des Tellers bewegt (Scratch, Jog, S3, Remote)');
     row('Jog-Empfindlichkeit', select('jogSens', [[0.5, 'Niedrig'], [1, 'Normal'], [1.5, 'Hoch'], [2.5, 'Sehr hoch']]));
     row('Bremszeit (Stop)', select('brake', [[0, 'Aus (sofort)'], [0.3, 'Kurz'], [0.8, 'Mittel'], [1.6, 'Lang']], () => this.decks.forEach(d => d.send({ t: 'ramp', brake: s.brake, start: s.start }))));
     row('Anlaufzeit (Start)', select('start', [[0, 'Aus (sofort)'], [0.15, 'Kurz'], [0.5, 'Mittel'], [1.2, 'Lang']], () => this.decks.forEach(d => d.send({ t: 'ramp', brake: s.brake, start: s.start }))));
@@ -3314,7 +3316,7 @@ const Remote = {
       pm: d.padMode, cues: d.cues.map(q => q ? (q.type === 'loop' ? 2 : 1) : 0), ls: LOOPLBL[d.loopI], js: JUMPLBL[d.jumpI],
       pct: ((d.rate - 1) * 100).toFixed(1), vu: Math.round((mx.meters[d.i][0]._v || 0) * 100) / 100,
     }));
-    window.desktop.sendRemote({ t: 'state', ch, decks, n: APP.deckCount, bpm: APP.masterTempo() ? APP.masterTempo().toFixed(2) : '—',
+    window.desktop.sendRemote({ t: 'state', ch, decks, n: APP.deckCount, rpm: APP.settings.rpm, bpm: APP.masterTempo() ? APP.masterTempo().toFixed(2) : '—',
       fx: APP.units.map(u => ({ mode: u.mode, names: u.types().map(k => FX.FX_DEFS[k].name) })), pads: (Sampler.kits[Sampler.kit] || []).map(x => x.name), kit: Sampler.kit });
     APP.decks.forEach(d => {
       if (!d.bins || !d.track || this.waveSent[d.track.id]) return;
@@ -3530,7 +3532,7 @@ const S3 = {
   },
   jog(s, ticks) {
     const d = this.deck(s); if (!d.track) return;
-    const sec = ticks / 768 * 1.8;
+    const sec = ticks / 768 * APP.revSec();
     if (this.touch[s] && d.scratching) d.scrAcc += sec;
     else if (this.shift[0] || this.shift[1]) d.seek(d.rawPos() + sec * 8);
     else if (d.playing) d.bendAcc += sec;
@@ -3567,7 +3569,7 @@ const S3 = {
         else v = col({ loop: this.COL.green, roll: this.COL.orange, jump: this.COL.purple, grid: this.COL.yellow }[d.padMode] || this.COL.white, false);
         set(this.LED_PAD[s] + n, v);
       }
-      const seg = d.track ? Math.floor(((d.curPos || 0) / 1.8 % 1) * 8) : -1;
+      const seg = d.track ? Math.floor(((d.curPos || 0) / APP.revSec() % 1) * 8) : -1;
       for (let n = 0; n < 8; n++) set(this.LED_WHEEL[s] + n, n === seg ? 0x7f : (d.loop.on && d.track ? 0x18 : 0));
     }
     for (let i = 0; i < 4; i++) {

@@ -308,7 +308,7 @@ function bindJog(side, cv) {
     const r = cv.getBoundingClientRect(), dist = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) / (r.width / 2);
     mode = dist < 0.8 ? 'scr' : 'bend'; if (mode === 'scr') { send({ t: 'jog', d: sel[side], touch: true }); vib(8); }
   });
-  cv.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const a = ang(e); let d = a - la; la = a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += d / (2 * Math.PI) * 1.8; });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; const a = ang(e); let d = a - la; la = a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += d / (2 * Math.PI) * revS(); });
   const up = e => { if (e.pointerId !== pid) return; pid = null; flush(); if (mode === 'scr') send({ t: 'jog', d: sel[side], touch: false }); mode = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const flush = () => { if (acc) { send({ t: 'jog', d: sel[side], s: acc }); acc = 0; } };
@@ -316,6 +316,7 @@ function bindJog(side, cv) {
 }
 
 /* ---------- Zustand anzeigen ---------- */
+function revS() { return S.rpm === 45 ? 60 / 45 : 1.8; }
 function fmt(s) { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; }
 function refreshDeck(side) { widgets.forEach(w => w.update()); drawState(); }
 function drawState() {
@@ -362,7 +363,7 @@ function drawJog(cv, pos, d, col) {
   c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let k = 1; k < 7; k++) { c.beginPath(); c.arc(cx, cy, r * (0.3 + k * 0.09), 0, 7); c.stroke(); }
   if (d.dur) { c.strokeStyle = col; c.lineWidth = Math.max(4, r * 0.07); c.beginPath(); c.arc(cx, cy, r - c.lineWidth / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pos / d.dur); c.stroke(); }
-  const a = (pos / 1.8) * Math.PI * 2 - Math.PI / 2; c.strokeStyle = d.sc ? '#fff' : col; c.lineWidth = Math.max(3, r * 0.05); c.lineCap = 'round';
+  const a = (pos / revS()) * Math.PI * 2 - Math.PI / 2; c.strokeStyle = d.sc ? '#fff' : col; c.lineWidth = Math.max(3, r * 0.05); c.lineCap = 'round';
   c.beginPath(); c.moveTo(cx + Math.cos(a) * r * 0.3, cy + Math.sin(a) * r * 0.3); c.lineTo(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86); c.stroke();
   c.fillStyle = '#0b0d10'; c.beginPath(); c.arc(cx, cy, r * 0.22, 0, 7); c.fill(); c.fillStyle = col; c.font = `900 ${Math.round(r * 0.22)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.L || '', cx, cy + 1);
 }
@@ -396,7 +397,7 @@ function connect(host, port, pin) {
 function onMsg(m, host, port, pin) {
   if (m.t === 'welcome') { document.body.classList.add('connected'); $('#dot').classList.add('ok'); $('#pcname').textContent = m.name; $('#err').textContent = ''; store.set('r.ip', host); store.set('r.pin', pin); vib(20); send({ t: 'resync' }); }
   else if (m.t === 'denied') { $('#err').textContent = m.why === 'gesperrt' ? 'Zu viele Fehlversuche – 1 Minute warten' : 'Falsche PIN'; document.body.classList.remove('connected'); }
-  else if (m.t === 'state') { Object.assign(S.ch, m.ch || {}); S.decks = m.decks || []; S.n = m.n || 2; S.bpm = m.bpm; S.fx = m.fx; S.pads = m.pads; S.kit = m.kit; if (S.n < 4) sel = [0, 1]; lastState = performance.now(); widgets.forEach(w => w.update()); drawState(); }
+  else if (m.t === 'state') { Object.assign(S.ch, m.ch || {}); S.decks = m.decks || []; S.n = m.n || 2; S.bpm = m.bpm; S.rpm = m.rpm; S.fx = m.fx; S.pads = m.pads; S.kit = m.kit; if (S.n < 4) sel = [0, 1]; lastState = performance.now(); widgets.forEach(w => w.update()); drawState(); }
   else if (m.t === 'wave') { waves[m.id] = Uint8Array.from(m.p || []); }
   else if (m.t === 'tracks') { tracks = m.list || []; TR.render(); }
   else if (m.t === 'theme') {
