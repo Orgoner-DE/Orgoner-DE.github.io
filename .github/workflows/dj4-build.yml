@@ -38,3 +38,16 @@ jobs:
           name: 1312er-Brett-Android-APK
           path: dj4/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      - name: APK als GitHub-Release bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o "versionName '[^']*'" dj4/android/app/build.gradle | head -1 | cut -d"'" -f2)
+          NAME=1312er-Brett-$V.apk
+          cp dj4/android/app/build/outputs/apk/release/app-release.apk "$NAME"
+          TAG="apk-v$V"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$NAME" --clobber
+          else
+            gh release create "$TAG" "$NAME" --title "1312er Brett $V (Android)" --notes "Android-APK 1312er Brett $V" --target "$GITHUB_SHA"
+          fi
