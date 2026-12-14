@@ -1,0 +1,13 @@
+{
+ "version": "1.1.0",
+ "date": "2026-12-14",
+ "html": "index.html",
+ "notes": [
+  "Installierbar als App (Startbildschirm, Vollbild, offline)",
+  "Kamera-Test in den Einstellungen mit Live-Bild",
+  "Kamera passt sich automatisch ans Raumlicht an",
+  "Timing-Ausgleich für Bluetooth-Boxen",
+  "Vibration bei Treffern",
+  "Grafik schaltet auf schwachen Geräten automatisch runter"
+ ]
+}
