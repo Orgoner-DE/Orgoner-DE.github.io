@@ -2,7 +2,7 @@
 
 Tanz- und Rhythmusspiel im Neon-Look. Bunte Kacheln rollen auf vier Bahnen heran und werden durch Antippen oder durch Winken vor der Frontkamera getroffen.
 
-**App:** https://orgoner-de.github.io/neon-tanzplatz/
+**Umgezogen:** https://orgoner-de.github.io/paulines-welt/ (Paulines Welt)
 
 - 3 eigene Songs (Musik wird live im Browser erzeugt), Schwierigkeit Mini / Normal / Profi
 - Kamera-Steuerung mit Kamera-Test und automatischem Lichtausgleich

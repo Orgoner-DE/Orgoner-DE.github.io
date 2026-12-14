@@ -1,0 +1,20 @@
+{
+ "name": "Paulines Welt – Tanzen und Lachen",
+ "short_name": "Paulines Welt",
+ "description": "Tanzspiel ab 8: Mit Hund Marli vom Bergwerk bis zum Gipfel tanzen",
+ "lang": "de",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "any",
+ "background_color": "#1a1638",
+ "theme_color": "#1a1638",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}
+ ]
+}
