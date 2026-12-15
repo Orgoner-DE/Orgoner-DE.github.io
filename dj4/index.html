@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pl29Ru7NzuFzUpEEs20h9Bd8js8xNRbbapt15NUZnGU=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1IOMhxPJtV20b5RyWbi6N6hQryM8keEVzTTw0MRz9Rg=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -464,6 +464,13 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
   .tfwrap .fader { min-height: 150px; }
 }
 
+/* ---------- Handy-Hochformat, Ein-Deck-Ansicht (Stufe 6): Deck hat fast volle Höhe, Touch-Ziele wachsen mit ---------- */
+@media (pointer: coarse) and (max-width: 760px) and (orientation: portrait) {
+  body.solo .deck .b { min-height: 40px; }
+  body.solo .deck .b.xs, body.solo .deck .b.tab { min-height: 36px; }
+  body.solo .deck .b.xxs { min-height: 30px; min-width: 30px; }
+  body.solo .deck .pad { min-height: 52px; }
+}
 /* ---------- Niedrige Bildschirme (Stufe 2): Decks behalten Mindesthöhe, Fläche scrollt statt abzuschneiden ---------- */
 @media (min-width: 700px) and (max-height: 940px) {
   #stage { overflow-y: auto; -webkit-overflow-scrolling: touch; align-content: start; }
@@ -565,7 +572,7 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
       </g>
       <g filter="url(#rough)"><text x="500" y="430" text-anchor="middle" class="sten" transform="rotate(-2 500 430)">SOUNDSYSTEM</text></g>
     </svg></div>
-    <p class="sub intro-fade">v5.3 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
+    <p class="sub intro-fade">v5.4 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
     <button id="startBtn" class="b start intro-fade">▶ Start</button>
     <p id="splashErr" class="err"></p>
     <p class="hint intro-fade">Deine Musik bleibt auf deinem Gerät (lokale Bibliothek). Unterstützt MP3, WAV, AAC/M4A, FLAC, OGG/Opus.</p>
@@ -2424,7 +2431,7 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 /* ---- app.js ---- */
 /* 1312er Brett – App: Mixer, FX-Units, Browser, Master-Clock & Sync, Mix-Recorder, Tastatur, MIDI, Einstellungen, Layout */
 'use strict';
-const VERSION = '5.3.0';
+const VERSION = '5.4.0';
 
 const DEFAULT_MAST = { lo: 0, mid: 0, hi: 0, thr: -18, ratio: 1.5, width: 1, drive: 0, ceil: -1.5, makeup: 0, bypass: false };
 const MAST_PRESETS = {
@@ -2827,6 +2834,7 @@ const APP = window.APP = {
     [['decks', 'Decks'], ['mixer', 'Mixer'], ['fx', 'FX'], ['pads', 'Pads'], ['browser', 'Browser']].forEach(([v, l]) => {
       const b = h('button', 'b navb', l); b.dataset.v = v; b.onclick = () => this.setView(v); n.appendChild(b);
     });
+    if (matchMedia('(max-width: 760px) and (orientation: portrait)').matches) document.body.classList.add('solo'); // Stufe 6: Handy-Hochformat = ein Deck groß
     this.setView('decks'); this.applyPair();
     for (let u = 0; u < 4; u++) this.renderFxUnit(u);
   },
