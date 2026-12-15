@@ -1,7 +1,7 @@
 {
   "name": "1312er-brett",
   "productName": "1312er Brett",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "1312er Brett – 4-Deck-DJ-Software mit Sync, Keylock, Loops, FX, Sample-Pads, MIDI und Traktor-Kontrol-S3-Unterstützung",
   "main": "main.js",
   "author": "Orgoner",

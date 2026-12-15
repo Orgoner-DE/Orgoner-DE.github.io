@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iL+HP1N8oyC7UsMWJS6PXafjHY0InWI7YaR+HRmrfhk=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pl29Ru7NzuFzUpEEs20h9Bd8js8xNRbbapt15NUZnGU=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -464,6 +464,21 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
   .tfwrap .fader { min-height: 150px; }
 }
 
+/* ---------- Niedrige Bildschirme (Stufe 2): Decks behalten Mindesthöhe, Fläche scrollt statt abzuschneiden ---------- */
+@media (min-width: 700px) and (max-height: 940px) {
+  #stage { overflow-y: auto; -webkit-overflow-scrolling: touch; align-content: start; }
+  body.d4 #stage { grid-template-rows: repeat(2, minmax(300px, auto)); }
+  .deck { min-height: 300px; }
+}
+/* ---------- Touch-Ziele (Stufe 1): nur Touch-Geräte; unsichtbare Trefferfläche bis ~44 px ---------- */
+@media (pointer: coarse) {   /* außerhalb der Decks: Decks sind auf kleinen Bildschirmen zu knapp dafür */
+  .b:not(.deck .b) { min-height: 36px; }
+  .b.xs:not(.deck .b) { min-height: 36px; }
+  .b.xxs:not(.deck .b) { min-height: 30px; min-width: 30px; }
+  .b:not(.deck .b) { position: relative; }
+  .b:not(.deck .b)::after { content: ""; position: absolute; inset: -4px -3px; }
+  .knob { --ks: 40px; }
+}
 /* ---------- Modernes Layout (v5.3) ---------- */
 :root { --radius-card: 14px; --card-glow: 0 1px 0 #ffffff0d inset, 0 10px 30px #00000055; }
 #app { gap: 6px; }
@@ -550,7 +565,7 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
       </g>
       <g filter="url(#rough)"><text x="500" y="430" text-anchor="middle" class="sten" transform="rotate(-2 500 430)">SOUNDSYSTEM</text></g>
     </svg></div>
-    <p class="sub intro-fade">v5.2 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
+    <p class="sub intro-fade">v5.3 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
     <button id="startBtn" class="b start intro-fade">▶ Start</button>
     <p id="splashErr" class="err"></p>
     <p class="hint intro-fade">Deine Musik bleibt auf deinem Gerät (lokale Bibliothek). Unterstützt MP3, WAV, AAC/M4A, FLAC, OGG/Opus.</p>
@@ -2409,7 +2424,7 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 /* ---- app.js ---- */
 /* 1312er Brett – App: Mixer, FX-Units, Browser, Master-Clock & Sync, Mix-Recorder, Tastatur, MIDI, Einstellungen, Layout */
 'use strict';
-const VERSION = '5.2.0';
+const VERSION = '5.3.0';
 
 const DEFAULT_MAST = { lo: 0, mid: 0, hi: 0, thr: -18, ratio: 1.5, width: 1, drive: 0, ceil: -1.5, makeup: 0, bypass: false };
 const MAST_PRESETS = {
