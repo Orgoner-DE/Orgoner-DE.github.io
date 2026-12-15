@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1IOMhxPJtV20b5RyWbi6N6hQryM8keEVzTTw0MRz9Rg=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VxtGuunTiNxU+8WkNOcjHru3LocDky46SoJR+hH1fSQ=' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src blob:; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a0c10">
@@ -178,6 +178,14 @@ body.showpads #fx { display: none; } body.showpads #pads { display: grid; }
 #top { background: linear-gradient(180deg, var(--panel2), var(--panel)); }
 .dl { box-shadow: 0 0 0 1px #0004 inset; }
 .mkn { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; margin: 8px 0; }
+/* Helfer-Hinweis */
+#helper { position: fixed; left: 50%; top: calc(46px + var(--safe-t)); transform: translateX(-50%); z-index: 40; max-width: min(92vw, 560px); border: 0; border-radius: 999px; padding: 5px 14px; font: 600 12px/1.25 system-ui, sans-serif; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; cursor: pointer; }
+#helper.show { display: block; }
+#helper.hl-crit { background: #3a0c0cf2; color: #ffd6d6; box-shadow: 0 0 0 2px #ff3b3b, 0 0 18px #ff3b3b88; animation: hlblink 0.6s steps(1) infinite; }
+#helper.hl-learn { background: #2a2208ee; color: #ffe7a8; box-shadow: 0 0 0 1px #ffb02066; }
+@keyframes hlblink { 50% { box-shadow: 0 0 0 2px #3a0c0c00, 0 0 0 #0000; background: #1a0606f2; } }
+@media (max-width: 760px) { #helper { top: calc(96px + var(--safe-t)); } }
+@media (prefers-reduced-motion: reduce) { #helper.hl-crit { animation: none; } }
 /* Leistung */
 .deck, #mixer, .fxunit, #pads, .bmain { contain: layout style; }
 .meter i, .mmeter i, .phase i { will-change: transform; }
@@ -572,7 +580,7 @@ body.inapp a[href$='.apk'], body.inapp .apkline { display: none; }
       </g>
       <g filter="url(#rough)"><text x="500" y="430" text-anchor="middle" class="sten" transform="rotate(-2 500 430)">SOUNDSYSTEM</text></g>
     </svg></div>
-    <p class="sub intro-fade">v5.4 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
+    <p class="sub intro-fade">v5.5 · 23 Loops + Schranz-Pads inklusive · 4 Track-Decks · Sync & Master-Clock · Keylock & Key-Shift · 8 Hotcues · Loops & Roll · Flux · 4 FX-Units · 4-Kanal-Mixer · Cue/Kopfhörer · Mix-Recorder · MIDI-Learn</p>
     <button id="startBtn" class="b start intro-fade">▶ Start</button>
     <p id="splashErr" class="err"></p>
     <p class="hint intro-fade">Deine Musik bleibt auf deinem Gerät (lokale Bibliothek). Unterstützt MP3, WAV, AAC/M4A, FLAC, OGG/Opus.</p>
@@ -2431,7 +2439,7 @@ window.Deck = Deck; window.DeckConst = { LETTERS, DECK_COLORS, fmtT };
 /* ---- app.js ---- */
 /* 1312er Brett – App: Mixer, FX-Units, Browser, Master-Clock & Sync, Mix-Recorder, Tastatur, MIDI, Einstellungen, Layout */
 'use strict';
-const VERSION = '5.4.0';
+const VERSION = '5.5.0';
 
 const DEFAULT_MAST = { lo: 0, mid: 0, hi: 0, thr: -18, ratio: 1.5, width: 1, drive: 0, ceil: -1.5, makeup: 0, bypass: false };
 const MAST_PRESETS = {
@@ -2460,7 +2468,7 @@ const APP = window.APP = {
     await Library.init();
     await installLoops();
     this.buildTop(); this.buildFx(); this.buildStage(); this.buildBrowser(); this.buildNav();
-    Sampler.init(); buildPads();
+    Sampler.init(); buildPads(); Helper.init();
     applyTheme(this.settings.theme); this.applyZoom(); window.addEventListener('resize', () => this.applyZoom());
     this.restore();
     this.applyDeckCount(); this.applyRouting();
@@ -2926,6 +2934,7 @@ const APP = window.APP = {
     row(`Zuordnungen: ${Object.keys(MIDI.map).length}`, mb, 'Geräte, Live-Monitor, Learn, Soft-Takeover, LED-Rückmeldung');
     sec('Look & HD');
     row('Farbthema', select('theme', Object.entries(THEMES).map(([k, t]) => [k, t.name]), v => applyTheme(v)));
+    row('Helfer-Hinweise (Warnungen und Lerntipps)', check('helper'), 'Blinkt bei Übersteuerung, Gleichlauf-Problemen, Stille. Lerntipps leuchten dezent.');
     row('Oberflächen-Größe', select('uiScale', [['auto', 'Automatisch (Full-HD 100 %, 1440p 125 %, 4K 150 %)'], ['1', '100 %'], ['1.15', '115 %'], ['1.3', '130 %'], ['1.5', '150 %'], ['1.75', '175 %']], () => this.applyZoom()), 'Größere Bedienelemente auf Full-HD-, 1440p- und 4K-Bildschirmen');
     sec('Traktor Kontrol S3');
     const s3b = h('div', 'sbtns'); const s3c = h('button', 'b xs'); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; s3c.onclick = async () => { await S3.connect(); s3c.textContent = S3.on ? 'Verbunden ✓' : 'Traktor S3 verbinden'; }; s3b.appendChild(s3c);
@@ -3042,7 +3051,7 @@ const APP = window.APP = {
       // kontinuierliche Phasenkorrektur
       if (d.sync && d.playing && !d.scratching && d !== this.masterDeck()) {
         const e = this.phaseErr(d); let adj = 0;
-        if (e != null) { const sec = e * d.bl(); if (Math.abs(sec) > 0.004) adj = clamp(-sec / 0.6, -0.025, 0.025); if (Math.abs(e) > 0.3 && Math.abs(sec) > 0.05) { this.syncPhase(d, true); adj = 0; } }
+        if (e != null) { const sec = e * d.bl(); if (Math.abs(sec) > 0.004) adj = clamp(-sec / 0.6, -0.025, 0.025); if (Math.abs(e) > 0.45 && Math.abs(sec) > 0.08) { this.syncPhase(d, true); adj = 0; } }
         if (Math.abs(adj - d.adj) > 2e-4) { d.adj = adj; d.send({ t: 'adj', v: adj }); }
       } else if (d.adj) { d.adj = 0; d.send({ t: 'adj', v: 0 }); }
       if (draw) d.draw(now);
@@ -3054,7 +3063,7 @@ const APP = window.APP = {
     this._work = (this._work || 0) * 0.9 + (performance.now() - t0) * 0.1;
   },
   slowTick() {
-    MIDI.feedback();
+    MIDI.feedback(); Helper.check();
     this.decks.forEach(d => { const b = Math.round(d.bpm() * 20) / 20; if (b !== d._fxBpm) { d._fxBpm = b; this.units.forEach(u => u.inst.get(d.i)?.fx.forEach(f => f.tempo())); } });
     this.browser?.highlight();
   },
@@ -3422,6 +3431,57 @@ async function openRemotePanel() {
   $('.mclose', m).onclick = () => m.remove(); m.addEventListener('pointerdown', e => { if (e.target === m) m.remove(); });
   document.body.appendChild(m);
 }
+
+/* Helfer: blinkt bei kritischen Zuständen (Übersteuerung, Driften, Stille), leuchtet dezent für Lerntipps */
+const Helper = {
+  el: null, cur: null, drift: {}, silent: 0,
+  get on() { return APP.settings.helper !== false; },
+  init() {
+    const e = document.createElement('button'); e.id = 'helper'; e.className = 'hl';
+    e.setAttribute('aria-live', 'polite'); e.onclick = () => this.explain(); document.body.appendChild(e); this.el = e;
+  },
+  check() {
+    if (!this.el) return;
+    const want = {};
+    if (!this.on) return this.render(want);
+    const mx = APP.mixer, buf = mx.mbuf;
+    const pkL = mx.peak(Engine.masterMeterL, buf), pkR = mx.peak(Engine.masterMeterR, buf), pk = Math.max(pkL, pkR);
+    if (pk > 0.94) want.clip = ['crit', 'Master übersteuert – Master- oder Kanal-Gain senken'];
+    const red = Engine.limiter && Engine.limiter.reduction, rv = typeof red === 'number' ? red : (red && red.value) || 0;
+    if (rv < -3) want.lim = ['crit', 'Master wird begrenzt – Gain senken, sonst klingt der Mix verzerrt'];
+    const playing = APP.decks.slice(0, APP.deckCount).filter(d => d.playing && d.track);
+    this.silent = playing.length && pk < 0.002 ? this.silent + 0.25 : 0;
+    if (this.silent > 2) want.still = ['crit', 'Kein Ton am Master – Kanal-Fader, Crossfader oder Ausgang prüfen'];
+    for (const d of APP.decks.slice(0, APP.deckCount)) {
+      const k = 'phase' + d.L;
+      if (d.sync && d.playing && d.track && d.grid.bpm) {
+        const e = APP.phaseErr(d);
+        this.drift[k] = e != null && Math.abs(e) > 0.2 ? (this.drift[k] || 0) + 0.25 : 0;
+        if (this.drift[k] > 1) want[k] = ['crit', `Deck ${d.L} läuft aus dem Takt – SYNC neu setzen`];
+      } else this.drift[k] = 0;
+      if (d.playing && d.track && !d.track.isLoop && !d.loop.on && d.duration && d.duration - d.curPos < 20)
+        want['end' + d.L] = ['learn', `Deck ${d.L}: Track endet bald – nächsten Track vorbereiten`];
+    }
+    if (playing.length >= 2) {
+      const a = playing[0].track.key, b = playing[1].track.key;
+      if (a && b && !Analysis.keyCompatible(a, b)) want.keys = ['learn', 'Die Tonarten passen nicht gut zusammen – Key-Sync oder anderen Track wählen'];
+    }
+    this.render(want);
+  },
+  render(want) {
+    const keys = Object.keys(want);
+    const crit = keys.filter(k => want[k][0] === 'crit'), learn = keys.filter(k => want[k][0] === 'learn');
+    const pick = crit[0] || learn[0];
+    if (!pick) { if (this.el.classList.contains('show')) { this.el.className = 'hl'; this.el.textContent = ''; } this.cur = null; return; }
+    const text = want[pick][1];
+    this.cur = { text, all: keys.map(k => want[k][1]) };
+    const cls = 'hl show ' + (crit.length ? 'hl-crit' : 'hl-learn');
+    const label = (crit.length ? '⚠ ' : '💡 ') + text + (keys.length > 1 ? `  (+${keys.length - 1})` : '');
+    if (this.el.className !== cls) this.el.className = cls;
+    if (this.el.textContent !== label) this.el.textContent = label;
+  },
+  explain() { if (this.cur) toast(this.cur.all.join(' · '), 4500); },
+};
 
 /* FX-Presets */
 const FX_PRESETS = [
