@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AudioRoute 777 Online</title>
+<meta name="claude:search" content="Browser-Version einer Audio-Routing-Software mit Routing-Matrix, Pegelanzeigen, Synthesizer-Keyboard und MIDI-2.0-Monitor. Man verbindet Klangquellen mit Ausgängen und einem Delay-Bus und steuert alles per Klick oder über einen eingebauten Chat. Dunkle Studio-Optik mit roten Akzenten, ähnlich einem digitalen Mischpult oder Patchbay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebef,#0a0c11);--pan:light-dark(#ffffff,#131720);--line:light-dark(#d3d8e0,#232a37);--ink:light-dark(#10141b,#e3e8ef);--dim:light-dark(#5a6576,#7f8a9c);--acc:#e0123f;--acc2:light-dark(#0d7a5f,#2fe0a8);--cell:light-dark(#f1f3f6,#0e1219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
+h2{font-size:19px;margin-bottom:10px}
+small,.dim{color:var(--dim);font-size:13px}
+button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button:focus-visible,input:focus-visible,select:focus-visible,td:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0a0c11;color:#e3e8ef;border-bottom:3px solid var(--acc)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,5vw,40px)}header h1 b{color:var(--acc)}
+header p{margin:4px 0 0;color:#9aa5b6;font-size:14px}
+#upd{display:none;background:var(--acc);color:#fff}#upd .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px}
+#upd button{background:#fff;color:var(--acc);border:0}
+</style>
+<header><div class="wrap">
+<div><h1>AUDIO<b>ROUTE</b> 777</h1><p>2HARD4YOU // Mittelthüringen 777 · Online-Routing mit MIDI 2.0 und Chat</p></div>
+<div class="row"><small id="st" style="color:#9aa5b6">Audio aus</small><button class="p" id="go">Audio starten</button></div>
+</div></header>
+<div id="upd"><div class="wrap"><span id="updt">Neue Version verfügbar.</span><button id="updb">Jetzt aktualisieren</button><small style="color:#fff">Deine Routen und Einstellungen bleiben erhalten.</small></div></div>
+
+<style>
+main{display:grid;gap:16px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding-block:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#mx table{border-collapse:separate;border-spacing:4px;width:100%}
+#mx th{font-weight:600;font-size:13px;color:var(--dim);text-align:center;padding:2px}
+#mx th.r{text-align:right;padding-right:8px;white-space:nowrap}
+#mx td{background:var(--cell);border:1px solid var(--line);border-radius:8px;height:52px;text-align:center;cursor:pointer;font-weight:600;font-size:14px}
+#mx td.on{background:var(--acc);border-color:var(--acc);color:#fff}#mx td.mu{background:transparent;border-style:dashed;color:var(--dim)}
+#mx td.sel{box-shadow:0 0 0 3px var(--acc2)}
+.mt{height:5px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}.mt i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),#f5c518 80%,var(--acc))}
+#ed{margin-top:12px;display:none;gap:10px}#ed input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.src label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+</style>
+<main class="wrap">
+<section class="pan" id="mx"><h2>Routing-Matrix</h2>
+<small>Zelle antippen = Route an/aus · gewählte Route unten feinjustieren</small>
+<div id="tbl"></div>
+<div class="row" id="ed"><b id="edn"></b><input type="range" id="edg" min="-60" max="6" step="0.5"><span id="edv" style="width:64px"></span>
+<button id="edm">Mute</button><button id="edd">Löschen</button><button id="edl">MIDI-Learn</button></div>
+<div class="src">
+<label>Sinus Hz<input id="sf" type="number" min="20" max="20000" value="440"></label>
+<label>Sinus dB<input id="sl" type="number" min="-60" max="0" value="-18"></label>
+<label>Rauschen dB<input id="nl" type="number" min="-60" max="0" value="-30"></label>
+<label>Synth-Welle<select id="sw"><option>sawtooth</option><option>square</option><option>triangle</option><option>sine</option></select></label>
+<label>Audiodatei (Quelle „datei“)<input id="fi" type="file" accept="audio/*"></label>
+<label>Mikrofon (Quelle „mikro“)<button type="button" id="mic">Mikrofon an</button></label>
+<label>Delay-Bus ms / Feedback<span class="row"><input id="dt" type="number" min="20" max="1500" value="320" style="width:84px"><input id="df" type="number" min="0" max="0.9" step="0.05" value="0.4" style="width:72px"></span></label>
+</div>
+<div class="row" style="margin-top:12px"><small>Presets:</small><span id="ps" class="row"></span></div>
+</section>
+
+<style>
+#chat{display:flex;flex-direction:column;min-height:520px;max-height:78vh}
+#log{flex:1;min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
+.m{padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.m.u{align-self:flex-end;background:var(--acc);color:#fff}.m.a{align-self:flex-start;background:var(--cell);border:1px solid var(--line)}
+.m.t{align-self:flex-start;font-size:13px;color:var(--dim);background:none;padding:0 4px}
+#sug{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#sug button{font-size:14px;min-height:36px;font-weight:500}
+#cf{display:flex;gap:8px}#cf input{flex:1}
+</style>
+<section class="pan" id="chat"><h2>Chat</h2>
+<small id="cm">Sag mir, was geroutet werden soll – z. B. „Testton nur links mit −12 dB“.</small>
+<div id="log" aria-live="polite"></div>
+<div id="sug"></div>
+<form id="cf"><input id="msg" autocomplete="off" placeholder="Nachricht oder Befehl …"><button class="p" id="sd">Senden</button></form>
+</section>
+</main>
+
+<style>
+#kb{display:flex;position:relative;height:120px;user-select:none;touch-action:none;margin-top:8px}
+#kb .w{flex:1;background:light-dark(#fff,#e9edf2);border:1px solid #888;border-radius:0 0 6px 6px}
+#kb .b{position:absolute;width:5.2%;height:62%;background:#111;border-radius:0 0 4px 4px;z-index:1}
+#kb .w.d{background:var(--acc2)}#kb .b.d{background:var(--acc)}
+.bot{display:grid;gap:16px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding-bottom:16px}
+@media(max-width:900px){.bot{grid-template-columns:minmax(0,1fr)}}
+#mon{font:13px/1.5 ui-monospace,Consolas,monospace;height:150px;overflow:auto;background:var(--cell);border-radius:8px;padding:8px;margin:8px 0 0;color:var(--dim)}
+</style>
+<div class="wrap bot">
+<section class="pan"><h2>Keyboard → MIDI 2.0 → Synth</h2>
+<small>Quelle „synth“ in der Matrix aktivieren. Tasten A–K am PC spielen mit. <span id="mi">Web-MIDI: prüfe …</span></small>
+<div id="kb"></div></section>
+<section class="pan"><h2>UMP-Monitor</h2><small>Jede Nachricht intern als MIDI-2.0-Paket (64 Bit, 16-Bit-Velocity, 32-Bit-CC)</small><pre id="mon"></pre></section>
+</div>
+
+<style>
+footer{border-top:1px solid var(--line)}footer .wrap{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center;padding-block:16px}
+footer a{color:var(--acc);font-weight:600}
+</style>
+<footer><div class="wrap">
+<small>AudioRoute 777 Online <b id="vv"></b> · Browser-Audio (Web Audio). ASIO, Hardware-Routing und Netz-MIDI 2.0: Desktop-Version.</small>
+<div class="row"><a href="https://github.com/Orgoner-DE/OrgonerKit/releases/tag/audioroute-v2.0.0">Python-Desktop v2.0.0 laden</a><button id="uc">Update prüfen</button></div>
+</div></footer>
+
+<script>
+{
+const VERSION = "2.0.0";
+const SOURCES = ["sinus", "rauschen", "synth", "datei", "mikro"];
+const SINKS = ["links", "rechts", "delay"];
+const PRESETS = {
+  "Stereo-Synth": { "synth>links": 0, "synth>rechts": 0 },
+  "Testton": { "sinus>links": 0, "sinus>rechts": 0 },
+  "Synth + Delay": { "synth>links": -2, "synth>rechts": -2, "synth>delay": -8 },
+  "Datei-Player": { "datei>links": 0, "datei>rechts": 0 },
+  "Alles stumm": {}
+};
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dbLin = d => d <= -60 ? 0 : 10 ** (d / 20);
+const clampDb = d => Math.max(-60, Math.min(6, Math.round(+d * 10) / 10));
+
+// ---------- Zustand (bleibt bei Updates erhalten) ----------
+const KEY = "ar777.state";
+let S = { routes: { "synth>links": { gain_db: 0, mute: false }, "synth>rechts": { gain_db: 0, mute: false } },
+  gen: { sineFreq: 440, sineDb: -18, noiseDb: -30, wave: "sawtooth", delayMs: 320, delayFb: 0.4 }, midiMap: [] };
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); S = { ...S, ...o, gen: { ...S.gen, ...(o.gen || {}) } }; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+// ---------- Audio-Graph ----------
+let ctx = null, N = {};
+function buildAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+  const mk = () => { const g = ctx.createGain(); return g; };
+  const ana = () => { const a = ctx.createAnalyser(); a.fftSize = 512; return a; };
+  N.src = {}; N.snk = {}; N.ana = {}; N.route = {};
+  for (const s of SOURCES) { N.src[s] = mk(); N.ana[s] = ana(); N.src[s].connect(N.ana[s]); }
+  const merger = ctx.createChannelMerger(2), master = mk();
+  master.gain.value = 0.9;
+  const lim = ctx.createDynamicsCompressor(); // Safety-Limiter
+  lim.threshold.value = -1; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.08;
+  merger.connect(master); master.connect(lim); lim.connect(ctx.destination);
+  for (const k of SINKS) {
+    const g = mk(); g.channelCount = 1; g.channelCountMode = "explicit"; g.channelInterpretation = "speakers";
+    N.snk[k] = g; N.ana["→" + k] = ana(); g.connect(N.ana["→" + k]);
+  }
+  N.snk.links.connect(merger, 0, 0); N.snk.rechts.connect(merger, 0, 1);
+  N.dly = ctx.createDelay(2); N.fb = mk(); N.snk.delay.connect(N.dly); N.dly.connect(N.fb); N.fb.connect(N.dly);
+  N.dly.connect(master);
+  // Generatoren
+  N.osc = ctx.createOscillator(); N.oscG = mk(); N.osc.connect(N.oscG); N.oscG.connect(N.src.sinus); N.osc.start();
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  N.noise = ctx.createBufferSource(); N.noise.buffer = nb; N.noise.loop = true; N.noiseG = mk();
+  N.noise.connect(N.noiseG); N.noiseG.connect(N.src.rauschen); N.noise.start();
+  applyGen(); syncRoutes();
+}
+function applyGen() {
+  const g = S.gen; if (!ctx) return;
+  const t = ctx.currentTime;
+  N.osc.frequency.setTargetAtTime(Math.max(20, Math.min(20000, +g.sineFreq)), t, 0.02);
+  N.oscG.gain.setTargetAtTime(dbLin(g.sineDb), t, 0.02);
+  N.noiseG.gain.setTargetAtTime(dbLin(g.noiseDb), t, 0.02);
+  N.dly.delayTime.setTargetAtTime(Math.max(0.02, Math.min(1.5, g.delayMs / 1000)), t, 0.05);
+  N.fb.gain.setTargetAtTime(Math.max(0, Math.min(0.9, +g.delayFb)), t, 0.05);
+}
+function syncRoutes() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const k of Object.keys(N.route)) if (!S.routes[k]) {
+    const g = N.route[k]; g.gain.setTargetAtTime(0, t, 0.01);
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 120); delete N.route[k];
+  }
+  for (const [k, r] of Object.entries(S.routes)) {
+    const [s, d] = k.split(">");
+    if (!N.src[s] || !N.snk[d]) continue;
+    if (!N.route[k]) { const g = ctx.createGain(); g.gain.value = 0; N.src[s].connect(g); g.connect(N.snk[d]); N.route[k] = g; }
+    N.route[k].gain.setTargetAtTime(r.mute ? 0 : dbLin(r.gain_db), t, 0.015); // klickfreies Ramping
+  }
+}
+async function startAudio() {
+  if (!ctx) buildAudio();
+  if (ctx.state !== "running") { try { await ctx.resume(); } catch (e) {} }
+  $("go").textContent = ctx.state === "running" ? "Audio läuft" : "Audio starten";
+  $("st").textContent = ctx.state === "running" ? `${ctx.sampleRate} Hz · ${Math.round((ctx.baseLatency || 0) * 1000)} ms` : "Audio aus";
+}
+$("go").addEventListener("click", startAudio);
+
+// ---------- Routing-API (für UI, Chat und MIDI) ----------
+let sel = null;
+const R = {
+  set(src, dst, gain_db = 0, mute = false) {
+    if (!SOURCES.includes(src) || !SINKS.includes(dst)) throw new Error(`Unbekannt: ${src}>${dst}. Quellen: ${SOURCES.join(", ")}; Ziele: ${SINKS.join(", ")}`);
+    S.routes[src + ">" + dst] = { gain_db: clampDb(gain_db), mute: !!mute }; save(); syncRoutes(); draw();
+    return { route: src + ">" + dst, ...S.routes[src + ">" + dst] };
+  },
+  del(src, dst) { const ok = !!S.routes[src + ">" + dst]; delete S.routes[src + ">" + dst]; if (sel === src + ">" + dst) sel = null; save(); syncRoutes(); draw(); return { removed: ok }; },
+  preset(name) { const p = PRESETS[name]; if (!p) throw new Error("Presets: " + Object.keys(PRESETS).join(", "));
+    S.routes = {}; for (const [k, v] of Object.entries(p)) S.routes[k] = { gain_db: v, mute: false };
+    sel = null; save(); syncRoutes(); draw(); return { loaded: name }; },
+  gen(o) { for (const k of ["sineFreq", "sineDb", "noiseDb", "wave", "delayMs", "delayFb"]) if (o[k] !== undefined) S.gen[k] = o[k];
+    save(); applyGen(); fillGen(); return { ...S.gen }; },
+  state() { return { audio: ctx ? ctx.state : "aus", sources: SOURCES, sinks: SINKS, routes: S.routes, generator: S.gen,
+    midiMap: S.midiMap, presets: Object.keys(PRESETS), dateiGeladen: !!N.file }; }
+};
+
+// ---------- Matrix-UI ----------
+function draw() {
+  let h = "<table><tr><th></th>" + SOURCES.map(s => `<th>${s}<div class="mt"><i id="m-${s}"></i></div></th>`).join("") + "</tr>";
+  for (const d of SINKS) {
+    h += `<tr><th class="r">${d}<div class="mt"><i id="m-→${d}"></i></div></th>`;
+    for (const s of SOURCES) {
+      const k = s + ">" + d, r = S.routes[k];
+      const cls = [r ? (r.mute ? "mu" : "on") : "", sel === k ? "sel" : ""].join(" ");
+      const txt = r ? (r.mute ? "stumm" : (r.gain_db > 0 ? "+" : "") + r.gain_db.toFixed(1)) : "";
+      h += `<td tabindex="0" class="${cls}" data-k="${k}" aria-label="${s} nach ${d}">${txt}</td>`;
+    }
+    h += "</tr>";
+  }
+  $("tbl").innerHTML = h + "</table>";
+  const r = sel && S.routes[sel];
+  $("ed").style.display = r ? "flex" : "none";
+  if (r) { $("edn").textContent = sel.replace(">", " → "); $("edg").value = r.gain_db; $("edv").textContent = r.gain_db.toFixed(1) + " dB"; $("edm").textContent = r.mute ? "Ton an" : "Mute"; }
+}
+$("tbl").addEventListener("click", e => {
+  const td = e.target.closest("td"); if (!td) return;
+  const k = td.dataset.k, [s, d] = k.split(">");
+  if (S.routes[k] && sel === k) R.del(s, d); else { if (!S.routes[k]) R.set(s, d, 0); sel = k; draw(); }
+  if (!ctx) startAudio();
+});
+$("tbl").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } });
+$("edg").addEventListener("input", e => { const [s, d] = sel.split(">"); R.set(s, d, +e.target.value, S.routes[sel].mute); });
+$("edm").addEventListener("click", () => { const [s, d] = sel.split(">"); const r = S.routes[sel]; R.set(s, d, r.gain_db, !r.mute); });
+$("edd").addEventListener("click", () => { const [s, d] = sel.split(">"); R.del(s, d); });
+$("edl").addEventListener("click", () => startLearn(sel));
+$("ps").innerHTML = Object.keys(PRESETS).map(p => `<button data-p="${esc(p)}">${esc(p)}</button>`).join("");
+$("ps").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { R.preset(b.dataset.p); if (!ctx) startAudio(); } });
+
+function fillGen() { const g = S.gen; $("sf").value = g.sineFreq; $("sl").value = g.sineDb; $("nl").value = g.noiseDb; $("sw").value = g.wave; $("dt").value = g.delayMs; $("df").value = g.delayFb; }
+for (const [id, k] of [["sf", "sineFreq"], ["sl", "sineDb"], ["nl", "noiseDb"], ["dt", "delayMs"], ["df", "delayFb"]])
+  $(id).addEventListener("change", e => R.gen({ [k]: +e.target.value }));
+$("sw").addEventListener("change", e => R.gen({ wave: e.target.value }));
+$("fi").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return; await startAudio();
+  try {
+    const buf = await ctx.decodeAudioData(await f.arrayBuffer());
+    if (N.file) try { N.file.stop(); } catch (x) {}
+    N.file = ctx.createBufferSource(); N.file.buffer = buf; N.file.loop = true; N.file.connect(N.src.datei); N.file.start();
+    sys(`Datei „${f.name}“ läuft als Quelle „datei“ (${buf.duration.toFixed(1)} s, Schleife).`);
+  } catch (x) { sys("Datei konnte nicht dekodiert werden: " + x.message); }
+});
+
+$("mic").addEventListener("click", async () => {
+  await startAudio();
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    ctx.createMediaStreamSource(st).connect(N.src.mikro); $("mic").textContent = "Mikrofon läuft";
+    sys("Mikrofon verbunden – Achtung Rückkopplung: mit Kopfhörer routen.");
+  } catch (e) { sys("Mikrofon hier nicht erlaubt. Auf orgoner-de.github.io/audioroute funktioniert es nach Freigabe."); }
+});
+
+// Pegel
+const fbuf = new Float32Array(512);
+function meters() {
+  if (ctx) for (const [k, a] of Object.entries(N.ana)) {
+    a.getFloatTimeDomainData(fbuf); let p = 0; for (let i = 0; i < fbuf.length; i++) { const v = Math.abs(fbuf[i]); if (v > p) p = v; }
+    const db = p > 1e-5 ? 20 * Math.log10(p) : -90, el = document.getElementById("m-" + k);
+    if (el) el.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + "%";
+  }
+  requestAnimationFrame(meters);
+}
+requestAnimationFrame(meters);
+
+// ---------- MIDI 2.0 (UMP) ----------
+function scaleUp(v, sb, db) {
+  const sh = BigInt(db - sb); let out = BigInt(v) << sh; const center = 1 << (sb - 1);
+  if (v <= center) return Number(out);
+  const rb = BigInt(sb - 1); let rv = BigInt(v & ((1 << (sb - 1)) - 1));
+  rv = sh > rb ? rv << (sh - rb) : rv >> (rb - sh);
+  while (rv) { out |= rv; rv >>= rb; }
+  return Number(out);
+}
+const w0 = (g, st, ch, b2 = 0, b3 = 0) => ((4 << 28) | (g << 24) | (st << 20) | (ch << 16) | (b2 << 8) | b3) >>> 0;
+function midi1ToUmp(b, g = 0) {
+  const st = b[0] >> 4, ch = b[0] & 15, d1 = (b[1] || 0) & 127, d2 = (b[2] || 0) & 127;
+  if (st === 9 && d2 === 0) return [w0(g, 8, ch, d1), 0];
+  if (st === 9) return [w0(g, 9, ch, d1), scaleUp(d2, 7, 16) * 65536];
+  if (st === 8) return [w0(g, 8, ch, d1), scaleUp(d2, 7, 16) * 65536];
+  if (st === 0xB) return [w0(g, 0xB, ch, d1), scaleUp(d2, 7, 32)];
+  if (st === 0xE) return [w0(g, 0xE, ch), scaleUp(d1 | (d2 << 7), 14, 32)];
+  if (st === 0xD) return [w0(g, 0xD, ch), scaleUp(d1, 7, 32)];
+  if (st === 0xC) return [w0(g, 0xC, ch), (d1 << 24) >>> 0];
+  return null;
+}
+const hex = p => p.map(w => (w >>> 0).toString(16).toUpperCase().padStart(8, "0")).join(" ");
+const NAMES = { 8: "note_off", 9: "note_on", 0xA: "poly_pressure", 0xB: "cc", 0xC: "program", 0xD: "chan_pressure", 0xE: "pitch_bend" };
+let monLines = [], learn = null;
+function onUmp(p, src) {
+  const a = p[0] >>> 0, st = (a >>> 20) & 15, ch = (a >>> 16) & 15, g = (a >>> 24) & 15, ix = (a >>> 8) & 127;
+  let info = `${NAMES[st] || st} g${g} ch${ch + 1}`;
+  if (st === 8 || st === 9) info += ` note ${ix} vel16 ${p[1] >>> 16}`;
+  if (st === 0xB) info += ` cc${ix} val32 ${p[1] >>> 0}`;
+  monLines.unshift(`${hex(p)}  ${info}  [${src}]`); monLines = monLines.slice(0, 60); $("mon").textContent = monLines.join("\n");
+  if (st === 9) synthOn(ix, (p[1] >>> 16) / 65535);
+  if (st === 8) synthOff(ix);
+  if (st === 0xB) {
+    if (learn) {
+      S.midiMap = S.midiMap.filter(m => m.route !== learn && !(m.group === g && m.channel === ch && m.cc === ix));
+      S.midiMap.push({ group: g, channel: ch, cc: ix, route: learn }); save();
+      sys(`MIDI-Learn: CC${ix} (Kanal ${ch + 1}) steuert jetzt ${learn.replace(">", " → ")}.`); learn = null; return;
+    }
+    for (const m of S.midiMap) if (m.group === g && m.channel === ch && m.cc === ix) {
+      const n = (p[1] >>> 0) / 0xFFFFFFFF, [s, d] = m.route.split(">");
+      if (n <= 0) R.set(s, d, S.routes[m.route]?.gain_db ?? 0, true); else R.set(s, d, -60 + 66 * n, false);
+    }
+  }
+}
+function sendMidi1(bytes, src) { const p = midi1ToUmp(bytes); if (p) onUmp(p, src); }
+function startLearn(route) { learn = route; sys(`MIDI-Learn aktiv für ${route.replace(">", " → ")}: Regler am Controller bewegen (oder Mod-Rad).`); return { learning: route }; }
+
+// Synth
+const voices = {};
+function synthOn(n, vel) {
+  if (!ctx || ctx.state !== "running") return;
+  synthOff(n, true);
+  const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), e = ctx.createGain();
+  o.type = S.gen.wave; o.frequency.value = 440 * 2 ** ((n - 69) / 12);
+  f.type = "lowpass"; f.frequency.value = 900 + vel * 4200; f.Q.value = 4;
+  e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(0.25 * vel, t + 0.01);
+  o.connect(f); f.connect(e); e.connect(N.src.synth); o.start();
+  voices[n] = { o, e };
+}
+function synthOff(n, now) {
+  const v = voices[n]; if (!v || !ctx) return; delete voices[n];
+  const t = ctx.currentTime; v.e.gain.cancelScheduledValues(t); v.e.gain.setValueAtTime(v.e.gain.value, t);
+  v.e.gain.linearRampToValueAtTime(0, t + (now ? 0.01 : 0.25)); v.o.stop(t + (now ? 0.02 : 0.3));
+}
+
+// Keyboard (C4–B5)
+const BASE = 60, WHITE = [0, 2, 4, 5, 7, 9, 11], BLACK = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
+let kh = "";
+for (let o = 0; o < 2; o++) for (const w of WHITE) kh += `<div class="w" data-n="${BASE + o * 12 + w}"></div>`;
+for (let o = 0; o < 2; o++) for (const [b, wi] of Object.entries(BLACK)) kh += `<div class="b" data-n="${BASE + o * 12 + +b}" style="left:${((o * 7 + wi + 1) / 14 * 100 - 2.6).toFixed(2)}%"></div>`;
+$("kb").innerHTML = kh;
+const down = new Set();
+const kOn = n => { if (down.has(n)) return; down.add(n); document.querySelector(`#kb [data-n="${n}"]`)?.classList.add("d"); sendMidi1([0x90, n, 100], "keyboard"); };
+const kOff = n => { if (!down.has(n)) return; down.delete(n); document.querySelector(`#kb [data-n="${n}"]`)?.classList.remove("d"); sendMidi1([0x80, n, 64], "keyboard"); };
+$("kb").addEventListener("pointerdown", async e => { const k = e.target.closest("[data-n]"); if (!k) return; await startAudio(); e.target.releasePointerCapture?.(e.pointerId); kOn(+k.dataset.n); });
+$("kb").addEventListener("pointerover", e => { const k = e.target.closest("[data-n]"); if (k && e.buttons) kOn(+k.dataset.n); });
+$("kb").addEventListener("pointerout", e => { const k = e.target.closest("[data-n]"); if (k) kOff(+k.dataset.n); });
+addEventListener("pointerup", () => [...down].forEach(kOff));
+const KEYS = "awsedftgzhujk";
+addEventListener("keydown", e => { if (e.repeat || e.target.matches("input,select,textarea")) return; const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) { startAudio(); kOn(BASE + i); } });
+addEventListener("keyup", e => { const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) kOff(BASE + i); });
+
+// Web-MIDI-Geräte (funktioniert auf der GitHub-Seite in Chrome/Edge)
+(async () => {
+  if (!navigator.requestMIDIAccess) { $("mi").textContent = "Web-MIDI: vom Browser nicht unterstützt."; return; }
+  try {
+    const acc = await navigator.requestMIDIAccess();
+    const hook = () => { const ins = [...acc.inputs.values()]; ins.forEach(i => i.onmidimessage = m => sendMidi1([...m.data], i.name));
+      $("mi").textContent = ins.length ? "Web-MIDI: " + ins.map(i => i.name).join(", ") : "Web-MIDI: kein Gerät angeschlossen."; };
+    acc.onstatechange = hook; hook();
+  } catch (e) { $("mi").textContent = "Web-MIDI hier gesperrt – auf orgoner-de.github.io/audioroute verfügbar."; }
+})();
+
+// ---------- Chat ----------
+const history = [];
+const addMsg = (cls, text) => { const d = document.createElement("div"); d.className = "m " + cls; d.textContent = text; $("log").appendChild(d); $("log").scrollTop = 1e9; return d; };
+const sys = t => addMsg("t", t);
+const SUGG = ["Synth mit Delay auf beide Seiten", "Testton 1 kHz nur links, −12 dB", "Was ist der Vorteil von MIDI 2.0?", "Alles stumm"];
+$("sug").innerHTML = SUGG.map(s => `<button type="button">${esc(s)}</button>`).join("");
+$("sug").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("msg").value = b.textContent; send(); } });
+
+const TOOLS = [
+  { name: "get_state", description: "Aktuellen Zustand lesen: Quellen, Ziele, Routen mit Gain, Generatoren, MIDI-Mappings, Presets.", inputSchema: { type: "object", properties: {} }, execute: () => R.state() },
+  { name: "set_route", description: "Route anlegen oder ändern. Quellen: sinus, rauschen, synth, datei, mikro. Ziele: links, rechts, delay. gain_db -60..+6.", inputSchema: { type: "object", properties: { src: { type: "string" }, dst: { type: "string" }, gain_db: { type: "number" }, mute: { type: "boolean" } }, required: ["src", "dst"] }, execute: i => R.set(i.src, i.dst, i.gain_db ?? 0, i.mute ?? false) },
+  { name: "remove_route", description: "Route löschen.", inputSchema: { type: "object", properties: { src: { type: "string" }, dst: { type: "string" } }, required: ["src", "dst"] }, execute: i => R.del(i.src, i.dst) },
+  { name: "clear_routes", description: "Alle Routen entfernen (Stille).", inputSchema: { type: "object", properties: {} }, execute: () => R.preset("Alles stumm") },
+  { name: "load_preset", description: "Preset laden: " + Object.keys(PRESETS).join(", "), inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, execute: i => R.preset(i.name) },
+  { name: "set_generator", description: "Generatoren/Effekt: sineFreq (Hz), sineDb, noiseDb (dB, -60..0), wave (sawtooth|square|triangle|sine), delayMs (20..1500), delayFb (0..0.9).", inputSchema: { type: "object", properties: { sineFreq: { type: "number" }, sineDb: { type: "number" }, noiseDb: { type: "number" }, wave: { type: "string" }, delayMs: { type: "number" }, delayFb: { type: "number" } } }, execute: i => R.gen(i) },
+  { name: "play_notes", description: "Spielt MIDI-Noten (0-127) über den Synth, nacheinander oder als Akkord.", inputSchema: { type: "object", properties: { notes: { type: "array", items: { type: "integer" } }, chord: { type: "boolean" }, ms: { type: "integer" } }, required: ["notes"] },
+    execute: i => { const ms = Math.min(2000, i.ms || 350); i.notes.slice(0, 32).forEach((n, k) => { const at = i.chord ? 0 : k * ms; setTimeout(() => sendMidi1([0x90, n & 127, 100], "chat"), at); setTimeout(() => sendMidi1([0x80, n & 127, 64], "chat"), at + ms * (i.chord ? 3 : 0.9)); }); return { playing: i.notes.length }; } },
+  { name: "midi_learn", description: "MIDI-Learn für eine Route starten (z. B. synth>links); der nächste bewegte CC-Regler wird zugeordnet.", inputSchema: { type: "object", properties: { route: { type: "string" } }, required: ["route"] }, execute: i => startLearn(i.route) }
+];
+const SYSTEM = `Du bist der Assistent in „AudioRoute 777 Online“ (Marke 2HARD4YOU // Mittelthüringen 777). Antworte auf Deutsch, kurz und direkt, ohne Markdown-Formatierung.
+Die App: Browser-Routing-Matrix (Web Audio). Quellen: sinus, rauschen, synth (Keyboard/MIDI), datei (geladene Audiodatei), mikro (nur auf der GitHub-Seite). Ziele: links, rechts, delay (Delay-Bus auf beide Seiten). Gain -60..+6 dB, ein Limiter schützt den Ausgang. MIDI läuft intern als MIDI-2.0-UMP (16-Bit-Velocity, 32-Bit-CC), MIDI-Learn verbindet CC-Regler mit Routen.
+Die Desktop-Version (Python, audioroute.py v2.0.0) kann zusätzlich ASIO, echte Hardware-Ein-/Ausgänge, Netz-MIDI 2.0 (UDP), Endpoint Discovery, REST-API auf Port 7777 und WAV-Aufnahme.
+Wenn der Nutzer etwas am Routing, Klang oder an Generatoren ändern will: nutze die Tools und sag danach in einem Satz, was du gemacht hast. Lies bei Unklarheit zuerst get_state. Erfinde keine Funktionen, die es nicht gibt.`;
+
+let sample = null;
+window.claude?.use?.("sample")?.then(s => { if (!s) return; sample = s; $("cm").textContent = "KI-Chat aktiv: frag oder befiehl in normalen Sätzen."; }).catch(() => {});
+
+function localCmd(t) { // Befehls-Chat ohne KI (z. B. auf der GitHub-Seite)
+  const s = t.toLowerCase().replace(/−/g, "-").trim();
+  let m;
+  if (/^(hilfe|help|\?)$/.test(s)) return "Befehle: „synth > links -6“, „lösche synth > links“, „preset Testton“, „sinus 1000“, „status“, „stumm“.";
+  if (/^(status|zustand)/.test(s)) return Object.entries(S.routes).map(([k, r]) => `${k.replace(">", " → ")}: ${r.mute ? "stumm" : r.gain_db + " dB"}`).join("\n") || "Keine Routen aktiv.";
+  if (/^(stumm|alles stumm|aus)$/.test(s)) { R.preset("Alles stumm"); return "Alle Routen entfernt."; }
+  if ((m = s.match(/^preset\s+(.+)$/))) { const n = Object.keys(PRESETS).find(p => p.toLowerCase() === m[1].trim()); if (!n) return "Presets: " + Object.keys(PRESETS).join(", "); R.preset(n); return `Preset „${n}“ geladen.`; }
+  if ((m = s.match(/^sinus\s+(\d+(?:\.\d+)?)/))) { R.gen({ sineFreq: +m[1] }); return `Sinus auf ${m[1]} Hz.`; }
+  if ((m = s.match(/^(?:lösche|loesche|entferne)\s+(\w+)\s*(?:>|nach|auf)\s*(\w+)/))) { R.del(m[1], m[2]); return `Route ${m[1]} → ${m[2]} gelöscht.`; }
+  if ((m = s.match(/^(\w+)\s*(?:>|nach|auf)\s*(\w+)\s*(-?\d+(?:\.\d+)?)?/))) { const r = R.set(m[1], m[2], m[3] ? +m[3] : 0); return `Route ${r.route.replace(">", " → ")} auf ${r.gain_db} dB.`; }
+  return "Den Befehl kenne ich nicht. Tipp „hilfe“. (Freie Fragen beantwortet der KI-Chat in der Claude-Ansicht.)";
+}
+let busy = false;
+async function send() {
+  const text = $("msg").value.trim(); if (!text || busy) return;
+  $("msg").value = ""; addMsg("u", text); startAudio();
+  if (!sample) { try { addMsg("a", localCmd(text)); } catch (e) { addMsg("a", e.message); } return; }
+  busy = true; $("sd").disabled = true;
+  history.push({ role: "user", content: text });
+  const out = addMsg("a", "…");
+  try {
+    const st = JSON.stringify(R.state());
+    const msgs = history.slice(-12).map((m, i, a) => i === a.length - 1 ? { role: "user", content: `${SYSTEM}\n\nAktueller Zustand: ${st}\n\nNutzer: ${m.content}` } : m);
+    if (msgs[0].role !== "user") msgs.shift();
+    const res = await sample(msgs, { tools: TOOLS, cache: false, onText: ({ text }) => { out.textContent = text; $("log").scrollTop = 1e9; } });
+    out.textContent = res.text || "Erledigt.";
+    history.push({ role: "assistant", content: res.text || "Erledigt." });
+  } catch (e) {
+    history.pop();
+    if (e.code === "not_granted") { sample = null; out.textContent = localCmd(text); $("cm").textContent = "KI nicht freigegeben – Befehls-Chat aktiv („hilfe“)."; }
+    else out.textContent = e.code === "rate_limited" ? "Gerade zu viele Anfragen – bitte kurz warten." : "Fehler: " + (e.message || e);
+  } finally { busy = false; $("sd").disabled = false; }
+}
+$("cf").addEventListener("submit", e => { e.preventDefault(); send(); });
+
+// ---------- Update-Funktion ----------
+const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function checkUpdate(manual) {
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); const v = await r.json();
+    if (newer(v.version, VERSION)) { $("updt").textContent = `Neue Version ${v.version} verfügbar${v.notes ? ": " + v.notes : "."}`; $("upd").style.display = "block"; }
+    else if (manual) sys(`Du hast die neueste Version (${VERSION}).`);
+  } catch (e) { if (manual) sys("Update-Server gerade nicht erreichbar."); }
+}
+$("updb").addEventListener("click", () => location.reload());
+$("uc").addEventListener("click", () => checkUpdate(true));
+$("vv").textContent = "v" + VERSION;
+checkUpdate(false); setInterval(() => checkUpdate(false), 10 * 60 * 1000);
+
+fillGen(); draw();
+sys("Willkommen! Tipp auf „Audio starten“, dann eine Matrix-Zelle oder schreib in den Chat.");
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input#msg').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
