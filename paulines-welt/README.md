@@ -4,8 +4,10 @@ Tanz- und Rhythmusspiel ab 8 Jahren. Pauline und ihr Hund Marli tanzen sich in 1
 
 **App:** https://orgoner-de.github.io/paulines-welt/
 
-- Karte mit 10 Leveln und Story (Bergwerk, Dorf, Wiese, Bachtal, Tannenwald, Alm, Felsenpfad, Wasserfall, Bergsee, Gipfel)
-- Eigene Musik (Phonk, Polka, Pop, Samba, Disco), live im Browser erzeugt
+- Karte mit 10 Leveln, Vorschaubildern und Story: Bergwerk, Morgenrot, Fachwerkdorf, Kuhwiese, Bergbach, Nebel-Fichtenwald, Talsperre, Alm, Felsenklippen, Sternenfest am Gipfel
+- Eigene Musik (Phonk, Trap, Tanz, Kuhglocken, Alm-Polka, Eurodance), live im Browser erzeugt
+- Hund Marli: Futter- und Wasseranzeige, Knochen-/Tropfen-Kacheln, Tricks bei Combos
+- Freies Tanzen ohne Hunger-Anzeige
 - Eigene Lieder laden: Takt wird automatisch erkannt, Lieder bleiben nur auf dem Gerät (IndexedDB)
 - Antippen oder Kamera-Steuerung (Winken), Name der Hauptfigur einstellbar
 - Installierbar (Chrome → „Zum Startbildschirm hinzufügen“), offline, Update-Funktion über `version.json`

@@ -1,12 +1,11 @@
 {
- "version": "2.0.0",
- "date": "2026-12-14",
+ "version": "2.1.0",
+ "date": "2026-12-20",
  "html": "index.html",
  "notes": [
-  "Paulines Welt – Teil 1: 10 Level vom Bergwerk bis zum Gipfel",
-  "Marli begleitet dich und will Futter und Wasser",
-  "Story mit Karte und Figuren",
-  "Eigene Lieder laden, der Takt wird erkannt",
-  "Neue Musik: Phonk und Polka"
+  "Neue Grafik: Berge, Dorf, Wiesen, Bach, Wald, Talsperre, Alm und Gipfel",
+  "Karte mit Vorschaubild für jedes Level",
+  "Marli mit Futter- und Wasseranzeige, Tricks und Hunger-Blase",
+  "Fortschritt und eigene Lieder werden übernommen"
  ]
 }
