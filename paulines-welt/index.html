@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Paulines Welt</title>
-<meta name="claude:search" content="Paulines Welt Teil 1: Tanzen und Lachen ist ein Tanz- und Rhythmusspiel für Kinder ab 8. Pauline und ihr schwarzer Hund Marli tanzen sich in 10 Leveln vom alten Bergwerk über Dorf, Wiesen, Wald und Alm bis auf den Gipfel; mit den Kacheln erspielt man Futter und Wasser für den Hund. Bunte Berglandschaften, Phonk- und Tanzmusik, eigene Lieder ladbar, Steuerung per Antippen oder Winken vor der Kamera.">
+<meta name="claude:search" content="Paulines Welt Teil 1: Tanzen und Lachen ist ein Tanz- und Rhythmusspiel für Kinder ab 8. Pauline und ihr schwarzer Hund Marli tanzen sich in 10 Leveln vom alten Bergwerk über Dorf, Wiesen, Wald und Alm bis auf den Gipfel; mit den Kacheln erspielt man Futter und Wasser für den Hund. Bunte Berglandschaften, Phonk- und Tanzmusik, eigene Lieder ladbar, Steuerung per KI-Kamera, die Körper und Hände erkennt, oder per Antippen.">
 <meta name="theme-color" content="#2a1f5e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -93,7 +93,7 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
  <div class="panel">
   <div class="row" style="margin-top:0"><h1 class="ttl" style="font-size:clamp(30px,5vw,44px)">Der Weg zum Gipfel</h1><button class="ghost" id="mapBack">Zurück</button></div>
   <div class="seg" id="diffs"></div>
-  <div class="row"><label class="tog"><input type="checkbox" id="camChk"> Kamera-Steuerung (Hände winken)</label></div>
+  <div class="row"><label class="tog"><input type="checkbox" id="camChk"> KI-Kamera: Hände statt Tippen</label></div>
   <div class="lvls" id="lvls"></div>
  </div>
 </div>
@@ -142,9 +142,9 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
   <input id="nameIn" maxlength="20" autocomplete="off" style="width:100%;min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:#2a1f5e;color:#fff;padding:0 12px;font:inherit;font-size:16px;user-select:text;-webkit-user-select:text">
   <label class="lb" for="vol">Lautstärke</label>
   <input type="range" id="vol" min="0" max="1" step="0.05">
-  <label class="lb" for="sens">Kamera-Empfindlichkeit</label>
+  <label class="lb" for="sens">KI-Kamera: Wie schnell muss die Hand schlagen?</label>
   <input type="range" id="sens" min="3" max="30" step="1">
-  <p class="hint">Weiter rechts = braucht größere Bewegungen. Raumlicht und Hintergrund werden automatisch ausgeglichen.</p>
+  <p class="hint">Links = schon leichte Bewegungen zählen (gut für Kleine). Rechts = nur kräftige Schläge zählen. Die KI erkennt den Körper und die Hände; das Kamerabild bleibt auf dem Gerät.</p>
   <div class="btns" style="margin-top:8px"><button class="ghost" id="camTest">Kamera testen</button></div>
   <canvas id="camPrev" width="320" height="180" hidden style="width:100%;max-width:420px;border-radius:14px;margin-top:10px;background:#000;display:block"></canvas>
   <p class="hint" id="camInfo"></p>
@@ -198,21 +198,22 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
 
 <script>
 {
-const VERSION='2.1.0';
+const VERSION='2.2.0';
 const APP_URL='https://orgoner-de.github.io/paulines-welt/';
 const UPDATE_URL=APP_URL+'version.json';
-const NOTES=['Neue Grafik: Berge, Dorf, Wiesen, Bach, Wald, Talsperre, Alm und Gipfel','Karte mit Vorschaubild für jedes Level','Marli mit Futter- und Wasseranzeige, Tricks und Hunger-Blase','Fortschritt und eigene Lieder werden übernommen'];
+const NOTES=['KI-Kamera: erkennt Körper und Hände – einfach in die Farbbahnen schlagen statt tippen','Hand-Zeiger und Skelett-Vorschau im Spiel','KI-Test mit Live-Skelett in den Einstellungen','Läuft komplett auf dem Gerät, auch offline'];
 
 /* ---------- Speicher ---------- */
 const KEY='paulinesWelt';
 let stored={};try{stored=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(localStorage.getItem('neonTanzplatz')||'{}')||{}}catch(e){}
-const S=Object.assign({name:'Pauline',diff:'mini',cam:false,sens:10,vol:.8,off:0,vib:true,unlocked:1,stars:{},best:{},seenIntro:false,bg:0,lastVer:null},stored);
+const S=Object.assign({ki:null,name:'Pauline',diff:'mini',cam:false,sens:10,vol:.8,off:0,vib:true,unlocked:1,stars:{},best:{},seenIntro:false,bg:0,lastVer:null},stored);
 if(!S.stars||typeof S.stars!=='object')S.stars={};if(!S.best||typeof S.best!=='object')S.best={};
 /* Übernahme aus Version 2.0 (prog/seen, Rekorde als Objekt) */
 if(S.prog&&typeof S.prog==='object'){for(const k in S.prog){const st=+(S.prog[k]&&S.prog[k].stars)||0;if(st>0){S.stars[k]=Math.max(+S.stars[k]||0,st);S.unlocked=Math.max(+S.unlocked||1,Math.min(10,+k+2))}}delete S.prog}
 if(S.seen&&S.seen.prolog)S.seenIntro=true;delete S.seen;
 for(const k in S.best){const v=S.best[k];if(v&&typeof v==='object')S.best[k]=+v.score||0}
 S.unlocked=Math.max(1,Math.min(10,+S.unlocked||1));
+if(S.ki===null)S.ki=!!S.cam||/github\.io$/.test(location.hostname);
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const DIFF={mini:{name:'Mini',speed:4.2,win:[.13,.27],drain:.8},normal:{name:'Normal',speed:6.2,win:[.09,.18],drain:1},profi:{name:'Profi',speed:8.2,win:[.065,.13],drain:1.15}};
@@ -390,13 +391,13 @@ const songT=()=>ac.currentTime-cur.startAt-lat()-(S.off||0)/1000;
 const beatPh=t=>cur&&!cur.custom?mod(t/cur.spb,1):mod(t/.5,1);
 function mkCur(o){return Object.assign({score:0,combo:0,max:0,cnt:[0,0,0],idx:0,bar:-1,ended:false,cueAt:8,dk:S.diff,d:DIFF[S.diff],m:{food:70,water:70,eat:0,drink:0,trick:0,empty:0},pl:{armL:0,armR:0,laugh:0}},o)}
 function afterStart(){parts=[];pops=[];lastJ=null;cue=null;paused=false;show(null);$('pauseBtn').hidden=false;
- if(S.cam&&!camOn)startCam();try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
+ try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
  if(!sched)sched=setInterval(schedule,25)}
 function stopSrc(){try{cur&&cur.src&&cur.src.stop()}catch(e){}}
-function startLevel(li,free){initAudio();stopSrc();const lv=LEVELS[li];viewLevel=li;
+async function startLevel(li,free){initAudio();stopSrc();if(S.ki&&!camOn){show(null);await startCam()}const lv=LEVELS[li];viewLevel=li;
  cur=mkCur({lv,li,free:!!free,notes:makeChart(lv,S.diff),mel:makeMelody(lv),spb:60/lv.bpm});
  cur.total=lv.bars*4*cur.spb;cur.startAt=ac.currentTime+cur.spb*4+.4;cur.step=0;cur.nextT=cur.startAt;afterStart()}
-async function startCustom(item){initAudio();stopSrc();toast('Lied wird angehört …',20000);
+async function startCustom(item){initAudio();stopSrc();if(S.ki&&!camOn){show(null);await startCam()}toast('Lied wird angehört …',20000);
  let buf;try{buf=item.buf||await ac.decodeAudioData(item.blob?await item.blob.arrayBuffer():item.data.slice(0));item.buf=buf}catch(e){toast('Dieses Lied kann das Gerät leider nicht abspielen.');return}
  const notes=analyze(buf,S.diff,(item.name.length*97)|0);if(notes.length<8){toast('In diesem Lied wurde zu wenig Takt erkannt.');return}
  const li=clamp(+S.bg||0,0,S.unlocked-1);viewLevel=li;
@@ -404,10 +405,10 @@ async function startCustom(item){initAudio();stopSrc();toast('Lied wird angehör
  const src=ac.createBufferSource();src.buffer=buf;src.connect(master);src.start(cur.startAt);cur.src=src;toast('Los geht’s!',1200);afterStart()}
 function schedule(){if(!cur||cur.custom||cur.ended||!ac||ac.state!=='running')return;const st=cur.spb/4;
  while(cur.nextT<ac.currentTime+.15){playStep(cur.step,cur.nextT);cur.step++;cur.nextT+=st}}
-const extra=()=>camOn?.08:0;
+const extra=()=>camOn?(ai?.07:.08):0;
 
-function press(l){if(!cur||cur.ended||paused)return;flash[l]=1;if(l<2)cur.pl.armL=1;else cur.pl.armR=1;
- const t=songT(),w=cur.d.win,x=extra();let best=null,bd=9;
+function press(l,lag=0){if(!cur||cur.ended||paused)return;flash[l]=1;if(l<2)cur.pl.armL=1;else cur.pl.armR=1;
+ const t=songT()-lag,w=cur.d.win,x=extra();let best=null,bd=9;
  for(let i=cur.idx;i<cur.notes.length;i++){const n=cur.notes[i];if(n.t-t>w[1]+x)break;if(n.j||n.lane!==l)continue;const dd=Math.abs(n.t-t);if(dd<bd){bd=dd;best=n}}
  if(!best||bd>w[1]+x)return;
  const pf=bd<=w[0]+x*.5,m=cur.m,sad=m.food<=0||m.water<=0;best.j=pf?1:2;cur.combo++;cur.max=Math.max(cur.max,cur.combo);cur.cnt[pf?0:1]++;
@@ -434,7 +435,7 @@ function update(t,dt){const w=cur.d.win,x=extra(),n=cur.notes,m=cur.m;
   if(bar>=2&&bar%4===2&&bar<cur.lv.bars-2)cue={txt:CUES[((bar/4|0)+cur.li*3)%CUES.length],life:1}}}
  if(t>cur.total+1.2)endGame()}
 
-function endGame(){cur.ended=true;$('pauseBtn').hidden=true;stopCam();try{wl?.release();wl=null}catch(e){}
+function endGame(){cur.ended=true;$('pauseBtn').hidden=true;try{wl?.release();wl=null}catch(e){}
  const [p,gd,mi]=cur.cnt,tot=Math.max(1,cur.notes.length),acc=(p+gd*.6)/tot,em=cur.m.empty;
  const stars=acc>.85&&em<1?3:acc>.6?2:acc>.3?1:0,li=cur.li;
  const k=(cur.custom?'O'+cur.item.id:(cur.free?'F':'L')+li)+'-'+cur.dk,old=S.best[k]||0,rec=cur.score>old;if(rec)S.best[k]=cur.score;
@@ -452,31 +453,67 @@ function endGame(){cur.ended=true;$('pauseBtn').hidden=true;stopCam();try{wl?.re
 
 function pauseGame(){if(!cur||cur.ended||paused)return;paused=true;ac.suspend();show('pause')}
 function resumeGame(){paused=false;show(null);ac.resume()}
-function leaveGame(){if(cur){cur.ended=true;stopSrc()}cur=null;paused=false;stopCam();$('pauseBtn').hidden=true;if(ac)ac.resume()}
+function leaveGame(keepCam){if(cur){cur.ended=true;stopSrc()}cur=null;paused=false;if(!keepCam)stopCam();$('pauseBtn').hidden=true;if(ac)ac.resume()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 
-/* ---------- Kamera ---------- */
-let camStream=null,video=null,camOn=false,mc=null,mx=null,prev=null;const camLast=[0,0,0,0],motion=[0,0,0,0],base=[0,0,0,0],testHit=[0,0,0,0];
+/* ---------- KI-Kamera: MediaPipe Pose (Ordner ki/, läuft nur auf dem Gerät) ---------- */
+let camStream=null,video=null,camOn=false,ai=null,aiFail=false,aiT0=0,lm=null,lmAt=0,mc=null,mx=null,prev=null;
+const testHit=[0,0,0,0],laneHot=[0,0,0,0],laneLast=[0,0,0,0],motion=[0,0,0,0],base=[0,0,0,0];
+const hands=[0,1].map(()=>({x:.5,y:.5,vx:0,vy:0,t:0,ok:false,last:0,trail:[]}));
 const onPages=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+let aiLoading=null;
+function initAI(){if(ai)return Promise.resolve(true);if(aiFail)return Promise.resolve(false);if(aiLoading)return aiLoading;
+ aiLoading=(async()=>{try{if(!window.Pose)await loadScript('ki/pose.js');const p=new window.Pose({locateFile:f=>'ki/'+f});
+  p.setOptions({modelComplexity:0,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5,selfieMode:true});
+  p.onResults(onPose);await p.initialize();ai=p;return true}catch(e){aiFail=true;return false}finally{aiLoading=null}})();return aiLoading}
 async function startCam(){if(camOn)return true;try{if(!navigator.mediaDevices?.getUserMedia)throw 0;
- camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});
- video=document.createElement('video');video.playsInline=true;video.muted=true;video.srcObject=camStream;await video.play();
- mc=document.createElement('canvas');mc.width=48;mc.height=36;mx=mc.getContext('2d',{willReadFrequently:true});prev=null;camOn=true;base.fill(0);toast('Kamera an – winke über den Farbbahnen!');return true}
+ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+ video=document.createElement('video');video.playsInline=true;video.muted=true;video.srcObject=camStream;await video.play();camOn=true}
  catch(e){camOn=false;const n=e&&e.name;
-  toast(n==='NotAllowedError'?'Kamera-Zugriff verweigert. In Chrome aufs Schloss neben der Adresse tippen → Kamera erlauben.':n==='NotFoundError'?'Keine Frontkamera gefunden. Antippen klappt immer.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':onPages?'Kamera nicht verfügbar. Antippen klappt immer.':'Hier ist die Kamera gesperrt. Öffne die App unter orgoner-de.github.io/paulines-welt für die Handsteuerung.',6500);return false}}
-function stopCam(){camOn=false;try{camStream?.getTracks().forEach(t=>t.stop())}catch(e){}camStream=null;video=null}
-function camTick(now){if(!camOn||!video||video.readyState<2)return;
+  toast(n==='NotAllowedError'?'Kamera-Zugriff verweigert. In Chrome aufs Schloss neben der Adresse tippen → Kamera erlauben.':n==='NotFoundError'?'Keine Frontkamera gefunden. Antippen klappt immer.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':onPages?'Kamera nicht verfügbar. Antippen klappt immer.':'Hier ist die Kamera gesperrt. Öffne die App unter orgoner-de.github.io/paulines-welt für die KI-Kamera.',6500);return false}
+ if(!ai)toast('KI-Kamera lädt …',15000);
+ if(await initAI()){toast('KI-Kamera an – schlag mit der Hand in die Farbbahnen!',3500);aiLoop()}
+ else{mc=document.createElement('canvas');mc.width=48;mc.height=36;mx=mc.getContext('2d',{willReadFrequently:true});prev=null;base.fill(0);toast('KI konnte nicht laden – einfache Bewegungserkennung ist an.',5000)}
+ return true}
+function stopCam(){camOn=false;try{camStream?.getTracks().forEach(t=>t.stop())}catch(e){}camStream=null;video=null;lm=null;hands.forEach(h=>h.ok=false)}
+async function aiLoop(){while(camOn&&ai){if(video&&video.readyState>=2&&!document.hidden){aiT0=performance.now();try{await ai.send({image:video})}catch(e){}}await new Promise(r=>requestAnimationFrame(r))}}
+function onPose(r,lagO){const now=performance.now(),lag=lagO!=null?lagO:Math.min(.25,(now-aiT0)/1000)+.03;lm=r.poseLandmarks||null;if(lm)lmAt=now;
+ if(!lm){hands.forEach(h=>h.ok=false);return}
+ [[19,15],[20,16]].forEach(([fi,wi],k)=>{const f=lm[fi],w=lm[wi],h=hands[k],vis=Math.min(f&&f.visibility||0,w&&w.visibility||0);
+  if(vis<.4){h.ok=false;h.trail=[];return}
+  const x=(f.x*2+w.x)/3,y=(f.y*2+w.y)/3,dt=(now-h.t)/1000;
+  if(h.ok&&dt>0&&dt<.35){h.vx=h.vx*.35+(x-h.x)/dt*.65;h.vy=h.vy*.35+(y-h.y)/dt*.65}else{h.vx=0;h.vy=0}
+  h.x=x;h.y=y;h.t=now;h.ok=true;h.trail.push([x,y]);if(h.trail.length>7)h.trail.shift();
+  const lane=clamp(Math.floor(x*4),0,3),sp=Math.hypot(h.vx,h.vy);laneHot[lane]=Math.max(laneHot[lane],.35+Math.min(.65,sp/2));
+  if(sp>S.sens/10&&now-h.last>180&&now-laneLast[lane]>150){h.last=now;laneLast[lane]=now;if(cur)press(lane,lag);else testHit[lane]=1}})}
+/* Notlösung ohne KI: Bildunterschiede pro Bahn */
+function camTick(now,dt){for(let l=0;l<4;l++)laneHot[l]=Math.max(0,laneHot[l]-dt*3);
+ if(!camOn||ai||!mx||!video||video.readyState<2)return;
  mx.save();mx.translate(48,0);mx.scale(-1,1);mx.drawImage(video,0,0,48,36);mx.restore();
  const d=mx.getImageData(0,0,48,36).data,gray=new Uint8Array(1728);for(let i=0;i<1728;i++)gray[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
  if(prev){const cnt=[0,0,0,0];for(let y=0;y<36;y++)for(let x=0;x<48;x++){const i=y*48+x;if(Math.abs(gray[i]-prev[i])>28)cnt[x/12|0]++}
-  let bi=0;for(let l=0;l<4;l++){motion[l]=cnt[l]/432;base[l]=Math.min(.25,base[l]*.97+motion[l]*.03);if(motion[l]-base[l]>motion[bi]-base[bi])bi=l}
-  if(motion[bi]-base[bi]>S.sens/100&&now-camLast[bi]>280){camLast[bi]=now;if(cur)press(bi);else testHit[bi]=1}}
+  let bi=0;for(let l=0;l<4;l++){motion[l]=cnt[l]/432;base[l]=Math.min(.25,base[l]*.97+motion[l]*.03);laneHot[l]=Math.max(laneHot[l],clamp((motion[l]-base[l])*4,0,1));if(motion[l]-base[l]>motion[bi]-base[bi])bi=l}
+  if(motion[bi]-base[bi]>S.sens/100&&now-laneLast[bi]>280){laneLast[bi]=now;if(cur)press(bi);else testHit[bi]=1}}
  prev=gray}
-function drawCamTest(dt){const c=$('camPrev'),x=c.getContext('2d'),w=c.width,h=c.height;if(!video||video.readyState<2)return;
- x.save();x.translate(w,0);x.scale(-1,1);x.drawImage(video,0,0,w,h);x.restore();
- for(let l=0;l<4;l++){testHit[l]=Math.max(0,testHit[l]-dt*2.5);x.fillStyle=LC[l];x.globalAlpha=Math.min(.6,Math.max(0,motion[l]-base[l])*4)+testHit[l]*.6;x.fillRect(l*w/4,0,w/4,h);x.globalAlpha=1;
-  x.fillStyle='rgba(0,0,0,.5)';x.fillRect(l*w/4+4,h-26,w/4-8,22);x.fillStyle=LC[l];x.fillRect(l*w/4+4,h-26,(w/4-8)*clamp((motion[l]-base[l])/(S.sens/100),0,1),22)}
- x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;for(let l=1;l<4;l++){x.beginPath();x.moveTo(l*w/4,0);x.lineTo(l*w/4,h);x.stroke()}}
+/* Kamerabild mit Skelett und Bahnen in einen Bereich zeichnen */
+function camView(x,c,w,h,dt){if(!video||video.readyState<2)return;x.save();x.translate(c[0]+w,c[1]);x.scale(-1,1);x.drawImage(video,0,0,w,h);x.restore();
+ x.save();x.translate(c[0],c[1]);
+ for(let l=0;l<4;l++){testHit[l]=Math.max(0,testHit[l]-dt*2.5);x.fillStyle=LC[l];x.globalAlpha=Math.min(.55,laneHot[l]*.45+testHit[l]*.6);x.fillRect(l*w/4,0,w/4,h)}x.globalAlpha=1;
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.5;for(let l=1;l<4;l++){x.beginPath();x.moveTo(l*w/4,0);x.lineTo(l*w/4,h);x.stroke()}
+ if(lm&&performance.now()-lmAt<600){x.strokeStyle='#ffffff';x.lineWidth=Math.max(2,w/110);x.lineCap='round';for(const [a,b] of BONES){const A=lm[a],B=lm[b];if(A.visibility<.4||B.visibility<.4)continue;x.beginPath();x.moveTo(A.x*w,A.y*h);x.lineTo(B.x*w,B.y*h);x.stroke()}
+  hands.forEach(hd=>{if(!hd.ok)return;x.fillStyle=LC[clamp(Math.floor(hd.x*4),0,3)];x.beginPath();x.arc(hd.x*w,hd.y*h,Math.max(5,w/28),0,7);x.fill();x.strokeStyle='#fff';x.stroke()})}
+ x.restore()}
+function drawCamTest(dt){const c=$('camPrev'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);camView(x,[0,0],c.width,c.height,dt);
+ if(ai&&!(lm&&performance.now()-lmAt<600)){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height/2-18,c.width,36);x.fillStyle='#fff';x.font='700 16px "Baloo 2",system-ui';x.textAlign='center';x.fillText('Stell dich vor die Kamera',c.width/2,c.height/2+6)}}
+/* Hand-Zeiger über dem Spiel */
+function drawHands(){if(!camOn||!ai||!lm||performance.now()-lmAt>600)return;
+ hands.forEach((hd,k)=>{if(!hd.ok)return;const c=LC[clamp(Math.floor(hd.x*4),0,3)],px=hd.x*W,py=clamp(hd.y,0,1)*H,r=Math.max(18,Math.min(W,H)*.035);
+  g.globalCompositeOperation='lighter';g.strokeStyle=c+'66';g.lineWidth=r*.6;g.lineCap='round';g.beginPath();hd.trail.forEach(([tx,ty],i)=>i?g.lineTo(tx*W,clamp(ty,0,1)*H):g.moveTo(tx*W,clamp(ty,0,1)*H));g.stroke();
+  const rg=g.createRadialGradient(px,py,0,px,py,r*2.2);rg.addColorStop(0,c+'aa');rg.addColorStop(1,c+'00');g.fillStyle=rg;g.fillRect(px-r*2.2,py-r*2.2,r*4.4,r*4.4);g.globalCompositeOperation='source-over';
+  circ(px,py,r,c);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(px,py,r,0,7);g.stroke();
+  for(let i=0;i<4;i++){const a=-Math.PI*.75+i*.33*(k?-1:1)*-1;circ(px+Math.cos(a-(k?0:0))*r*.95,py+Math.sin(a)*r*.95-r*.1,r*.22,'#fff')}})}
 
 /* ---------- Zeichen-Helfer ---------- */
 function quad(u1,u2,d1,d2){g.beginPath();g.moveTo(X(u1,d1),Y(d1));g.lineTo(X(u2,d1),Y(d1));g.lineTo(X(u2,d2),Y(d2));g.lineTo(X(u1,d2),Y(d2));g.closePath()}
@@ -715,12 +752,12 @@ function drawHUD(t,dt){if(!cur)return;const fs=Math.max(22,Math.min(W*.045,44));
   g.globalAlpha=Math.min(1,lastJ.life*2);g.fillStyle='rgba(20,10,40,.7)';g.strokeStyle=lastJ.col;g.lineWidth=3;g.beginPath();g.roundRect(W-18-tw,y,tw,32,16);g.fill();g.stroke();g.fillStyle=lastJ.col;g.textAlign='right';g.fillText(lastJ.txt,W-32,y+23);g.globalAlpha=1}
  if(cue&&cue.life>0){cue.life-=dt*.22;const k=Math.min(1,(1-cue.life)*8),cs=Math.max(28,Math.min(W*.065,60))*(.7+.3*k);g.globalAlpha=Math.min(1,cue.life*3);txt(cue.txt,cx,hy*.72,cs,'#ff8fd8','center','#2a0a3a');g.globalAlpha=1}
  if(t<0){const sp=cur.custom?.6:cur.spb,n=Math.ceil(-t/sp);txt(t<-sp*3?'Bereit?':String(Math.min(3,n)),cx,H*.52,Math.min(W*.15,112),'#fff','center');
-  txt(camOn?'Winke über den Bahnen!':'Tippe auf die Bahnen!',cx,H*.52+Math.min(W*.065,50),Math.min(W*.042,28),'#7cf0ff','center');
+  txt(camOn?'Schlag mit der Hand in die Farbbahnen!':'Tippe auf die Bahnen!',cx,H*.52+Math.min(W*.065,50),Math.min(W*.042,28),'#7cf0ff','center');
   txt('Knochen und Tropfen sind für Marli',cx,H*.52+Math.min(W*.065,50)*1.8,Math.min(W*.034,22),'#ffe08a','center')}
  for(const p of pops){p.life-=dt*1.2;p.y-=55*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);txt(p.txt,p.x,p.y,22,p.col,'center','#1a0830');g.globalAlpha=1}}
  pops=pops.filter(p=>p.life>0);
- if(camOn&&video&&video.readyState>=2){const w=Math.min(150,W*.2),h=w*.75,x=12,y=H-h-12;g.save();g.globalAlpha=.85;g.translate(x+w,y);g.scale(-1,1);g.drawImage(video,0,0,w,h);g.restore();
-  for(let l=0;l<4;l++){g.fillStyle=LC[l];g.globalAlpha=clamp((motion[l]-base[l])*4,0,.7);g.fillRect(x+l*w/4,y,w/4,h);g.globalAlpha=1}g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x,y,w,h)}}
+ if(camOn&&video&&video.readyState>=2){const w=Math.min(170,W*.22),h=w*.75,x0=12,y0=H-h-12;g.globalAlpha=.9;camView(g,[x0,y0],w,h,dt);g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x0,y0,w,h);
+  if(ai&&!(lm&&performance.now()-lmAt<800))txt('Stell dich vor die Kamera!',cx,H*.3,Math.min(W*.05,36),'#fff','center')}}
 function drawParts(dt){g.globalCompositeOperation='lighter';for(const p of parts){p.life-=dt*1.3;p.vy+=p.gv*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life);circ(p.x,p.y,p.r,p.c)}}
  g.globalAlpha=1;g.globalCompositeOperation='source-over';parts=parts.filter(p=>p.life>0)}
 
@@ -730,8 +767,8 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-lastNow)/1000||0
  if(cur&&!paused&&!lowFx&&raw>0&&raw<.5){fpsSum+=raw;if(++fpsN>=120){if(fpsSum/fpsN>.03){lowFx=true;resize();toast('Grafik vereinfacht, damit es flüssig läuft.')}fpsN=0;fpsSum=0}}
  const lv=cur?cur.lv:LEVELS[viewLevel];let t,speed;
  if(cur&&ac){t=songT();speed=cur.d.speed;if(!paused&&!cur.ended)update(t,dt)}else{t=now/1000;speed=1.4}
- camTick(now);if(camOn&&!$('settings').hidden)drawCamTest(dt);for(let i=0;i<4;i++)flash[i]=Math.max(0,flash[i]-dt*4);
- drawWorld(lv,t,speed,dt,false);drawParts(dt);drawHUD(t,dt)}
+ camTick(now,dt);if(camOn&&!$('settings').hidden)drawCamTest(dt);for(let i=0;i<4;i++)flash[i]=Math.max(0,flash[i]-dt*4);
+ drawWorld(lv,t,speed,dt,false);drawParts(dt);drawHUD(t,dt);if(cur)drawHands()}
 
 /* ---------- Eingabe ---------- */
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!cur)return;press(clamp(Math.floor(e.clientX/W*4),0,3))});
@@ -750,7 +787,8 @@ function thumb(li,w,h){const k=li+'-'+w;if(thumbs[k])return thumbs[k];const c=do
  const sv={g,W,H,hy,hitY,cx,rw,lights,charPos};g=c.getContext('2d');W=w;H=h;geo();const sc=cur;cur=null;
  try{drawWorld(LEVELS[li],3+li,1.4,0,true)}catch(e){}
  cur=sc;({g,W,H,hy,hitY,cx,rw,lights,charPos}=sv);return thumbs[k]=c.toDataURL('image/jpeg',.82)}
-function renderMap(){$('diffs').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button class="${k===S.diff?'on':''}" data-k="${k}">${d.name}</button>`).join('');$('camChk').checked=S.cam;
+function renderMap(){if(camOn&&!cur)stopCam();$('diffs').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button class="${k===S.diff?'on':''}" data-k="${k}">${d.name}</button>`).join('');$('camChk').checked=!!S.ki;
+ if(S.ki&&onPages)initAI();
  $('lvls').innerHTML=LEVELS.map((l,i)=>{const lock=i>=S.unlocked,st=S.stars[i]||0;return `<button class="lv${lock?' lock':''}${i===S.unlocked-1&&!st?' next':''}" data-i="${i}" ${lock?'aria-disabled="true"':''}><img alt="" src="${thumb(i,320,180)}"><span><b>${i+1}. ${l.name}</b><small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small></span></button>`}).join('');show('map')}
 function openStory(li){viewLevel=li;const l=LEVELS[li];$('storyImg').src=thumb(li,640,360);$('storyTag').textContent='Level '+(li+1)+' von 10';$('storyT').textContent=l.name;$('storyP').textContent=nm(l.intro);
  $('storySong').textContent='Lied: '+l.song+' · '+l.bpm+' BPM';$('storyGo').hidden=false;$('storyGo').textContent='Los tanzen!';$('storyGo').dataset.li=li;$('storyBack').textContent='Zur Karte';show('story')}
@@ -760,15 +798,15 @@ $('freeBtn').addEventListener('click',()=>{const li=Math.floor(Math.random()*S.u
 $('playBtn').addEventListener('click',()=>{initAudio();if(!S.seenIntro)openProlog();else renderMap()});
 $('mapBack').addEventListener('click',renderTitle);
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.diff=b.dataset.k;persist();renderMap()});
-$('camChk').addEventListener('change',e=>{S.cam=e.target.checked;persist()});
+$('camChk').addEventListener('change',e=>{S.ki=e.target.checked;persist();if(S.ki&&onPages)initAI()});
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i>=S.unlocked){toast('Erst das Level davor schaffen!');return}openStory(i)});
 $('storyGo').addEventListener('click',()=>{const v=$('storyGo').dataset.li;if(v==='prolog'){S.seenIntro=true;persist();renderMap();return}startLevel(+v)});
 $('storyBack').addEventListener('click',()=>{$('storyGo').dataset.li==='prolog'?renderTitle():renderMap()});
-$('nextBtn').addEventListener('click',()=>{const li=cur?cur.li:0;leaveGame();openStory(li+1)});
-$('againBtn').addEventListener('click',()=>{const c=cur;leaveGame();if(c&&c.custom)startCustom(c.item);else startLevel(c?c.li:0,c&&c.free)});
+$('nextBtn').addEventListener('click',()=>{const li=cur?cur.li:0;leaveGame(true);openStory(li+1)});
+$('againBtn').addEventListener('click',()=>{const c=cur;leaveGame(true);if(c&&c.custom)startCustom(c.item);else startLevel(c?c.li:0,c&&c.free)});
 $('endMap').addEventListener('click',()=>{const c=cur;leaveGame();c&&c.custom?openSongs():renderMap()});
 $('resBtn').addEventListener('click',resumeGame);
-$('rstBtn').addEventListener('click',()=>{const c=cur;leaveGame();if(c.custom)startCustom(c.item);else startLevel(c.li,c.free)});
+$('rstBtn').addEventListener('click',()=>{const c=cur;leaveGame(true);if(c.custom)startCustom(c.item);else startLevel(c.li,c.free)});
 $('mnuBtn').addEventListener('click',()=>{const c=cur;leaveGame();c&&c.custom?openSongs():renderMap()});
 $('pauseBtn').addEventListener('click',pauseGame);
 
@@ -782,8 +820,8 @@ $('vol').addEventListener('input',e=>{S.vol=+e.target.value;if(master)master.gai
 $('sens').addEventListener('input',e=>{S.sens=+e.target.value;persist()});
 $('off').addEventListener('input',e=>{S.off=+e.target.value;offTxt();persist()});
 $('vibChk').addEventListener('change',e=>{S.vib=e.target.checked;persist()});
-$('camTest').addEventListener('click',async()=>{if(camOn){stopCam();$('camPrev').hidden=true;$('camTest').textContent='Kamera testen';$('camInfo').textContent='';return}
- if(await startCam()){$('camPrev').hidden=false;$('camTest').textContent='Kamera aus';$('camInfo').textContent='Winke über einer Bahn: Sie blinkt auf, wenn sie im Spiel als Treffer zählt.'}});
+$('camTest').addEventListener('click',async()=>{if(camOn){stopCam();$('camPrev').getContext('2d').clearRect(0,0,320,180);$('camPrev').hidden=true;$('camTest').textContent='Kamera testen';$('camInfo').textContent='';return}
+ if(await startCam()){$('camPrev').hidden=false;$('camTest').textContent='Kamera aus';$('camInfo').textContent='Stell dich 1–2 Meter vor das Tablet. Schlag mit der Hand in eine Bahn: Sie blinkt auf, wenn es im Spiel ein Treffer wäre.'}});
 $('fsBtn').addEventListener('click',()=>{try{const p=document.documentElement.requestFullscreen?.();p&&p.catch(()=>toast('Vollbild ist hier nicht erlaubt.'))}catch(e){toast('Vollbild ist hier nicht erlaubt.')}});
 let resetArm=0;$('resetBtn').addEventListener('click',()=>{if(!resetArm){resetArm=1;$('resetBtn').textContent='Wirklich? Nochmal tippen';setTimeout(()=>{resetArm=0;$('resetBtn').textContent='Fortschritt zurücksetzen'},4000);return}
  S.unlocked=1;S.stars={};S.best={};S.seenIntro=false;persist();resetArm=0;$('resetBtn').textContent='Fortschritt zurücksetzen';toast('Fortschritt zurückgesetzt.')});
@@ -829,6 +867,7 @@ if(onPages)checkUpdate(true);
 if(S.lastVer&&S.lastVer!==VERSION)toast('Update auf Version '+VERSION+' installiert. '+NOTES.slice(0,2).join(' · '),7000);
 S.lastVer=VERSION;persist();
 
+if(location.hash==='#ki-test')window.__ki={onPose,hands,get cur(){return cur},press,songT:()=>songT()};
 resize();
 try{document.fonts&&document.fonts.load('800 40px "Baloo 2"').then(()=>{for(const k in thumbs)delete thumbs[k]})}catch(e){}
 renderTitle();requestAnimationFrame(frame);

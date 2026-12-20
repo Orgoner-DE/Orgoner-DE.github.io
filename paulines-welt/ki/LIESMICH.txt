@@ -1,0 +1,4 @@
+KI-Körpererkennung für Paulines Welt
+MediaPipe Pose (npm-Paket @mediapipe/pose 0.5.1675469404), Google LLC, Apache License 2.0
+https://github.com/google/mediapipe  ·  https://www.apache.org/licenses/LICENSE-2.0
+Läuft komplett auf dem Gerät. Kamerabilder werden nicht gespeichert oder verschickt.

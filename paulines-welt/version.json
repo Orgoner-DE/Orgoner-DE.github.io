@@ -1,11 +1,11 @@
 {
- "version": "2.1.0",
+ "version": "2.2.0",
  "date": "2026-12-20",
  "html": "index.html",
  "notes": [
-  "Neue Grafik: Berge, Dorf, Wiesen, Bach, Wald, Talsperre, Alm und Gipfel",
-  "Karte mit Vorschaubild für jedes Level",
-  "Marli mit Futter- und Wasseranzeige, Tricks und Hunger-Blase",
-  "Fortschritt und eigene Lieder werden übernommen"
+  "KI-Kamera: erkennt Körper und Hände – einfach in die Farbbahnen schlagen statt tippen",
+  "Hand-Zeiger und Skelett-Vorschau im Spiel",
+  "KI-Test mit Live-Skelett in den Einstellungen",
+  "Läuft komplett auf dem Gerät, auch offline"
  ]
 }
