@@ -156,7 +156,7 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
   <p id="upTxt" class="hint" style="font-size:16px;color:#fff"></p>
   <div class="btns"><button class="ghost" id="upBtn">Nach Update suchen</button><button class="ghost up" id="upGo" hidden>Jetzt aktualisieren</button></div>
   <p class="hint">Fortschritt, Lieder und Einstellungen bleiben beim Aktualisieren erhalten.</p>
-  <p class="hint">Feste App-Adresse: <a href="https://orgoner-de.github.io/paulines-welt/" style="color:#7cf0ff">orgoner-de.github.io/paulines-welt</a> · In Chrome: Menü ⋮ → „Zum Startbildschirm hinzufügen“.</p>
+  <p class="hint">Feste App-Adresse: <a href="https://orgoner-de.github.io/paulines-welt/" style="color:#7cf0ff">orgoner-de.github.io/paulines-welt</a> · In Chrome: Menü ⋮ → „Zum Startbildschirm hinzufügen“. · Android-App: <a href="https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk" style="color:#7cf0ff">PaulinesWelt.apk</a></p>
   <div class="btns" style="margin-top:16px"><button class="ghost" id="fsBtn">Vollbild</button><button class="ghost" id="resetBtn">Fortschritt zurücksetzen</button><button class="ghost" id="setClose">Fertig</button></div>
  </div>
 </div>
@@ -198,10 +198,12 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
 
 <script>
 {
-const VERSION='2.3.0';
+const VERSION='2.3.1';
 const APP_URL='https://orgoner-de.github.io/paulines-welt/';
 const UPDATE_URL=APP_URL+'version.json';
-const NOTES=['Tanz-Aufgaben: Die KI erkennt Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen und Kniebeuge','+500 Punkte und ein Marli-Trick für jede geschaffte Aufgabe','Strichmännchen zeigt, was zu tun ist','Bewegungs-Test in den Einstellungen'];
+const APK_URL='https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk';
+const isApp=!!window.AndroidApp;
+const NOTES=['Paulines Welt gibt es jetzt als Android-App (APK) mit KI-Kamera','Update-Knopf in der App lädt die neue APK – Spielstand bleibt erhalten'];
 
 /* ---------- Speicher ---------- */
 const KEY='paulinesWelt';
@@ -213,7 +215,7 @@ if(S.prog&&typeof S.prog==='object'){for(const k in S.prog){const st=+(S.prog[k]
 if(S.seen&&S.seen.prolog)S.seenIntro=true;delete S.seen;
 for(const k in S.best){const v=S.best[k];if(v&&typeof v==='object')S.best[k]=+v.score||0}
 S.unlocked=Math.max(1,Math.min(10,+S.unlocked||1));
-if(S.ki===null)S.ki=!!S.cam||/github\.io$/.test(location.hostname);
+if(S.ki===null)S.ki=!!S.cam||isApp||/github\.io$/.test(location.hostname);
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const DIFF={mini:{name:'Mini',speed:4.2,win:[.13,.27],drain:.8},normal:{name:'Normal',speed:6.2,win:[.09,.18],drain:1},profi:{name:'Profi',speed:8.2,win:[.065,.13],drain:1.15}};
@@ -469,6 +471,7 @@ let camStream=null,video=null,camOn=false,ai=null,aiFail=false,aiT0=0,lm=null,lm
 const testHit=[0,0,0,0],laneHot=[0,0,0,0],laneLast=[0,0,0,0],motion=[0,0,0,0],base=[0,0,0,0];
 const hands=[0,1].map(()=>({x:.5,y:.5,vx:0,vy:0,t:0,ok:false,last:0,trail:[]}));
 const onPages=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const camOk=onPages||isApp;
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 let aiLoading=null;
@@ -480,7 +483,7 @@ async function startCam(){if(camOn)return true;try{if(!navigator.mediaDevices?.g
  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
  video=document.createElement('video');video.playsInline=true;video.muted=true;video.srcObject=camStream;await video.play();camOn=true}
  catch(e){camOn=false;const n=e&&e.name;
-  toast(n==='NotAllowedError'?'Kamera-Zugriff verweigert. In Chrome aufs Schloss neben der Adresse tippen → Kamera erlauben.':n==='NotFoundError'?'Keine Frontkamera gefunden. Antippen klappt immer.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':onPages?'Kamera nicht verfügbar. Antippen klappt immer.':'Hier ist die Kamera gesperrt. Öffne die App unter orgoner-de.github.io/paulines-welt für die KI-Kamera.',6500);return false}
+  toast(n==='NotAllowedError'?'Kamera-Zugriff verweigert. In Chrome aufs Schloss neben der Adresse tippen → Kamera erlauben.':n==='NotFoundError'?'Keine Frontkamera gefunden. Antippen klappt immer.':n==='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt.':camOk?'Kamera nicht verfügbar. Antippen klappt immer.':'Hier ist die Kamera gesperrt. Öffne die App unter orgoner-de.github.io/paulines-welt für die KI-Kamera.',6500);return false}
  if(!ai)toast('KI-Kamera lädt …',15000);
  if(await initAI()){toast('KI-Kamera an – schlag mit der Hand in die Farbbahnen!',3500);aiLoop()}
  else{mc=document.createElement('canvas');mc.width=48;mc.height=36;mx=mc.getContext('2d',{willReadFrequently:true});prev=null;base.fill(0);toast('KI konnte nicht laden – einfache Bewegungserkennung ist an.',5000)}
@@ -843,7 +846,7 @@ function thumb(li,w,h){const k=li+'-'+w;if(thumbs[k])return thumbs[k];const c=do
  try{drawWorld(LEVELS[li],3+li,1.4,0,true)}catch(e){}
  cur=sc;({g,W,H,hy,hitY,cx,rw,lights,charPos}=sv);return thumbs[k]=c.toDataURL('image/jpeg',.82)}
 function renderMap(){if(camOn&&!cur)stopCam();$('diffs').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button class="${k===S.diff?'on':''}" data-k="${k}">${d.name}</button>`).join('');$('camChk').checked=!!S.ki;
- if(S.ki&&onPages)initAI();
+ if(S.ki&&camOk)initAI();
  $('lvls').innerHTML=LEVELS.map((l,i)=>{const lock=i>=S.unlocked,st=S.stars[i]||0;return `<button class="lv${lock?' lock':''}${i===S.unlocked-1&&!st?' next':''}" data-i="${i}" ${lock?'aria-disabled="true"':''}><img alt="" src="${thumb(i,320,180)}"><span><b>${i+1}. ${l.name}</b><small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small></span></button>`}).join('');show('map')}
 function openStory(li){viewLevel=li;const l=LEVELS[li];$('storyImg').src=thumb(li,640,360);$('storyTag').textContent='Level '+(li+1)+' von 10';$('storyT').textContent=l.name;$('storyP').textContent=nm(l.intro);
  $('storySong').textContent='Lied: '+l.song+' · '+l.bpm+' BPM';$('storyGo').hidden=false;$('storyGo').textContent='Los tanzen!';$('storyGo').dataset.li=li;$('storyBack').textContent='Zur Karte';show('story')}
@@ -853,7 +856,7 @@ $('freeBtn').addEventListener('click',()=>{const li=Math.floor(Math.random()*S.u
 $('playBtn').addEventListener('click',()=>{initAudio();if(!S.seenIntro)openProlog();else renderMap()});
 $('mapBack').addEventListener('click',renderTitle);
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;S.diff=b.dataset.k;persist();renderMap()});
-$('camChk').addEventListener('change',e=>{S.ki=e.target.checked;persist();if(S.ki&&onPages)initAI()});
+$('camChk').addEventListener('change',e=>{S.ki=e.target.checked;persist();if(S.ki&&camOk)initAI()});
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i>=S.unlocked){toast('Erst das Level davor schaffen!');return}openStory(i)});
 $('storyGo').addEventListener('click',()=>{const v=$('storyGo').dataset.li;if(v==='prolog'){S.seenIntro=true;persist();renderMap();return}startLevel(+v)});
 $('storyBack').addEventListener('click',()=>{$('storyGo').dataset.li==='prolog'?renderTitle():renderMap()});
@@ -912,13 +915,14 @@ async function checkUpdate(silent){if(!silent)$('upTxt').textContent='Suche nach
  try{const r=await fetch((onPages?'version.json':UPDATE_URL)+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
   if(cmpVer(j.version,VERSION)>0){upInfo=j;const nt=Array.isArray(j.notes)?j.notes.join(' · '):(j.notes||'');$('upTxt').textContent='Neue Version '+j.version+' verfügbar'+(nt?': '+nt:'.');$('upGo').hidden=false;$('setBtn').classList.add('up');$('setBtn').textContent='Einstellungen · Update!'}
   else if(!silent)$('upTxt').textContent='Du hast die neueste Version ('+VERSION+').'}
- catch(e){if(!silent)$('upTxt').textContent='Version '+VERSION+'. '+(onPages?'Update-Quelle gerade nicht erreichbar (offline?).':'Hier in der Claude-Ansicht kommt die neueste Version automatisch. Die App-Version gibt es unter der festen Adresse unten.')}}
+ catch(e){if(!silent)$('upTxt').textContent='Version '+VERSION+'. '+(onPages||isApp?'Update-Quelle gerade nicht erreichbar (offline?).':'Hier in der Claude-Ansicht kommt die neueste Version automatisch. Die App-Version gibt es unter der festen Adresse unten.')}}
 $('upBtn').addEventListener('click',()=>checkUpdate(false));
-$('upGo').addEventListener('click',async()=>{persist();$('upTxt').textContent='Aktualisiere …';if(!onPages){location.href=APP_URL;return}
+$('upGo').addEventListener('click',async()=>{persist();if(isApp){const u=upInfo&&/^https:\/\//.test(upInfo.apk||'')?upInfo.apk:APK_URL;$('upTxt').textContent='Die neue APK wird im Browser geladen. Danach öffnen und „Aktualisieren“ tippen – Spielstand und Lieder bleiben erhalten.';try{window.AndroidApp.openUrl(u)}catch(e){}return}
+ $('upTxt').textContent='Aktualisiere …';if(!onPages){location.href=APP_URL;return}
  try{if(swReg)await swReg.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('paulines-welt')).map(k=>caches.delete(k)))}catch(e){}location.reload()});
-$('verTxt').textContent='Version '+VERSION;$('upTxt').textContent='Version '+VERSION;
+$('verTxt').textContent='Version '+VERSION+(isApp?' · Android-App':'');$('upTxt').textContent='Version '+VERSION;
 if(onPages&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
-if(onPages)checkUpdate(true);
+if(onPages||isApp)checkUpdate(true);
 if(S.lastVer&&S.lastVer!==VERSION)toast('Update auf Version '+VERSION+' installiert. '+NOTES.slice(0,2).join(' · '),7000);
 S.lastVer=VERSION;persist();
 

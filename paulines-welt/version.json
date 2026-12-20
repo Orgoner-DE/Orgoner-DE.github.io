@@ -1,11 +1,10 @@
 {
- "version": "2.3.0",
+ "version": "2.3.1",
  "date": "2026-12-20",
  "html": "index.html",
+ "apk": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk",
  "notes": [
-  "Tanz-Aufgaben: Die KI erkennt Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen und Kniebeuge",
-  "+500 Punkte und ein Marli-Trick für jede geschaffte Aufgabe",
-  "Strichmännchen zeigt, was zu tun ist",
-  "Bewegungs-Test in den Einstellungen"
+  "Paulines Welt gibt es jetzt als Android-App (APK) mit KI-Kamera",
+  "Update-Knopf in der App lädt die neue APK – Spielstand bleibt erhalten"
  ]
 }
