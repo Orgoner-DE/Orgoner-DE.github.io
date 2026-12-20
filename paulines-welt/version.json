@@ -1,11 +1,11 @@
 {
- "version": "2.2.0",
+ "version": "2.3.0",
  "date": "2026-12-20",
  "html": "index.html",
  "notes": [
-  "KI-Kamera: erkennt Körper und Hände – einfach in die Farbbahnen schlagen statt tippen",
-  "Hand-Zeiger und Skelett-Vorschau im Spiel",
-  "KI-Test mit Live-Skelett in den Einstellungen",
-  "Läuft komplett auf dem Gerät, auch offline"
+  "Tanz-Aufgaben: Die KI erkennt Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen und Kniebeuge",
+  "+500 Punkte und ein Marli-Trick für jede geschaffte Aufgabe",
+  "Strichmännchen zeigt, was zu tun ist",
+  "Bewegungs-Test in den Einstellungen"
  ]
 }

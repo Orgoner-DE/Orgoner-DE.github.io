@@ -198,10 +198,10 @@ select{min-height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);
 
 <script>
 {
-const VERSION='2.2.0';
+const VERSION='2.3.0';
 const APP_URL='https://orgoner-de.github.io/paulines-welt/';
 const UPDATE_URL=APP_URL+'version.json';
-const NOTES=['KI-Kamera: erkennt Körper und Hände – einfach in die Farbbahnen schlagen statt tippen','Hand-Zeiger und Skelett-Vorschau im Spiel','KI-Test mit Live-Skelett in den Einstellungen','Läuft komplett auf dem Gerät, auch offline'];
+const NOTES=['Tanz-Aufgaben: Die KI erkennt Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen und Kniebeuge','+500 Punkte und ein Marli-Trick für jede geschaffte Aufgabe','Strichmännchen zeigt, was zu tun ist','Bewegungs-Test in den Einstellungen'];
 
 /* ---------- Speicher ---------- */
 const KEY='paulinesWelt';
@@ -219,6 +219,9 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const DIFF={mini:{name:'Mini',speed:4.2,win:[.13,.27],drain:.8},normal:{name:'Normal',speed:6.2,win:[.09,.18],drain:1},profi:{name:'Profi',speed:8.2,win:[.065,.13],drain:1.15}};
 const LC=['#ff4fa3','#ffc93a','#38d4ff','#6fe36a'];
 const CUES=['Arme hoch!','Klatschen!','Hüpfen!','Hampelmann!','Winken!','Hüften schwingen!','Auf der Stelle laufen!','Drehen!','Schultern shaken!','Kniebeuge!'];
+/* Tanz-Aufgaben, die die KI-Kamera erkennt */
+const MOVES={'Arme hoch!':{k:'up',need:1},'Hampelmann!':{k:'jack',need:2},'Hüpfen!':{k:'jump',need:2},'Klatschen!':{k:'clap',need:3},'Winken!':{k:'wave',need:4},'Drehen!':{k:'spin',need:1},'Kniebeuge!':{k:'squat',need:2}};
+const KI_CUES=Object.keys(MOVES);
 
 /* ---------- Level ---------- */
 const mk=o=>Object.assign({bars:o.bpm>=125?48:40,snow:false,props:[],deco:null,weather:[],sun:null,mtn:null,tunnel:false,clouds:true,night:false,tint:null,fog:'#ffffff'},o);
@@ -389,7 +392,7 @@ const flash=[0,0,0,0];let parts=[],pops=[],lastJ=null,cue=null,charPos={mx:0,my:
 const lat=()=>ac?(ac.outputLatency||ac.baseLatency||0):0;
 const songT=()=>ac.currentTime-cur.startAt-lat()-(S.off||0)/1000;
 const beatPh=t=>cur&&!cur.custom?mod(t/cur.spb,1):mod(t/.5,1);
-function mkCur(o){return Object.assign({score:0,combo:0,max:0,cnt:[0,0,0],idx:0,bar:-1,ended:false,cueAt:8,dk:S.diff,d:DIFF[S.diff],m:{food:70,water:70,eat:0,drink:0,trick:0,empty:0},pl:{armL:0,armR:0,laugh:0}},o)}
+function mkCur(o){return Object.assign({score:0,combo:0,max:0,cnt:[0,0,0],moves:{tried:0,done:0},idx:0,bar:-1,ended:false,cueAt:8,dk:S.diff,d:DIFF[S.diff],m:{food:70,water:70,eat:0,drink:0,trick:0,empty:0},pl:{armL:0,armR:0,laugh:0}},o)}
 function afterStart(){parts=[];pops=[];lastJ=null;cue=null;paused=false;show(null);$('pauseBtn').hidden=false;
  try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
  if(!sched)sched=setInterval(schedule,25)}
@@ -424,15 +427,20 @@ const popAt=(txt,x,y,col)=>pops.push({txt,col,x,y,life:1});
 function burst(l,c){const x=X(-.75+l*.5,0);for(let i=0;i<18;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*260;parts.push({x,y:hitY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:1,c,r:3+Math.random()*4,gv:500})}}
 function firework(){const x=W*(.15+Math.random()*.7),y=hy*(.15+Math.random()*.45),c=LC[Math.floor(Math.random()*4)];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,v=60+Math.random()*50;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.3,c,r:2.2,gv:30})}}
 
+function makeCue(i,t,dur){const kiOn=camOn&&ai&&S.ki;if(!kiOn)return{txt:CUES[i%CUES.length],life:1};
+ const txt=KI_CUES[i%KI_CUES.length],mv=MOVES[txt];cur.moves.tried++;return{txt,life:1,t0:t,end:t+dur,tr:{k:mv.k,need:mv.need,n:0,s:{}},done:false}}
+function moveDone(){const m=cur.m;cue.done=true;cue.doneAt=cue.t0;cur.moves.done++;cur.score+=500;m.trick=1;m.food=Math.min(100,m.food+15);m.water=Math.min(100,m.water+15);
+ popAt('Super! +500',cx,hy*.72+70,'#7cf7a0');for(let l=0;l<4;l++)burst(l,LC[l]);
+ if(ac){const t0=ac.currentTime;[72,76,79,84].forEach((n,i)=>tone(t0+i*.08,mtof(n),.3,'triangle',.12))}if(S.vib)try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
 function update(t,dt){const w=cur.d.win,x=extra(),n=cur.notes,m=cur.m;
  while(cur.idx<n.length){const o=n[cur.idx];if(o.j){cur.idx++;continue}
   if(o.t<t-(w[1]+x)){o.j=3;cur.combo=0;cur.cnt[2]++;judge('DANEBEN',o.lane,'#ff7a9a');cur.idx++;continue}break}
  if(t>0&&t<cur.total&&!cur.free){const k=cur.d.drain;m.food=Math.max(0,m.food-dt*3.2*k);m.water=Math.max(0,m.water-dt*3.6*k);if(m.food<=0||m.water<=0)m.empty+=dt}
  m.eat=Math.max(0,m.eat-dt*1.2);m.drink=Math.max(0,m.drink-dt*1.2);m.trick=Math.max(0,m.trick-dt*1.3);
  const pl=cur.pl;pl.armL=Math.max(0,pl.armL-dt*3);pl.armR=Math.max(0,pl.armR-dt*3);pl.laugh=Math.max(0,pl.laugh-dt);
- if(cur.custom){if(t>cur.cueAt){cur.cueAt=t+8;cue={txt:CUES[Math.floor(Math.random()*CUES.length)],life:1}}}
+ if(cur.custom){if(t>cur.cueAt){cur.cueAt=t+9;cue=makeCue(Math.floor(Math.random()*99),t,5)}}
  else{const bar=Math.floor(t/(cur.spb*4));if(bar!==cur.bar&&t>=0){cur.bar=bar;if(cur.lv.fireworks&&bar%2===0)firework();
-  if(bar>=2&&bar%4===2&&bar<cur.lv.bars-2)cue={txt:CUES[((bar/4|0)+cur.li*3)%CUES.length],life:1}}}
+  if(bar>=2&&bar%4===2&&bar<cur.lv.bars-2)cue=makeCue((bar/4|0)+cur.li*3,t,cur.spb*8+1)}}
  if(t>cur.total+1.2)endGame()}
 
 function endGame(){cur.ended=true;$('pauseBtn').hidden=true;try{wl?.release();wl=null}catch(e){}
@@ -445,7 +453,7 @@ function endGame(){cur.ended=true;$('pauseBtn').hidden=true;try{wl?.release();wl
  $('endS').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
  $('endP').textContent=cur.score.toLocaleString('de-DE');
  $('endB').textContent=rec?'Neuer Rekord!':'Rekord: '+old.toLocaleString('de-DE');
- $('endMarli').textContent=em<1?'Marli war die ganze Zeit satt und glücklich!':em<10?'Marli hatte zwischendurch Hunger oder Durst.':'Marli war oft hungrig. Achte auf die Knochen und Tropfen!';
+ $('endMarli').textContent=(em<1?'Marli war die ganze Zeit satt und glücklich!':em<10?'Marli hatte zwischendurch Hunger oder Durst.':'Marli war oft hungrig. Achte auf die Knochen und Tropfen!')+(cur.moves.tried?' Tanz-Aufgaben: '+cur.moves.done+' von '+cur.moves.tried+' geschafft.':'');
  $('endStats').innerHTML=[['Perfekt',p],['Gut',gd],['Daneben',mi],['Max-Combo',cur.max]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
  $('endStory').textContent=cur.custom||cur.free?'':stars>0?nm(cur.lv.outro):nm('Marli stupst Pauline mit der Nase an.')+' Das heißt: Wir schaffen das! Für mindestens einen Stern geht’s weiter.';
  const nb=$('nextBtn');nb.hidden=cur.custom||cur.free||li>=9||S.unlocked<li+2;nb.textContent=unlockedNew?'Neues Level: '+(LEVELS[li+1]?LEVELS[li+1].name:''):'Weiter zum nächsten Level';
@@ -479,7 +487,28 @@ async function startCam(){if(camOn)return true;try{if(!navigator.mediaDevices?.g
  return true}
 function stopCam(){camOn=false;try{camStream?.getTracks().forEach(t=>t.stop())}catch(e){}camStream=null;video=null;lm=null;hands.forEach(h=>h.ok=false)}
 async function aiLoop(){while(camOn&&ai){if(video&&video.readyState>=2&&!document.hidden){aiT0=performance.now();try{await ai.send({image:video})}catch(e){}}await new Promise(r=>requestAnimationFrame(r))}}
-function onPose(r,lagO){const now=performance.now(),lag=lagO!=null?lagO:Math.min(.25,(now-aiT0)/1000)+.03;lm=r.poseLandmarks||null;if(lm)lmAt=now;
+const bl={hip:null,sh:null};
+function feat(L){const ax=video&&video.videoHeight?video.videoWidth/video.videoHeight:4/3,v=i=>L[i]&&L[i].visibility>.4,Q=i=>({x:L[i].x*ax,y:L[i].y});
+ if(!(v(11)&&v(12)))return null;const ls=Q(11),rs=Q(12),shW=Math.hypot(ls.x-rs.x,ls.y-rs.y),shY=(ls.y+rs.y)/2,hipOk=v(23)&&v(24),hipY=hipOk?(L[23].y+L[24].y)/2:null,torso=hipOk?Math.max(.05,Math.abs(hipY-shY)):shW*1.3;
+ return{shW,shY,torso,hipY,hipW:hipOk?Math.abs(L[23].x-L[24].x)*ax:shW*.7,nose:v(0)?L[0].y:shY-torso*.45,noseVis:L[0]?L[0].visibility||0:0,lw:v(15)?Q(15):null,rw:v(16)?Q(16):null,ank:v(27)&&v(28)?Math.abs(L[27].x-L[28].x)*ax:null}}
+function stepMove(tr,f,now){const s=tr.s;switch(tr.k){
+ case 'up':{const up=f.lw&&f.rw&&f.lw.y<f.nose&&f.rw.y<f.nose;if(up){if(!s.t)s.t=now;if(now-s.t>300&&!s.c){s.c=1;return true}}else s.t=0;break}
+ case 'jack':{const au=f.lw&&f.rw&&f.lw.y<f.shY&&f.rw.y<f.shY,ad=f.lw&&f.rw&&f.lw.y>f.shY+f.torso*.25&&f.rw.y>f.shY+f.torso*.25,lo=f.ank==null||f.ank>f.hipW*1.8,lc=f.ank==null||f.ank<f.hipW*1.5;
+  if(au&&lo&&s.ph!=='o'){const w=s.ph==='c';s.ph='o';if(w)return true}else if(ad&&lc)s.ph='c';break}
+ case 'jump':{if(f.hipY==null||bl.hip==null)break;const d=bl.hip-f.hipY;if(d>f.torso*.12)s.air=1;else if(s.air&&d<f.torso*.05){s.air=0;return true}break}
+ case 'squat':{if(f.hipY==null||bl.hip==null)break;const d=f.hipY-bl.hip;if(d>f.torso*.25)s.dn=1;else if(s.dn&&d<f.torso*.08){s.dn=0;return true}break}
+ case 'clap':{if(!f.lw||!f.rw)break;const d=Math.hypot(f.lw.x-f.rw.x,f.lw.y-f.rw.y);if(d>f.shW*1.1)s.op=1;else if(s.op&&d<f.shW*.45){s.op=0;return true}break}
+ case 'wave':{const w=[f.lw,f.rw].find(q=>q&&q.y<f.shY);if(!w){s.ext=null;break}if(s.ext==null){s.ext=w.x;s.d=1;break}
+  if(s.d>0){if(w.x>s.ext)s.ext=w.x;else if(s.ext-w.x>f.shW*.25){s.d=-1;s.ext=w.x;return true}}else{if(w.x<s.ext)s.ext=w.x;else if(w.x-s.ext>f.shW*.25){s.d=1;s.ext=w.x;return true}}break}
+ case 'spin':{const r=bl.sh?f.shW/bl.sh:1,away=r<.5||f.noseVis<.3;if(away)s.aw=1;else if(s.aw&&r>.75&&f.noseVis>.6){s.aw=0;return true}break}}
+ return false}
+let testTr=null;
+function trackMoves(now){const f=lm&&feat(lm);if(!f)return;
+ if(f.hipY!=null){if(bl.hip==null)bl.hip=f.hipY;else if(Math.abs(f.hipY-bl.hip)<f.torso*.08)bl.hip+=(f.hipY-bl.hip)*.04}
+ if(f.noseVis>.6&&f.shW>.03)bl.sh=bl.sh==null?f.shW:bl.sh+(f.shW-bl.sh)*.03;
+ if(cur&&cue&&cue.tr&&!cue.done&&!paused){if(stepMove(cue.tr,f,now)){cue.tr.n++;if(cue.tr.n>=cue.tr.need)moveDone();else popAt(cue.tr.n+' / '+cue.tr.need,cx,hy*.72+60,'#ffffff')}}
+ else if(!cur&&camOn&&!$('settings').hidden){if(!testTr)testTr=KI_CUES.map(txt=>({txt,k:MOVES[txt].k,s:{}}));for(const tr of testTr)if(stepMove(tr,f,now)){$('camInfo').textContent='Erkannt: '+tr.txt;tr.s={}}}}
+function onPose(r,lagO){const now=performance.now(),lag=lagO!=null?lagO:Math.min(.25,(now-aiT0)/1000)+.03;lm=r.poseLandmarks||null;if(lm){lmAt=now;trackMoves(now)}
  if(!lm){hands.forEach(h=>h.ok=false);return}
  [[19,15],[20,16]].forEach(([fi,wi],k)=>{const f=lm[fi],w=lm[wi],h=hands[k],vis=Math.min(f&&f.visibility||0,w&&w.visibility||0);
   if(vis<.4){h.ok=false;h.trail=[];return}
@@ -736,6 +765,24 @@ function drawWeather(lv,dt,t){for(const typ of lv.weather){
   else if(typ==='sparkle'&&w.c<2){const k=Math.abs(Math.sin(t*3+w.a));if(k>.7){const y=hy+mod(w.y,H-hy);g.globalAlpha=k;circ(w.x,y,w.s*.8,'#ffffff');g.globalAlpha=1}}
   else if(typ==='wind'&&w.c===0){const x=mod(w.x+t*600*w.s/3,W*1.3)-W*.15;g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(x,w.y*.9);g.lineTo(x+60*w.s/2,w.y*.9);g.stroke()}}}}
 
+/* Strichmännchen für die Tanz-Aufgaben */
+function drawStick(k,x,y,h,t){const ph=Math.sin(t*6),o=ph>0;g.save();g.translate(x,y);if(k==='spin')g.scale(Math.cos(t*3)||.01,1);
+ let dy=0,hip=-h*.42,sh=-h*.72,head=-h*.86,arms,legs;
+ const L=(a,len)=>[Math.cos(a)*len,Math.sin(a)*len],U=-Math.PI/2;
+ arms=[[U-.5,U+.5],[U-.4,U+.4]][0];legs=[Math.PI/2+.25,Math.PI/2-.25];
+ if(k==='up')arms=[U-.45+ph*.08,U+.45-ph*.08];
+ else if(k==='jack'){arms=o?[U-.6,U+.6]:[Math.PI/2+.35,Math.PI/2-.35];legs=o?[Math.PI/2+.55,Math.PI/2-.55]:[Math.PI/2+.12,Math.PI/2-.12]}
+ else if(k==='jump'){dy=-Math.abs(Math.sin(t*5))*h*.16;arms=[Math.PI-.5,-.5]}
+ else if(k==='squat'){const q=(ph+1)/2;dy=q*h*.16;arms=[Math.PI-.15,-.15];legs=[Math.PI/2+.25+q*.5,Math.PI/2-.25-q*.5]}
+ else if(k==='clap')arms=null;else if(k==='wave')arms=[Math.PI/2+.4,U+.35+ph*.45];else arms=[Math.PI/2+.4,Math.PI/2-.4];
+ const seg=[];const sx=0,sy=sh+dy,hx=0,hy2=hip+dy;seg.push([[0,sy],[0,hy2]]);
+ for(const a of legs){const[lx,ly]=L(a,h*.44);seg.push([[0,hy2],[lx,hy2+ly]])}
+ if(arms)for(const a of arms){const[ax2,ay2]=L(a,h*.32);seg.push([[0,sy],[ax2,sy+ay2]])}
+ else{const c=Math.abs(Math.sin(t*8))*h*.22+h*.03;seg.push([[0,sy],[-c,sy+h*.12]]);seg.push([[0,sy],[c,sy+h*.12]])}
+ g.lineCap='round';for(const [wdt,col] of [[h*.13,'#2a0a3a'],[h*.075,'#ffffff']]){g.strokeStyle=col;g.lineWidth=wdt;for(const [a,b] of seg){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+  g.fillStyle=col;g.beginPath();g.arc(0,head+dy,h*.1+(wdt>h*.1?h*.03:0),0,7);g.fill()}
+ g.restore()}
+
 /* ---------- HUD ---------- */
 function txt(s,x,y,size,fill,align='left',stroke='#3a1040'){g.font='800 '+size+'px "Baloo 2",system-ui,sans-serif';g.textAlign=align;g.textBaseline='alphabetic';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=size*.18;g.strokeText(s,x,y);g.fillStyle=fill;g.fillText(s,x,y)}
 function drawHUD(t,dt){if(!cur)return;const fs=Math.max(22,Math.min(W*.045,44));
@@ -750,14 +797,22 @@ function drawHUD(t,dt){if(!cur)return;const fs=Math.max(22,Math.min(W*.045,44));
  if(cur.combo>1){const cs=Math.max(38,Math.min(W*.075,70));txt(String(cur.combo),W-18,74+cs,cs,'#fff','right');txt('COMBO',W-22,74+cs+20,16,'#ffe08a','right')}
  if(lastJ&&lastJ.life>0){lastJ.life-=dt*.8;const y=cur.combo>1?Math.max(38,Math.min(W*.075,70))+124:80;g.font='800 18px "Baloo 2",system-ui';const tw=g.measureText(lastJ.txt).width+28;
   g.globalAlpha=Math.min(1,lastJ.life*2);g.fillStyle='rgba(20,10,40,.7)';g.strokeStyle=lastJ.col;g.lineWidth=3;g.beginPath();g.roundRect(W-18-tw,y,tw,32,16);g.fill();g.stroke();g.fillStyle=lastJ.col;g.textAlign='right';g.fillText(lastJ.txt,W-32,y+23);g.globalAlpha=1}
- if(cue&&cue.life>0){cue.life-=dt*.22;const k=Math.min(1,(1-cue.life)*8),cs=Math.max(28,Math.min(W*.065,60))*(.7+.3*k);g.globalAlpha=Math.min(1,cue.life*3);txt(cue.txt,cx,hy*.72,cs,'#ff8fd8','center','#2a0a3a');g.globalAlpha=1}
+ if(cue&&cue.tr){const left=cue.end-t;if(left<-.6&&!cue.done)cue=null;else if(cue.done&&t-cue.end>1.5)cue=null;else{
+  const cs=Math.max(26,Math.min(W*.058,54)),y=hy*.62,a=clamp(left+.6,0,1);g.globalAlpha=cue.done?1:a;
+  const sz=cs*2.1,tw=(g.font='800 '+cs+'px "Baloo 2",system-ui',g.measureText(cue.txt).width),bx=cx-(tw+sz*.9)/2;
+  g.fillStyle='rgba(30,16,70,.55)';g.beginPath();g.roundRect(bx-cs*.5,y-sz*.95,tw+sz*.9+cs,sz*1.35,cs*.6);g.fill();
+  drawStick(cue.tr.k,bx+sz*.3,y+sz*.25,sz,t);txt(cue.txt,bx+sz*.75,y,cs,cue.done?'#7cf7a0':'#ff8fd8','left','#2a0a3a');
+  for(let k=0;k<cue.tr.need;k++)circ(bx+sz*.8+k*cs*.7+cs*.25,y+cs*.45,cs*.2,k<cue.tr.n?'#7cf7a0':'rgba(255,255,255,.35)');
+  if(!cue.done){const pw=tw;g.fillStyle='rgba(255,255,255,.25)';g.fillRect(bx+sz*.75,y+cs*.8,pw,4);g.fillStyle='#ffc93a';g.fillRect(bx+sz*.75,y+cs*.8,pw*clamp(left/(cue.end-cue.t0),0,1),4)}
+  else txt('Geschafft!',bx+sz*.75+cs*.7*cue.tr.need+cs*.4,y+cs*.62,cs*.5,'#7cf7a0','left','#0a2a14');g.globalAlpha=1}}
+ else if(cue&&cue.life>0){cue.life-=dt*.22;const k=Math.min(1,(1-cue.life)*8),cs=Math.max(28,Math.min(W*.065,60))*(.7+.3*k);g.globalAlpha=Math.min(1,cue.life*3);txt(cue.txt,cx,hy*.72,cs,'#ff8fd8','center','#2a0a3a');g.globalAlpha=1}
  if(t<0){const sp=cur.custom?.6:cur.spb,n=Math.ceil(-t/sp);txt(t<-sp*3?'Bereit?':String(Math.min(3,n)),cx,H*.52,Math.min(W*.15,112),'#fff','center');
   txt(camOn?'Schlag mit der Hand in die Farbbahnen!':'Tippe auf die Bahnen!',cx,H*.52+Math.min(W*.065,50),Math.min(W*.042,28),'#7cf0ff','center');
   txt('Knochen und Tropfen sind für Marli',cx,H*.52+Math.min(W*.065,50)*1.8,Math.min(W*.034,22),'#ffe08a','center')}
  for(const p of pops){p.life-=dt*1.2;p.y-=55*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);txt(p.txt,p.x,p.y,22,p.col,'center','#1a0830');g.globalAlpha=1}}
  pops=pops.filter(p=>p.life>0);
  if(camOn&&video&&video.readyState>=2){const w=Math.min(170,W*.22),h=w*.75,x0=12,y0=H-h-12;g.globalAlpha=.9;camView(g,[x0,y0],w,h,dt);g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x0,y0,w,h);
-  if(ai&&!(lm&&performance.now()-lmAt<800))txt('Stell dich vor die Kamera!',cx,H*.3,Math.min(W*.05,36),'#fff','center')}}
+  if(ai&&!(lm&&performance.now()-lmAt<800))txt('Stell dich vor die Kamera!',cx,hy+(hitY-hy)*.35,Math.min(W*.042,30),'#fff','center')}}
 function drawParts(dt){g.globalCompositeOperation='lighter';for(const p of parts){p.life-=dt*1.3;p.vy+=p.gv*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life);circ(p.x,p.y,p.r,p.c)}}
  g.globalAlpha=1;g.globalCompositeOperation='source-over';parts=parts.filter(p=>p.life>0)}
 
@@ -821,7 +876,7 @@ $('sens').addEventListener('input',e=>{S.sens=+e.target.value;persist()});
 $('off').addEventListener('input',e=>{S.off=+e.target.value;offTxt();persist()});
 $('vibChk').addEventListener('change',e=>{S.vib=e.target.checked;persist()});
 $('camTest').addEventListener('click',async()=>{if(camOn){stopCam();$('camPrev').getContext('2d').clearRect(0,0,320,180);$('camPrev').hidden=true;$('camTest').textContent='Kamera testen';$('camInfo').textContent='';return}
- if(await startCam()){$('camPrev').hidden=false;$('camTest').textContent='Kamera aus';$('camInfo').textContent='Stell dich 1–2 Meter vor das Tablet. Schlag mit der Hand in eine Bahn: Sie blinkt auf, wenn es im Spiel ein Treffer wäre.'}});
+ if(await startCam()){$('camPrev').hidden=false;$('camTest').textContent='Kamera aus';testTr=null;$('camInfo').textContent='Stell dich 1–2 Meter vor das Tablet, am besten ganz im Bild. Schlag mit der Hand in eine Bahn: Sie blinkt auf. Mach Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen oder Kniebeuge – die KI zeigt hier, was sie erkannt hat.'}});
 $('fsBtn').addEventListener('click',()=>{try{const p=document.documentElement.requestFullscreen?.();p&&p.catch(()=>toast('Vollbild ist hier nicht erlaubt.'))}catch(e){toast('Vollbild ist hier nicht erlaubt.')}});
 let resetArm=0;$('resetBtn').addEventListener('click',()=>{if(!resetArm){resetArm=1;$('resetBtn').textContent='Wirklich? Nochmal tippen';setTimeout(()=>{resetArm=0;$('resetBtn').textContent='Fortschritt zurücksetzen'},4000);return}
  S.unlocked=1;S.stars={};S.best={};S.seenIntro=false;persist();resetArm=0;$('resetBtn').textContent='Fortschritt zurücksetzen';toast('Fortschritt zurückgesetzt.')});
@@ -867,7 +922,7 @@ if(onPages)checkUpdate(true);
 if(S.lastVer&&S.lastVer!==VERSION)toast('Update auf Version '+VERSION+' installiert. '+NOTES.slice(0,2).join(' · '),7000);
 S.lastVer=VERSION;persist();
 
-if(location.hash==='#ki-test')window.__ki={onPose,hands,get cur(){return cur},press,songT:()=>songT()};
+if(location.hash==='#ki-test')window.__ki={onPose,hands,get cur(){return cur},get cue(){return cue},press,songT:()=>songT(),feat,stepMove,bl,makeCue:(i,t,d)=>cue=makeCue(i,t,d)};
 resize();
 try{document.fonts&&document.fonts.load('800 40px "Baloo 2"').then(()=>{for(const k in thumbs)delete thumbs[k]})}catch(e){}
 renderTitle();requestAnimationFrame(frame);

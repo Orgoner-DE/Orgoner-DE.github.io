@@ -10,6 +10,7 @@ Tanz- und Rhythmusspiel ab 8 Jahren. Pauline und ihr Hund Marli tanzen sich in 1
 - Freies Tanzen ohne Hunger-Anzeige
 - Eigene Lieder laden: Takt wird automatisch erkannt, Lieder bleiben nur auf dem Gerät (IndexedDB)
 - **KI-Kamera** (MediaPipe Pose, Ordner `ki/`, Apache-2.0): erkennt Körper und Hände, ein Hand-Schlag in eine Farbbahn ersetzt das Antippen. Läuft komplett auf dem Gerät, Kamerabilder werden nicht gespeichert oder verschickt. Antippen geht weiterhin.
+- **Tanz-Aufgaben** mit der KI-Kamera: Arme hoch, Hampelmann, Hüpfen, Klatschen, Winken, Drehen, Kniebeuge – erkannt am Skelett, +500 Punkte und ein Marli-Trick pro geschaffter Aufgabe; Bewegungs-Test in den Einstellungen
 - Name der Hauptfigur einstellbar
 - Installierbar (Chrome → „Zum Startbildschirm hinzufügen“), offline, Update-Funktion über `version.json`
 
