@@ -1,0 +1,13 @@
+Name: 2H4Y Daten-Manager
+Version: 1.2.0
+Package: de.orgoner.datenmanager
+versionCode: 120
+Android: 7.0 (API 24) oder neuer, Ziel-API 34
+Signatur: Release-Schlüssel (v2 + v3), Zertifikat SHA-256
+1B:43:50:E1:F9:9F:5B:4C:D0:EC:AD:3D:B4:0A:78:30:F3:9B:1D:F3:5C:9C:EE:E9:E9:A8:BD:A6:78:16:3E:E7
+APK SHA-256: 6f77b4ae74b4e92bd7be5362813ff83ea15fa69b38b3477bdd760012886e4cad
+
+Daten-Manager mit drei Ansichten (Tabelle, Karten, Kanban), Suche, Filtern,
+Import/Export (JSON, CSV). Läuft offline, Daten bleiben auf dem Gerät.
+Web-Version: https://orgoner-de.github.io/datenmanager/
+Update-Quelle: https://orgoner-de.github.io/datenmanager/version.json

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2H4Y Daten-Manager</title>
+<meta name="claude:search" content="Ein Daten-Manager zum Anlegen, Bearbeiten, Suchen und Filtern von Einträgen mit Kategorie, Status, Priorität, Tags, Datum und Wert. Drei umschaltbare Ansichten: Tabelle, Karten und Kanban-Board. Dunkles Cyberpunk-Design mit Magenta- und Cyan-Akzenten. Ähnlich einer kleinen Datenbank, Notion-Tabelle oder Trello-Board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1f7,#0a0a12);--pan:light-dark(#ffffff,#14141f);--pan2:light-dark(#ebe8f2,#1c1c2b);--ink:light-dark(#16121f,#ece9f5);--dim:light-dark(#5d5670,#9a95ad);--line:light-dark(#d9d3e4,#2a2a3d);--mag:light-dark(#c4009f,#ff2bd6);--cy:light-dark(#007a8a,#00f0ff);--ok:light-dark(#0d8a4a,#3dff9a);--warn:light-dark(#b25e00,#ffb020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);padding:8px 12px;width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,light-dark(#ffffff,#12101d),var(--bg));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,light-dark(#0000,#ffffff06) 3px 4px)}
+.hw{max-width:1240px;margin:auto;padding:18px 16px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand small{display:block;color:var(--dim);font-size:13px}
+.brand h1{font-size:clamp(28px,6vw,40px)}
+.brand h1 b{color:var(--mag);font-weight:700}
+.ver{font-size:13px;color:var(--cy);border:1px solid var(--cy);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle;font-family:Inter}
+.hact{display:flex;gap:8px;flex-wrap:wrap}
+.pri{background:var(--mag);border-color:var(--mag);color:#fff;font-weight:600}
+.upd{display:none;background:var(--cy);color:#001418;border-color:var(--cy);font-weight:600}
+.upd.on{display:inline-block}
+</style>
+<header>
+ <div class="hw">
+  <div class="brand"><small>2HARD4YOU // Mittelthüringen 777</small><h1>Daten-<b>Manager</b><span class="ver" id="ver"></span></h1></div>
+  <div class="hact">
+   <button class="upd" id="updBtn">Update verfügbar</button>
+   <button id="menuBtn" aria-haspopup="dialog">Daten &amp; Update</button>
+   <button class="pri" id="addBtn">+ Neuer Eintrag</button>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{max-width:1240px;margin:auto;padding:14px 16px 6px;display:grid;gap:10px}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:5px}
+.views a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;text-decoration:none;color:var(--dim);font-weight:600}
+.views a[aria-current=page]{background:var(--pan2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--mag)}
+.views svg{width:18px;height:18px;flex:none}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters select{padding-inline:8px;font-size:15px}.filters input{grid-column:1/-1}}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:14px}
+.stats b{color:var(--ink);font-family:"Chakra Petch";font-size:20px;margin-right:4px}
+.stats .m b{color:var(--mag)}.stats .c b{color:var(--cy)}
+</style>
+<section class="bar">
+ <nav class="views" aria-label="Ansicht">
+  <a href="#tabelle" data-v="tabelle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>Tabelle</a>
+  <a href="#karten" data-v="karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Karten</a>
+  <a href="#kanban" data-v="kanban"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/></svg>Kanban</a>
+ </nav>
+ <div class="filters">
+  <input id="q" type="search" placeholder="Suchen in Titel, Tags, Notiz …" aria-label="Suche">
+  <select id="fKat" aria-label="Kategorie filtern"></select>
+  <select id="fStat" aria-label="Status filtern"></select>
+  <select id="fPrio" aria-label="Priorität filtern"></select>
+ </div>
+ <div class="stats" id="stats"></div>
+</section>
+
+<style>
+main{max-width:1240px;margin:auto;padding:8px 16px 60px}
+.empty{text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:16px;color:var(--dim)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+.empty div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+table{width:100%;border-collapse:collapse;background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--dim);font-weight:600;white-space:nowrap}
+th button{min-height:32px;padding:0 6px;border:0;background:none;color:inherit;font-weight:600}
+th button[aria-sort]{color:var(--cy)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--pan2)}
+td.t{font-weight:600}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.s-offen{color:var(--warn)}.s-aktiv{color:var(--cy)}.s-erledigt{color:var(--ok)}
+.p-hoch{color:var(--mag)}.p-mittel{color:var(--cy)}.p-niedrig{color:var(--dim)}
+.tag{display:inline-block;font-size:13px;color:var(--dim);background:var(--pan2);border-radius:6px;padding:2px 7px;margin:2px 4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;cursor:pointer;position:relative}
+.card:hover{border-color:var(--mag)}
+.card::before{content:"";position:absolute;top:-1px;left:-1px;width:16px;height:16px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);border-radius:14px 0 0 0}
+.card h3{font-size:19px}
+.card p{margin:0;color:var(--dim);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--dim)}
+.meta .v{margin-left:auto;font-family:"Chakra Petch";font-size:17px;color:var(--ink)}
+.kb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.kb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.kb .col{flex:0 0 86%;scroll-snap-align:start}}
+.col{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:10px;align-content:start;min-height:200px}
+.col.drop{outline:2px dashed var(--mag)}
+.col h2{font-size:18px;display:flex;justify-content:space-between;padding:4px 4px 0}
+.col h2 span{color:var(--dim);font-family:Inter;font-size:14px}
+.kc{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.kc[draggable]{cursor:grab}
+.kc h3{font-size:16px;cursor:pointer}
+.more{display:block;width:100%;margin-top:12px;color:var(--cy);font-weight:600}
+.mv{display:flex;gap:6px}.mv button{flex:1;min-height:36px;font-size:14px;padding:0 8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(6.5em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+</style>
+<main id="out" aria-live="polite"></main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--pan);color:var(--ink);padding:0;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:#000a}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}
+.db{padding:16px 18px;display:grid;gap:12px;overflow:auto}
+.db label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.df{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line)}
+.del{color:var(--mag);margin-right:auto}
+.x{min-height:40px;width:44px;padding:0;font-size:20px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.box h3{font-size:16px}
+.box .r{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--dim)}
+.log{font-size:14px;margin:0;padding-left:18px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:9;max-width:92vw}
+#toast.on{display:flex}#toast span{white-space:nowrap}
+#toast button{min-height:36px;background:var(--mag);color:#fff;border:0}
+</style>
+<dialog id="ed" aria-labelledby="edT">
+ <form id="edF" method="dialog">
+  <div class="dh"><h2 id="edT">Eintrag</h2><button type="button" class="x" data-close aria-label="Schließen">×</button></div>
+  <div class="db">
+   <label>Titel<input id="fTitle" required maxlength="120"></label>
+   <div class="two">
+    <label>Kategorie<input id="fCat" list="catList" maxlength="40"></label>
+    <label>Datum<input id="fDate" type="date"></label>
+   </div>
+   <datalist id="catList"></datalist>
+   <div class="two">
+    <label>Status<select id="fStatus"></select></label>
+    <label>Priorität<select id="fPr"></select></label>
+   </div>
+   <div class="two">
+    <label>Wert (Zahl)<input id="fVal" type="number" step="any" inputmode="decimal"></label>
+    <label>Tags (Komma)<input id="fTags" maxlength="200"></label>
+   </div>
+   <label>Notiz<textarea id="fNote" rows="4" maxlength="4000"></textarea></label>
+  </div>
+  <div class="df"><button type="button" class="del" id="delBtn">Löschen</button><button type="button" data-close>Abbrechen</button><button class="pri" type="submit">Speichern</button></div>
+ </form>
+</dialog>
+
+<dialog id="menu" aria-labelledby="mT">
+ <div class="dh"><h2 id="mT">Daten &amp; Update</h2><button type="button" class="x" data-close aria-label="Schließen">×</button></div>
+ <div class="db">
+  <div class="box">
+   <h3>Update</h3>
+   <div class="note" id="updInfo"></div>
+   <div class="r"><button id="chkBtn">Auf Updates prüfen</button><a id="apkDl" class="note" href="https://github.com/Orgoner-DE/Orgoner-DE.github.io/raw/main/downloads/2H4Y-Daten-Manager-1.2.0.apk" style="align-self:center;color:var(--cy)">Android-App (APK) herunterladen</a></div>
+   <ul class="log" id="chlog"></ul>
+  </div>
+  <div class="box">
+   <h3>Speicher</h3>
+   <div class="note" id="store"></div>
+  </div>
+  <div class="box">
+   <h3>Export</h3>
+   <div class="r"><button id="exJson">JSON speichern</button><button id="exCsv">CSV speichern</button><button id="cpJson">JSON kopieren</button></div>
+  </div>
+  <div class="box">
+   <h3>Import</h3>
+   <div class="r"><label class="note" style="flex:1">JSON- oder CSV-Datei<input type="file" id="imFile" accept=".json,.csv,application/json,text/csv"></label></div>
+   <textarea id="imText" rows="3" placeholder="… oder JSON hier einfügen"></textarea>
+   <div class="r"><button id="imBtn">Einfügen importieren</button></div>
+   <div class="note">Import fügt hinzu; gleiche IDs werden überschrieben.</div>
+  </div>
+ </div>
+</dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="toastU" hidden>Rückgängig</button></div>
+
+<script>
+{
+const VERSION='1.2.0';
+const CHANGELOG=[['1.2.0','Android-App (APK): läuft offline, Export über den Android-Dateidialog, Import aus Dateien, Zurück-Taste wechselt die Ansicht'],['1.1.0','Performance: flüssig auch bei 5.000+ Einträgen, Import ohne Hänger, Suche mit mehreren Wörtern, seitenweise Anzeige mit automatischem Nachladen'],['1.0.0','Erste Version: Tabelle, Karten, Kanban, Suche, Filter, Sortierung, Import/Export, Update-Funktion']];
+const UPDATE_URL='https://orgoner-de.github.io/datenmanager/version.json';
+const STATUS=[['offen','Offen'],['aktiv','In Arbeit'],['erledigt','Erledigt']];
+const PRIO=[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']];
+const SAMPLE=[
+ {title:'Diff-Öl 50k testen',cat:'RC Drift',status:'aktiv',prio:'hoch',tags:['diff','setup'],date:'',val:12.9,note:'Vergleich mit 30k auf Teppich.'},
+ {title:'Gyro-Gain neu einstellen',cat:'RC Drift',status:'offen',prio:'mittel',tags:['gyro'],date:'',val:null,note:''},
+ {title:'Spurstangen drucken (PETG)',cat:'3D-Druck',status:'offen',prio:'hoch',tags:['petg','a1 mini'],date:'',val:3.2,note:'0,2 mm Layer, 4 Wände.'},
+ {title:'Filament-Bestand prüfen',cat:'3D-Druck',status:'erledigt',prio:'niedrig',tags:['lager'],date:'',val:null,note:''},
+ {title:'Groovebox Preset sichern',cat:'Audio',status:'aktiv',prio:'mittel',tags:['tribe16','backup'],date:'',val:null,note:''},
+ {title:'Felgen 6 mm Offset',cat:'Teile',status:'offen',prio:'niedrig',tags:['jdm'],date:'',val:24.99,note:'Bestellen, wenn Budget passt.'}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=(arr,k)=>(arr.find(a=>a[0]===k)||[k,k])[1];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d&&m?`${d}.${m}.${y}`:s};
+const fmtNum=v=>v==null||v===''||isNaN(v)?'':Number(v).toLocaleString('de-DE',{maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS={get(k,d){try{const v=localStorage.getItem('2h4y-dm-'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('2h4y-dm-'+k,JSON.stringify(v))}catch{}}};
+
+let items=new Map();
+let dataVer=0,catVer=-1,catCache=[],filtKey='';
+const touch=()=>{dataVer++};
+let db=null,dbOk=false,editing=null,undoFn=null,toastT=0;
+const st=Object.assign({view:'tabelle',q:'',kat:'',stat:'',prio:'',sort:'date',dir:-1},LS.get('settings',{}));
+let dragId=null;
+
+/* ---------- Speicher ---------- */
+function clean(o){
+ return {id:String(o.id||uid()),title:String(o.title||'Ohne Titel').slice(0,120),cat:String(o.cat||'').slice(0,40),
+  status:STATUS.some(s=>s[0]===o.status)?o.status:'offen',prio:PRIO.some(p=>p[0]===o.prio)?o.prio:'mittel',
+  tags:(Array.isArray(o.tags)?o.tags:String(o.tags||'').split(',')).map(t=>String(t).trim()).filter(Boolean).slice(0,20),
+  date:/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:'',val:o.val===''||o.val==null||isNaN(o.val)?null:Number(o.val),
+  note:String(o.note||'').slice(0,4000),updated:o.updated||Date.now(),created:o.created||Date.now()};
+}
+let svT=0,quotaWarned=false;
+function flushLocal(){clearTimeout(svT);svT=0;try{localStorage.setItem('2h4y-dm-items',JSON.stringify([...items.values()]))}catch(e){if(!quotaWarned){quotaWarned=true;toast('Lokaler Speicher voll – bitte exportieren')}}LS.set('settings',st)}
+function saveLocal(){if(!svT)svT=setTimeout(flushLocal,400)}
+addEventListener('pagehide',()=>svT&&flushLocal());
+document.addEventListener('visibilitychange',()=>document.hidden&&svT&&flushLocal());
+async function cloudSet(list){
+ if(!dbOk||!list.length)return;let fail=0;
+ for(let i=0;i<list.length;i+=25){const r=await Promise.allSettled(list.slice(i,i+25).map(o=>db.doc('items/'+o.id).set(o)));fail+=r.filter(x=>x.status==='rejected').length}
+ if(fail)toast(`${fail} Einträge nicht in der Cloud gespeichert – lokal gesichert`);
+}
+async function putMany(arr){
+ const now=Date.now(),out=[];
+ for(const x of arr){const o=clean(x);o.updated=now;items.set(o.id,o);out.push(o)}
+ touch();saveLocal();render();await cloudSet(out);return out;
+}
+async function put(o){return(await putMany([o]))[0]}
+async function remove(id){
+ items.delete(id);touch();saveLocal();render();
+ if(dbOk)try{await db.doc('items/'+id).delete()}catch(e){toast('Cloud-Löschen fehlgeschlagen')}
+}
+function loadLocal(){for(const o of LS.get('items',[]))items.set(o.id,clean(o))}
+
+/* ---------- Filter & Sortierung ---------- */
+const HAY=new WeakMap();
+function hay(o){let h=HAY.get(o);if(h==null){h=(o.title+' '+o.cat+' '+o.tags.join(' ')+' '+o.note).toLowerCase();HAY.set(o,h)}return h}
+function list(){
+ const q=st.q.trim().toLowerCase();
+ const terms=q.split(/\s+/).filter(Boolean);
+ let a=[...items.values()].filter(o=>(!st.kat||o.cat===st.kat)&&(!st.stat||o.status===st.stat)&&(!st.prio||o.prio===st.prio)&&
+  (!terms.length||terms.every(t=>hay(o).includes(t))));
+ const pr={hoch:0,mittel:1,niedrig:2},sr={offen:0,aktiv:1,erledigt:2};
+ const key={title:o=>o.title.toLowerCase(),cat:o=>o.cat.toLowerCase(),status:o=>sr[o.status],prio:o=>pr[o.prio],date:o=>o.date||'',val:o=>o.val??-Infinity,updated:o=>o.updated}[st.sort]||(o=>o.updated);
+ a.sort((x,y)=>{const A=key(x),B=key(y);return(A<B?-1:A>B?1:0)*st.dir||y.updated-x.updated});
+ return a;
+}
+function cats(){if(catVer!==dataVer){catCache=[...new Set([...items.values()].map(o=>o.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));catVer=dataVer}return catCache}
+
+/* ---------- Render ---------- */
+function fillFilters(){
+ const c=cats().slice(),k=c.join('\u0001')+'|'+st.kat+'|'+st.stat+'|'+st.prio;if(k===filtKey)return;filtKey=k;if(st.kat&&!c.includes(st.kat))c.push(st.kat);
+ $('fKat').innerHTML='<option value="">Kategorie</option>'+c.map(k=>`<option ${k===st.kat?'selected':''} value="${esc(k)}">${esc(k)}</option>`).join('');
+ $('fStat').innerHTML='<option value="">Status</option>'+STATUS.map(([k,l])=>`<option ${k===st.stat?'selected':''} value="${k}">${l}</option>`).join('');
+ $('fPrio').innerHTML='<option value="">Priorität</option>'+PRIO.map(([k,l])=>`<option ${k===st.prio?'selected':''} value="${k}">${l}</option>`).join('');
+ $('catList').innerHTML=cats().map(k=>`<option value="${esc(k)}">`).join('');
+}
+const pill=o=>`<span class="pill s-${o.status}">${lab(STATUS,o.status)}</span>`;
+const ppill=o=>`<span class="pill p-${o.prio}">${lab(PRIO,o.prio)}</span>`;
+const tags=o=>o.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('');
+
+function vTable(a){
+ const cols=[['title','Titel'],['cat','Kategorie'],['status','Status'],['prio','Priorität'],['date','Datum'],['val','Wert']];
+ return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(([k,l])=>`<th${k==='val'?' class="num"':''}><button data-sort="${k}" ${st.sort===k?`aria-sort="${st.dir>0?'ascending':'descending'}"`:''}>${l}${st.sort===k?(st.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}<th>Tags</th></tr></thead><tbody>${
+ a.slice(0,shown).map(o=>`<tr data-id="${esc(o.id)}" tabindex="0"><td class="t" data-l="Titel">${esc(o.title)}</td><td data-l="Kategorie">${esc(o.cat)}</td><td data-l="Status">${pill(o)}</td><td data-l="Priorität">${ppill(o)}</td><td data-l="Datum">${fmtDate(o.date)}</td><td class="num" data-l="Wert">${fmtNum(o.val)}</td><td data-l="Tags">${tags(o)}</td></tr>`).join('')}</tbody></table></div>${moreBtn(a.length-shown)}`;
+}
+function vCards(a){
+ return `<div class="grid">${a.slice(0,shown).map(o=>`<article class="card" data-id="${esc(o.id)}" tabindex="0"><div class="meta">${pill(o)}${ppill(o)}<span class="v">${fmtNum(o.val)}</span></div><h3>${esc(o.title)}</h3>${o.note?`<p>${esc(o.note)}</p>`:''}<div class="meta"><span>${esc(o.cat)}</span>${o.date?`<span>· ${fmtDate(o.date)}</span>`:''}</div><div>${tags(o)}</div></article>`).join('')}</div>${moreBtn(a.length-shown)}`;
+}
+function vKanban(a){
+ return `<div class="kb">${STATUS.map(([k,l],i)=>{const c=a.filter(o=>o.status===k);return `<section class="col" data-col="${k}"><h2>${l}<span>${c.length}</span></h2>${
+ c.slice(0,shown).map(o=>`<div class="kc" draggable="true" data-kid="${esc(o.id)}"><div class="meta">${ppill(o)}<span>${esc(o.cat)}</span><span class="v">${fmtNum(o.val)}</span></div><h3 data-id="${esc(o.id)}" tabindex="0">${esc(o.title)}</h3><div class="mv">${i>0?`<button data-mv="${esc(o.id)}" data-to="${STATUS[i-1][0]}" aria-label="Nach ${STATUS[i-1][1]}">◀ ${STATUS[i-1][1]}</button>`:''}${i<2?`<button data-mv="${esc(o.id)}" data-to="${STATUS[i+1][0]}" aria-label="Nach ${STATUS[i+1][1]}">${STATUS[i+1][1]} ▶</button>`:''}</div></div>`).join('')}${moreBtn(c.length-shown)}</section>`}).join('')}</div>`;
+}
+const moreIO='IntersectionObserver' in window?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){moreIO.disconnect();shown+=PAGE;render()}},{rootMargin:'600px'}):null;
+const PAGE=150;let shown=PAGE,viewKey='';
+const moreBtn=n=>n>0?`<button class="more" data-act="more">Weitere ${Math.min(n,PAGE)} anzeigen · noch ${n}</button>`:'';
+let rq=0;
+function render(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})}
+function draw(){
+ fillFilters();
+ document.querySelectorAll('.views a').forEach(x=>{if(x.dataset.v===st.view)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ const vk=[st.view,st.q,st.kat,st.stat,st.prio,st.sort,st.dir].join('|');if(vk!==viewKey){viewKey=vk;shown=PAGE}
+ const all=[...items.values()],a=list(),sum=a.reduce((s,o)=>s+(o.val||0),0);
+ $('stats').innerHTML=`<span><b>${a.length}</b>von ${all.length} Einträgen</span><span class="c"><b>${a.filter(o=>o.status==='aktiv').length}</b>in Arbeit</span><span class="m"><b>${a.filter(o=>o.prio==='hoch'&&o.status!=='erledigt').length}</b>hoch offen</span><span><b>${fmtNum(sum)||0}</b>Summe Wert</span>`;
+ const out=$('out');
+ if(!all.length){out.innerHTML=`<div class="empty"><h2>Noch keine Daten</h2>Leg deinen ersten Eintrag an oder lade Beispieldaten zum Ausprobieren.<div><button class="pri" data-act="add">+ Neuer Eintrag</button><button data-act="sample">Beispieldaten laden</button></div></div>`;return}
+ if(!a.length){out.innerHTML=`<div class="empty"><h2>Nichts gefunden</h2>Kein Eintrag passt zu Suche oder Filter.<div><button data-act="reset">Filter zurücksetzen</button></div></div>`;return}
+ out.innerHTML=st.view==='karten'?vCards(a):st.view==='kanban'?vKanban(a):vTable(a);
+ moreIO&&out.querySelectorAll('.more').forEach(b=>moreIO.observe(b));
+ saveLocal();
+}
+
+/* ---------- Editor ---------- */
+$('fStatus').innerHTML=STATUS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('fPr').innerHTML=PRIO.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+function openEd(id,draft){
+ const o=draft||(id&&items.get(id))||{status:st.view==='kanban'?'offen':(st.stat||'offen'),prio:'mittel',cat:st.kat,date:today(),tags:[]};
+ editing=id||null;
+ $('edT').textContent=editing?'Eintrag bearbeiten':'Neuer Eintrag';
+ $('fTitle').value=o.title||'';$('fCat').value=o.cat||'';$('fDate').value=o.date||'';$('fStatus').value=o.status||'offen';
+ $('fPr').value=o.prio||'mittel';$('fVal').value=o.val??'';$('fTags').value=(o.tags||[]).join(', ');$('fNote').value=o.note||'';
+ $('delBtn').hidden=!editing;
+ $('ed').showModal();$('fTitle').focus();
+}
+function draft(){return{title:$('fTitle').value,cat:$('fCat').value.trim(),date:$('fDate').value,status:$('fStatus').value,prio:$('fPr').value,val:$('fVal').value===''?null:Number($('fVal').value),tags:$('fTags').value,note:$('fNote').value}}
+$('edF').addEventListener('submit',async e=>{
+ e.preventDefault();const d=draft();if(!d.title.trim()){$('fTitle').focus();return}
+ const old=editing&&items.get(editing);
+ await put(Object.assign({},old||{},d,{id:editing||uid(),created:old?.created}));
+ $('ed').close();editing=null;toast(old?'Gespeichert':'Eintrag angelegt');
+});
+$('delBtn').addEventListener('click',()=>{
+ const o=items.get(editing);if(!o)return;$('ed').close();editing=null;remove(o.id);
+ toast(`„${o.title}“ gelöscht`,()=>put(o));
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('dialog').close();editing=null}));
+$('ed').addEventListener('close',()=>{editing=null});
+
+/* ---------- Toast mit Rückgängig ---------- */
+function toast(t,undo){
+ $('toastT').textContent=t;undoFn=undo||null;$('toastU').hidden=!undo;$('toast').classList.add('on');
+ clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},undo?6000:2500);
+}
+$('toastU').addEventListener('click',()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove('on');});
+
+/* ---------- Ereignisse ---------- */
+$('addBtn').addEventListener('click',()=>openEd());
+$('q').value=st.q;
+let qT=0;$('q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{st.q=e.target.value;render()},140)});
+$('fKat').addEventListener('change',e=>{st.kat=e.target.value;render()});
+$('fStat').addEventListener('change',e=>{st.stat=e.target.value;render()});
+$('fPrio').addEventListener('change',e=>{st.prio=e.target.value;render()});
+const out=$('out');
+out.addEventListener('click',async e=>{
+ const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;st.dir=st.sort===k?-st.dir:(k==='title'||k==='cat'?1:-1);st.sort=k;render();return}
+ const m=e.target.closest('[data-mv]');if(m){const o=items.get(m.dataset.mv);if(o){const prev=o.status;await put({...o,status:m.dataset.to});toast(`→ ${lab(STATUS,m.dataset.to)}`,()=>put({...items.get(o.id),status:prev}))}return}
+ const act=e.target.closest('[data-act]');
+ if(act){const a=act.dataset.act;
+  if(a==='more'){shown+=PAGE;render()}
+  if(a==='add')openEd();
+  if(a==='reset'){Object.assign(st,{q:'',kat:'',stat:'',prio:''});$('q').value='';render()}
+  if(a==='sample'){const d=today();await putMany(SAMPLE.map(o=>({...o,date:d,id:uid()})));toast('Beispieldaten geladen')}
+  return}
+ const r=e.target.closest('[data-id]');if(r)openEd(r.dataset.id);
+});
+out.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.id){e.preventDefault();openEd(e.target.dataset.id)}});
+out.addEventListener('dragstart',e=>{const c=e.target.closest('[data-kid]');if(c){dragId=c.dataset.kid;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch{}}});
+out.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&dragId){e.preventDefault();document.querySelectorAll('.col.drop').forEach(x=>x!==c&&x.classList.remove('drop'));c.classList.add('drop')}});
+out.addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c&&!c.contains(e.relatedTarget))c.classList.remove('drop')});
+out.addEventListener('drop',async e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();c.classList.remove('drop');const o=items.get(dragId);dragId=null;if(o&&o.status!==c.dataset.col){const prev=o.status;await put({...o,status:c.dataset.col});toast(`→ ${lab(STATUS,c.dataset.col)}`,()=>put({...items.get(o.id),status:prev}))}});
+out.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.col.drop').forEach(x=>x.classList.remove('drop'))});
+
+addEventListener('claude:export',e=>e.detail?.setRows?.('#out',list().map(o=>({Titel:o.title,Kategorie:o.cat,Status:lab(STATUS,o.status),Priorität:lab(PRIO,o.prio),Datum:fmtDate(o.date),Wert:fmtNum(o.val),Tags:o.tags.join(', '),Notiz:o.note}))));
+
+/* ---------- Ansicht per #hash ---------- */
+const VIEWS=['tabelle','karten','kanban'];
+function route(){const h=location.hash.slice(1);if(VIEWS.includes(h))st.view=h;render()}
+addEventListener('hashchange',route);
+if(!VIEWS.includes(location.hash.slice(1))&&VIEWS.includes(st.view)&&st.view!=='tabelle'){try{history.replaceState(null,'','#'+st.view)}catch{}}
+
+/* ---------- Export / Import ---------- */
+function toCsv(){
+ const h=['id','title','cat','status','prio','date','val','tags','note'];
+ const q=v=>{v=v==null?'':String(v);return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return '\ufeff'+h.join(';')+'\n'+[...items.values()].map(o=>h.map(k=>q(k==='tags'?o.tags.join(', '):o[k])).join(';')).join('\n');
+}
+function parseCsv(t){
+ t=t.replace(/^\ufeff/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}
+  else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ const h=rows.shift()||[];
+ return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),r[i]])));
+}
+async function importArr(arr){
+ if(!Array.isArray(arr))arr=arr&&Array.isArray(arr.items)?arr.items:[];
+ const ok=arr.filter(o=>o&&typeof o==='object');const n=ok.length;const p=putMany(ok);
+ toast(n?`${n} Einträge importiert`:'Keine gültigen Einträge gefunden');
+ await p;
+}
+async function save(name,data,type){
+ if(window.Android?.saveFile){try{Android.saveFile(name,data,type);return}catch{}}
+ const dl=await (window.claude?.use?.('downloads')??null);
+ if(dl){try{await dl.save({filename:name,data:new Blob([data],{type})});return}catch(e){if(e?.code==='declined'||/declin|cancel/i.test(e?.message||''))return}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch{}
+ toast('Download blockiert? Nutze „JSON kopieren“.');
+}
+const stamp=()=>today();
+$('exJson').addEventListener('click',()=>save(`datenmanager-${stamp()}.json`,JSON.stringify({app:'2H4Y Daten-Manager',version:VERSION,items:[...items.values()]},null,2),'application/json'));
+$('exCsv').addEventListener('click',()=>save(`datenmanager-${stamp()}.csv`,toCsv(),'text/csv'));
+$('cpJson').addEventListener('click',async()=>{if(window.Android?.copy){try{Android.copy(JSON.stringify([...items.values()],null,2));toast('JSON kopiert');return}catch{}}try{await navigator.clipboard.writeText(JSON.stringify([...items.values()],null,2));toast('JSON kopiert')}catch{$('imText').value=JSON.stringify([...items.values()],null,2);$('imText').select();toast('Kopieren blockiert – Text markiert')}});
+$('imFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();e.target.value='';try{await importArr(/\.csv$/i.test(f.name)||!/^\s*[\[{]/.test(t)?parseCsv(t):JSON.parse(t))}catch{toast('Datei konnte nicht gelesen werden')}});
+$('imBtn').addEventListener('click',async()=>{const t=$('imText').value.trim();if(!t)return;try{await importArr(/^\s*[\[{]/.test(t)?JSON.parse(t):parseCsv(t));$('imText').value=''}catch{toast('Text konnte nicht gelesen werden')}});
+
+/* ---------- Update-Funktion ---------- */
+const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0};
+function updInfo(msg){
+ $('ver').textContent='v'+VERSION;
+ $('updInfo').textContent=msg||`Installiert: v${VERSION}${window.Android?' (Android-App)':''}. Deine Daten und Einstellungen bleiben bei jedem Update erhalten.`;
+ $('chlog').innerHTML=CHANGELOG.map(([v,t])=>`<li><b>v${v}</b> – ${esc(t)}</li>`).join('');
+}
+async function checkUpdate(manual){
+ let remote=null;
+ try{const r=await fetch(UPDATE_URL+'?t='+Date.now(),{cache:'no-store'});if(r.ok)remote=await r.json()}catch{}
+ if(remote&&remote.version&&cmp(String(remote.version),VERSION)>0){
+  $('updBtn').classList.add('on');$('updBtn').textContent=`Update v${remote.version}`;
+  $('updBtn').onclick=()=>{const t=window.Android&&remote.apk?remote.apk:remote.url;location.href=(t&&/^https:\/\//.test(t)?t:location.href.split('#')[0])};
+  updInfo(`Neue Version v${remote.version} verfügbar (installiert: v${VERSION}).`);return;
+ }
+ if(manual){
+  if(remote)updInfo(`Du hast die neueste Version (v${VERSION}).`);
+  else if(window.Android)updInfo(`Installiert: v${VERSION}. Update-Server nicht erreichbar – bitte später erneut prüfen.`);else{updInfo(`Installiert: v${VERSION}. Hier werden Updates automatisch eingespielt – die Seite lädt beim Prüfen neu.`);setTimeout(()=>location.reload(),900)}
+ }
+}
+$('chkBtn').addEventListener('click',()=>checkUpdate(true));
+const lastV=LS.get('lastVersion',null);
+if(lastV&&cmp(VERSION,lastV)>0)setTimeout(()=>toast(`Aktualisiert auf v${VERSION}`),600);
+LS.set('lastVersion',VERSION);
+$('menuBtn').addEventListener('click',()=>{updInfo();$('store').textContent=dbOk?'Cloud-Speicher aktiv – Daten liegen sicher beim Artefakt und auf allen deinen Geräten gleich. Lokale Kopie als Backup.':(window.Android?'Lokaler Speicher auf diesem Gerät.':'Lokaler Speicher (dieser Browser).')+' Mach regelmäßig einen Export als Backup.';$('menu').showModal()});
+
+if(window.Android)$('apkDl').hidden=true;
+/* ---------- Start ---------- */
+loadLocal();updInfo();route();checkUpdate(false);
+
+/* Cloud-Speicher (db) */
+(async()=>{
+ const d=await (window.claude?.use?.('db')??null);if(!d)return;
+ db=d;let first=true;
+ const timer=setTimeout(()=>{if(!dbOk)toast('Cloud-Speicher antwortet nicht – lokal weiter')},10000);
+ try{
+  db.collection('items').onSnapshot(snap=>{
+   clearTimeout(timer);
+   if(first&&snap.metadata?.fromCache)return;
+   dbOk=true;
+   const remote=new Map();for(const s of snap.docs){const o=s.data();if(o)remote.set(String(o.id||s.id),clean({...o,id:o.id||s.id}))}
+   if(first){first=false;
+    /* lokale Einträge, die noch nicht in der Cloud sind, hochladen */
+    for(const [id,o] of items)if(!remote.has(id)){remote.set(id,o);db.doc('items/'+id).set(o).catch(()=>{})}
+   }
+   items=remote;touch();saveLocal();render();
+  },err=>{clearTimeout(timer);dbOk=false});
+ }catch{dbOk=false}
+})();
+
+/* Entwurf im Editor über Neuladen hinweg behalten */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({d:$('ed').open?draft():null,id:editing}));
+hot?.ready?.(data=>{if(data?.d)openEd(data.id&&items.has(data.id)?data.id:null,data.d)});
+}
+</script>
+</body>
+</html>

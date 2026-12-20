@@ -1,0 +1,11 @@
+{
+ "version": "1.2.0",
+ "date": "2026-12-20",
+ "html": "index.html",
+ "notes": [
+  "Android-App (APK): läuft offline, Export über den Android-Dateidialog, Import aus Dateien",
+  "Performance: flüssig auch bei 5.000+ Einträgen"
+ ],
+ "url": "https://orgoner-de.github.io/datenmanager/",
+ "apk": "https://github.com/Orgoner-DE/Orgoner-DE.github.io/raw/main/downloads/2H4Y-Daten-Manager-1.2.0.apk"
+}
