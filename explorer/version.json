@@ -1,0 +1,11 @@
+{
+ "version": "1.0.0",
+ "date": "2026-12-20",
+ "notes": [
+  "Erste Version: alle Laufwerke (intern, SD-Karte, USB-OTG, System nur lesen)",
+  "Liste, Raster und Details; Kopieren, Verschieben, Löschen, Umbenennen, ZIP, Suche, Editor",
+  "Anpassungen: Akzentfarbe, Hell/Dunkel, Raster- und Schriftgröße, Sortierung, versteckte Dateien"
+ ],
+ "url": "https://orgoner-de.github.io/explorer/",
+ "apk": "https://github.com/Orgoner-DE/Orgoner-DE.github.io/raw/main/downloads/2H4Y-Explorer-1.0.0.apk"
+}

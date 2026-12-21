@@ -1,0 +1,15 @@
+Name: 2H4Y Explorer
+Version: 1.0.0
+Package: de.orgoner.explorer
+versionCode: 100
+Android: 7.0 (API 24) oder neuer, Ziel-API 34
+Signatur: Release-Schlüssel (v2 + v3), Zertifikat SHA-256
+3a781a46f1186e06ab0dc020e844e46028770ee522db76c3cd96073572c13304
+APK SHA-256: 0d90e72e85b80737500f7bbc6734e4cbfe1f39ea9a897626c314c3a6da0d8f89
+
+Dateimanager für alle Laufwerke (intern, SD-Karte, USB-OTG, System nur lesen).
+Liste/Raster/Details, Kopieren, Verschieben, Löschen, Umbenennen, ZIP, Suche,
+Text-Editor, Öffnen mit/Teilen, Anpassungen, Update-Funktion.
+Berechtigung: „Zugriff auf alle Dateien“ (MANAGE_EXTERNAL_STORAGE).
+Info-Seite: https://orgoner-de.github.io/explorer/
+Quellcode: https://github.com/Orgoner-DE/OrgonerKit/tree/explorer
