@@ -1,10 +1,12 @@
 {
- "version": "2.3.1",
- "date": "2026-12-20",
+ "version": "2.4.0",
+ "date": "2026-12-25",
  "html": "index.html",
  "apk": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk",
  "notes": [
-  "Paulines Welt gibt es jetzt als Android-App (APK) mit KI-Kamera",
-  "Update-Knopf in der App lädt die neue APK – Spielstand bleibt erhalten"
+  "Neue Grafik-Engine: echte Texturen für Gras, Blumenwiesen, Kopfsteinpflaster, Holzbohlen, Fels, Wasser und Schnee",
+  "Lichtstrahlen, Leuchten (Bloom), Schatten und Tiefenunschärfe",
+  "Grafik-Qualität einstellbar (Automatisch, Ultra, Hoch, Sparsam)",
+  "Updates werden beim Start sofort angezeigt"
  ]
 }
