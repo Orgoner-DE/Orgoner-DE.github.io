@@ -1,0 +1,11 @@
+{
+  "version": "8.0.0",
+  "date": "2026-12-26",
+  "url": "https://orgoner-de.github.io/rc-tandem/",
+  "notes": "Kompletter Neubau: Pacejka-Physik, Gyro, Tandem-KI, 6 Strecken, Lenkrad-Support, Werkstatt",
+  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.0.0.apk",
+  "win": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Setup.exe",
+  "html": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM.html",
+  "apk_sha256": "20c43a91e9c8de255f146eee7f2a24072de431dcc9c74d9875c71d2abddea479",
+  "win_sha256": "27d12d5d902e085774e9e97b66b5b56aeceff9286b7a35f131bd0b17abfe678b"
+}
