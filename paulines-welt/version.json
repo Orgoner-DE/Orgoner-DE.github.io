@@ -1,14 +1,13 @@
 {
- "version": "2.5.0",
+ "version": "2.6.0",
  "date": "2026-12-26",
  "html": "index.html",
  "apk": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk",
  "exe": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt-Setup.exe",
  "notes": [
-  "Freundlicheres Layout: weiche Anzeigen, Bergweg-Fortschritt mit Pauline",
-  "KI-Kamera als Streifen direkt unter den Farbbahnen",
-  "Symbol-Hände auf der Bahn folgen den echten Händen",
-  "Auf den Fernseher: automatisch auf TV/zweiten Bildschirm, Tablet wird Fernbedienung",
-  "Jetzt auch als Windows-App (Setup.exe)"
+  "Musik aus: Knopf im Spiel und Schalter in den Einstellungen (Treffer-Töne getrennt)",
+  "Schärfere Grafik und mehr Details: Gras, Steine und Blumen am Wegrand, Vögel, schattierte Wolken",
+  "Weniger Verzögerung: Treffer zählen ab dem Fingertipp, Audio im Low-Latency-Modus",
+  "Flüssigerer Ablauf und weiche Übergänge in den Menüs"
  ]
 }
