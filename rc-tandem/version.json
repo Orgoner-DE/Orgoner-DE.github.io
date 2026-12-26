@@ -6,6 +6,6 @@
   "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.0.0.apk",
   "win": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Setup.exe",
   "html": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM.html",
-  "apk_sha256": "20c43a91e9c8de255f146eee7f2a24072de431dcc9c74d9875c71d2abddea479",
-  "win_sha256": "27d12d5d902e085774e9e97b66b5b56aeceff9286b7a35f131bd0b17abfe678b"
+  "apk_sha256": "187902256bf5f0a426eba7c46ddb277c332d606b8389e012878786d49bf97bc3",
+  "win_sha256": "bd22487113d0f323cbab0c9441d5b80d387b86a07c5f4020f2608bf0f7d43d5f"
 }
