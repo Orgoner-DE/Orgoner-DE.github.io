@@ -1,12 +1,14 @@
 {
- "version": "2.4.0",
- "date": "2026-12-25",
+ "version": "2.5.0",
+ "date": "2026-12-26",
  "html": "index.html",
  "apk": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt.apk",
+ "exe": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt-Setup.exe",
  "notes": [
-  "Neue Grafik-Engine: echte Texturen für Gras, Blumenwiesen, Kopfsteinpflaster, Holzbohlen, Fels, Wasser und Schnee",
-  "Lichtstrahlen, Leuchten (Bloom), Schatten und Tiefenunschärfe",
-  "Grafik-Qualität einstellbar (Automatisch, Ultra, Hoch, Sparsam)",
-  "Updates werden beim Start sofort angezeigt"
+  "Freundlicheres Layout: weiche Anzeigen, Bergweg-Fortschritt mit Pauline",
+  "KI-Kamera als Streifen direkt unter den Farbbahnen",
+  "Symbol-Hände auf der Bahn folgen den echten Händen",
+  "Auf den Fernseher: automatisch auf TV/zweiten Bildschirm, Tablet wird Fernbedienung",
+  "Jetzt auch als Windows-App (Setup.exe)"
  ]
 }

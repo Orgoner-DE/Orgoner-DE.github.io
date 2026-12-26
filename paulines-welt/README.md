@@ -19,3 +19,4 @@ Tanz- und Rhythmusspiel ab 8 Jahren. Pauline und ihr Hund Marli tanzen sich in 1
 Neue Version: `VERSION` in `index.html` und `version` in `version.json` gleich setzen, committen, pushen.
 
 - **Grafik-Engine 2.4:** prozedurale, nahtlose Texturen (Gras, Blumenwiese, Waldboden, Kopfsteinpflaster, Holzbohlen, Fels, Wasser, Schnee), perspektivisch zeilenweise gezeichnet; Lichtstrahlen, Bloom, Vignette, Schatten, Tiefenunschärfe; Grafikstufen Automatisch/Ultra/Hoch/Sparsam
+- **2.5:** freundlicheres Layout, KI-Kamera als Streifen unter den Bahnen, Symbol-Hände folgen den echten Händen, „Auf den Fernseher“ (automatisch auf TV/zweiten Bildschirm), Windows-App: https://github.com/Orgoner-DE/OrgonerKit/releases/download/paulines-welt-latest/PaulinesWelt-Setup.exe
