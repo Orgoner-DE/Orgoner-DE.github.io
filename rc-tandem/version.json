@@ -1,11 +1,11 @@
 {
-  "version": "8.0.0",
-  "date": "2026-12-26",
+  "version": "8.1.0",
+  "date": "2026-12-27",
   "url": "https://orgoner-de.github.io/rc-tandem/",
-  "notes": "Kompletter Neubau: Pacejka-Physik, Gyro, Tandem-KI, 6 Strecken, Lenkrad-Support, Werkstatt",
-  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.0.0.apk",
+  "notes": "Grafik-Upgrade: HQ-Low-Poly-Fahrzeuge (extrudierte Silhouette, scharfe Facetten), Environment-Reflexionen, ACES-Tonemapping, Kontaktschatten, Tiefe",
+  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.1.0.apk",
   "win": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Setup.exe",
   "html": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM.html",
-  "apk_sha256": "187902256bf5f0a426eba7c46ddb277c332d606b8389e012878786d49bf97bc3",
-  "win_sha256": "bd22487113d0f323cbab0c9441d5b80d387b86a07c5f4020f2608bf0f7d43d5f"
+  "apk_sha256": "f476d9ce9722b5e731eedf97984a160b815cc843e1ebde16f64a733998a28313",
+  "win_sha256": "22baf8102911862193300806b0f6d093bce7054d6ba69fd535849fccd52adb3d"
 }
