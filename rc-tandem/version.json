@@ -1,11 +1,13 @@
 {
-  "version": "8.2.0",
+  "version": "8.2.1",
   "date": "2026-12-27",
   "url": "https://orgoner-de.github.io/rc-tandem/",
-  "notes": "Je Karosserie eigene Silhouette (Coupé/Fastback/Limo/Widebody/Cruiser) + Lack-Glanz (Clearcoat)",
-  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.2.0.apk",
+  "notes": "Installations-Fix: Android targetSDK 34 (installiert auf neuen Handys), portable Windows-.exe ohne Setup",
+  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.2.1.apk",
   "win": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Setup.exe",
+  "win_portable": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Portable.exe",
   "html": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM.html",
-  "apk_sha256": "d1b51a487074737fcb82021d6eef06fee9e3cca62cf3030c6c7493925d31dd48",
-  "win_sha256": "940f4f62aeae11f2f7e84b36d881f0b2a40e85f8df8e8ab8e3f7992361a21103"
+  "apk_sha256": "34d280de0723dd2582e688583ce7ed65646db4bc21deff490c7d0039db829eb5",
+  "win_sha256": "9870b8da5a32ca7a9c5acf28296e9bf634930632cedcab5e5038e8fbe60aa5de",
+  "win_portable_sha256": "e38466740a36df4ab5bdbeeabf90e3f54210b372c616ee9d175209630c86be97"
 }
