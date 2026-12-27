@@ -1,11 +1,11 @@
 {
-  "version": "8.1.0",
+  "version": "8.2.0",
   "date": "2026-12-27",
   "url": "https://orgoner-de.github.io/rc-tandem/",
-  "notes": "Grafik-Upgrade: HQ-Low-Poly-Fahrzeuge (extrudierte Silhouette, scharfe Facetten), Environment-Reflexionen, ACES-Tonemapping, Kontaktschatten, Tiefe",
-  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.1.0.apk",
+  "notes": "Je Karosserie eigene Silhouette (Coupé/Fastback/Limo/Widebody/Cruiser) + Lack-Glanz (Clearcoat)",
+  "apk": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-8.2.0.apk",
   "win": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM-Setup.exe",
   "html": "https://orgoner-de.github.io/rc-tandem/downloads/2H4Y-RC-TANDEM.html",
-  "apk_sha256": "f476d9ce9722b5e731eedf97984a160b815cc843e1ebde16f64a733998a28313",
-  "win_sha256": "22baf8102911862193300806b0f6d093bce7054d6ba69fd535849fccd52adb3d"
+  "apk_sha256": "d1b51a487074737fcb82021d6eef06fee9e3cca62cf3030c6c7493925d31dd48",
+  "win_sha256": "940f4f62aeae11f2f7e84b36d881f0b2a40e85f8df8e8ab8e3f7992361a21103"
 }
