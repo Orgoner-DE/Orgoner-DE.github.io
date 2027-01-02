@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>2H4Y FormWerk</title>
+<meta name="claude:search" content="FormWerk ist ein parametrisches 3D-CAD im Browser: Skizzen mit Zwangsbedingungen, Extrudieren, Rotieren, Rundungen, Bohrungen, Muster und Zahnräder auf einer änderbaren Zeitleiste. Bemaßung nach ISO 129 mit Passungen, technische Zeichnung, Formenbibliothek, Zeichenhelfer, Boost-Druck. Export als STL, 3MF, STEP und DXF. Drei Oberflächen. Browser CAD, 3D modelling, Konstruktion, SolidCraft-artiges Werkzeug.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button class="ic" id="bMenu" aria-label="Projekte"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="logo">FORM<b>WERK</b></div>
+  <input id="docName" aria-label="Projektname" spellcheck="false" autocomplete="off">
+  <span class="grow"></span>
+  <button class="ic" id="bUndo" aria-label="Rückgängig" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="ic" id="bRedo" aria-label="Wiederholen" title="Wiederholen (Strg+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="ic" id="bUi" aria-label="Oberfläche wählen" title="Oberfläche wählen"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18M9 9v10"/></svg></button>
+  <button class="ic" id="bUpd" aria-label="Update suchen" title="Update suchen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/></svg><i id="updDot" hidden></i></button>
+  <claude-share></claude-share>
+  <button class="cta" id="bExp">Export</button>
+</header>
+<nav id="ribbon" aria-label="Werkzeuge"></nav>
+<main id="vp">
+  <canvas id="d3"></canvas>
+  <canvas id="sk" hidden></canvas>
+  <div class="cor a"></div><div class="cor b"></div><div class="cor c"></div><div class="cor d"></div>
+  <canvas id="rX" class="hud rul" hidden aria-label="Lineal oben"></canvas><canvas id="rY" class="hud rul" hidden aria-label="Lineal links"></canvas><i id="rO" class="hud rul" hidden></i>
+  <aside id="digi" class="hud panel" hidden aria-label="Digitale Bemaßung"></aside>
+  <aside id="left" class="hud panel"></aside>
+  <aside id="prop" class="hud panel" hidden></aside>
+  <aside id="ana" class="hud panel" hidden aria-label="Prüfen"></aside>
+  <div id="skbar" class="hud" hidden></div>
+  <div id="views" class="hud"><svg id="giz" viewBox="-44 -44 88 88" aria-label="Ansicht wählen"></svg><div id="vbtn"></div></div>
+  <div id="busy" class="hud" hidden></div>
+  <form id="ask" class="hud" hidden><div class="askR"><span id="askSt" hidden><button type="button" data-n="-1" aria-label="Kleiner">−</button><button type="button" data-n="1" aria-label="Größer">+</button></span><input id="askv" inputmode="text" aria-label="Maß" autocomplete="off"><span id="asku"></span><button class="ok" aria-label="Übernehmen">OK</button></div><div id="askx" hidden></div></form>
+  <div id="tip" class="hud" hidden></div>
+  <div id="toast" class="hud" role="status"></div>
+  <div id="boot"><div class="logo">FORM<b>WERK</b></div><p id="bootT">CAD-Kern wird geladen</p><div class="bar"><i id="bootB"></i></div></div>
+</main>
+<footer id="tl"><div id="tlin"></div></footer>
+<div id="stat"><span id="sSel"></span><span class="grow"></span><span id="sPos"></span><span id="sZoom"></span><span id="sPerf"></span></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" hidden>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

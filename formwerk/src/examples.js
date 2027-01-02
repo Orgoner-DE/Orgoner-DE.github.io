@@ -1,0 +1,29 @@
+// Beispielprojekte: ganz normale Dokumente, voll parametrisch
+import { FEATURES, defaults } from './features.js';
+const F = (id, type, o = {}, name) => ({ id, type, name: name || FEATURES[type].l, ...defaults(type), ...o });
+const xy = (off, p = 'XY') => ({ p, off: String(off) });
+const doc = (name, material, params, features) => ({ format: 'formwerk', v: 1, name, material, printer: 'a1mini', params: params.map(([name, expr, note]) => ({ name, expr, note })), features, n: 100 });
+/** Radkranz als geschlossenes Profil: Punkte mit vollständigen Maßen aus Parametern */
+function rim() {
+  const P = { a: [21.5, 0], b: [26, 0], c: [26, 2], d: [23.7, 4], e: [23.7, 22], f: [26, 24], g: [26, 26], h: [21.5, 26] }, k = Object.keys(P), pts = { o: [0, 0], ...P }, ents = k.map((q, i) => ({ id: 'l' + q, t: 'line', a: q, b: k[(i + 1) % 8] })), cons = []; let n = 0; const c = (t, a, b, x) => cons.push({ id: 'k' + n++, t, a, ...(b ? { b } : {}), ...x });
+  c('hor', 'la'); c('ver', 'lb'); c('ver', 'ld'); c('ver', 'lf'); c('hor', 'lg'); c('ver', 'lh'); c('onl', 'a', 'X'); c('pld', 'b', 'Y', { sg: -1, v: 'aussen/2' }); c('pld', 'a', 'Y', { sg: -1, v: 'aussen/2-horn-wand' }); c('pld', 'd', 'Y', { sg: -1, v: 'aussen/2-horn' }); c('pld', 'f', 'Y', { sg: -1, v: 'aussen/2' }); c('vd', 'a', 'h', { sg: 1, v: 'breite' }); c('len', 'lb', null, { v: '2' }); c('len', 'lf', null, { v: '2' }); c('vd', 'c', 'd', { sg: 1, v: 'horn' }); c('vd', 'e', 'f', { sg: 1, v: 'horn' });
+  return { pts, ents, cons, n: 60 };
+}
+export const EXAMPLES = {
+  felge: () => doc('Drift-Felge 1-10', 'ABS', [['aussen', '52', 'Außen-Ø'], ['breite', '26', 'Felgenbreite'], ['horn', '2.3', 'Hornhöhe'], ['wand', '2.2', 'Bettwandstärke'], ['speichen', '6', 'Anzahl'], ['versatz', '6', 'Nabenlage'], ['sechskant', '12.2', 'Mitnehmer SW'], ['achse', '4.2', 'Achs-Ø']], [
+    F('s1', 'sketch', { plane: xy('', 'XZ'), sk: rim() }, 'Profil Felgenbett'), F('f1', 'revolve', { sk1: 's1', ax: 'Y' }, 'Felgenbett'),
+    F('f2', 'cyl', { d: '19', h: '8', plane: xy('breite-versatz-8'), op: 'new' }, 'Nabe'),
+    F('f3', 'box', { x: 'aussen/2-horn-wand/2-6', y: '5.5', z: '4.5', px: '(aussen/2-horn-wand/2+6)/2', plane: xy('breite-versatz-4.5'), op: 'add', target: 'f2' }, 'Speiche'), F('f4', 'circpat', { src: 'f3', n: 'speichen' }, 'Speichenstern'),
+    F('f5', 'combine', { body: 'f1', body2: 'f2', op: 'add' }, 'Verbinden'),
+    F('f6', 'poly', { n: '6', sw: 'sechskant', h: '5', plane: xy('breite-versatz-8'), op: 'cut' }, '12-mm-Sechskant'), F('f7', 'cyl', { d: 'achse', h: 'breite', plane: xy('0'), op: 'cut' }, 'Achsloch'),
+    F('f8', 'cyl', { d: '3', h: '6', px: 'aussen/2-horn-wand-3.5', plane: xy('breite-versatz-5'), op: 'cut' }, 'Lochbild'), F('f9', 'circpat', { src: 'f8', n: 'speichen' }, 'Lochkranz')]),
+  gyro: () => doc('Gyro-Halter', 'ABS', [['gyro_l', '22', 'Gyro Länge'], ['gyro_b', '22', 'Gyro Breite'], ['tief', '7', 'Taschentiefe'], ['spiel', '0.4', 'Luft gesamt'], ['wand', '2', 'Wandstärke'], ['boden', '2.6', 'Bodenstärke'], ['lochabstand', '36', 'Schraubenabstand']], [
+    F('s1', 'sketch', { sk: { pts: { o: [0, 0], a: [-18, 0], b: [18, 0], a1: [-18, 5.5], a2: [-18, -5.5], b1: [18, 5.5], b2: [18, -5.5] }, ents: [{ id: 'u', t: 'line', a: 'a2', b: 'b2' }, { id: 'r', t: 'arc', c: 'b', a: 'b2', b: 'b1' }, { id: 'v', t: 'line', a: 'b1', b: 'a1' }, { id: 'l', t: 'arc', c: 'a', a: 'a1', b: 'a2' }], cons: [{ id: '1', t: 'tan', a: 'u', b: 'r' }, { id: '2', t: 'tan', a: 'u', b: 'l' }, { id: '3', t: 'tan', a: 'v', b: 'r' }, { id: '4', t: 'tan', a: 'v', b: 'l' }, { id: '5', t: 'hor', a: 'u' }, { id: '6', t: 'eq', a: 'r', b: 'l' }, { id: '7', t: 'sym', a: 'a', b: 'b', c: 'Y' }, { id: '8', t: 'onl', a: 'a', b: 'X' }, { id: '9', t: 'hd', a: 'a', b: 'b', sg: 1, v: 'lochabstand' }, { id: '10', t: 'rad', a: 'r', v: '5.5' }], n: 60 } }, 'Grundplatte Kontur'),
+    F('f1', 'extrude', { sk1: 's1', d: 'boden' }, 'Grundplatte'), F('f2', 'box', { x: 'gyro_l+spiel+2*wand', y: 'gyro_b+spiel+2*wand', z: 'boden+tief', op: 'add' }, 'Wanne außen'), F('f3', 'box', { x: 'gyro_l+spiel', y: 'gyro_b+spiel', z: 'tief', plane: xy('boden'), op: 'cut' }, 'Gyro-Tasche'),
+    F('f4', 'hole', { m: 'M3', kind: 'senk', plane: xy('boden'), px: 'lochabstand/2' }, 'M3 Senkkopf'), F('f5', 'mirror', { src: 'f4' }, 'Bohrung gespiegelt'), F('f6', 'box', { x: '8', y: '10', z: 'tief', plane: xy('boden+1.5'), py: 'gyro_b/2+2', op: 'cut' }, 'Kabelausgang'),
+    F('f7', 'text', { txt: '777', size: '6', h: '1', font: 'Orbitron', plane: xy('gyro_b/2+spiel/2+wand-0.5', 'XZ'), py: '(boden+tief)/2', op: 'cut' }, 'Gravur')]),
+  zahn: () => doc('Zahnradpaar Modul 1', 'PETG', [['modul', '1'], ['z1', '18', 'Zähne Ritzel'], ['z2', '36', 'Zähne Rad'], ['b', '6', 'Breite']], [F('g1', 'gear', { m: 'modul', n: 'z1', h: 'b', bore: '5', px: '-modul*(z1+z2)/4' }, 'Ritzel'), F('g2', 'gear', { m: 'modul', n: 'z2', h: 'b', bore: '5', px: 'modul*(z1+z2)/4', rot: '180+180/z2' }, 'Rad'), F('h1', 'cyl', { d: '5', h: 'b+2', px: 'modul*(z1+z2)/4+modul*z2/4+1', plane: xy('-1'), op: 'cut', target: 'g2' }, 'Erleichterung'), F('h2', 'circpat', { src: 'h1', n: '6', cx: 'modul*(z1+z2)/4' }, 'Lochkranz')]),
+  mutter: () => doc('M8 Schraube und Mutter', 'PLA', [['d', '8', 'Nenn-Ø'], ['p', '1.25', 'Steigung'], ['spiel', '0.4', 'Druckspiel']], [F('k', 'poly', { sw: '13', h: '5.3' }, 'Schraubenkopf'), F('g', 'thread', { d: 'd', p: 'p', h: '16', plane: xy('5.2'), op: 'add', target: 'k' }, 'Gewinde'), F('m', 'poly', { sw: '13', h: '6.5', px: '22' }, 'Mutter'), F('i', 'thread', { d: 'd', p: 'p', h: '8.5', tol: 'spiel', px: '22', plane: xy('-1'), op: 'cut', target: 'm' }, 'Innengewinde')]),
+};
+export const EXAMPLE_NAMES = { felge: 'Drift-Felge 1:10', gyro: 'Gyro-Halter', zahn: 'Zahnradpaar', mutter: 'M8 Schraube und Mutter' };
+export const blank = () => doc('Neues Projekt', 'PLA', [], []);

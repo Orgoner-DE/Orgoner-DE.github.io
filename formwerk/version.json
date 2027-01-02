@@ -1,0 +1,10 @@
+{
+ "version": "2.1.1",
+ "date": "2027-01-02",
+ "notes": "Update direkt aus dem Programm, auch auf Android. Zeichenbrett mit Linealen, digitaler Maßeingabe und Ablauf. Prüfen: Kennwerte, Wandstärke, Belastung",
+ "url": "https://orgoner-de.github.io/formwerk/",
+ "apk": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/formwerk-v2.1.1/FormWerk-2.1.1.apk",
+ "apk_sha256": "cf29630f8d542b738af4562c744f40bf16f3513bc4f9183691689866d5e897d2",
+ "win": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/formwerk-v2.1.1/FormWerk-Setup-2.1.1.exe",
+ "win_sha256": "70e853af3745792c31895c25bf40658538b958e19a6841e387402080424b31fd"
+}
