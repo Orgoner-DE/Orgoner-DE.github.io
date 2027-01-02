@@ -1,0 +1,19 @@
+{
+ "version": "1.0.0",
+ "date": "2027-01-02",
+ "notes": [
+  "Erste Version: Suche nach Bluetooth LE und klassischem Bluetooth, Radar, Filter, Tracker-Erkennung, Orten mit Ton, Export.",
+  "ESP32 als zweiter Empfänger über USB oder WLAN."
+ ],
+ "android": {
+  "url": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/blauzahn-v1.0.0/2H4Y-Blauzahn-1.0.0.apk",
+  "sha256": "a83a03f3fd728264925e7ecdd84ebab773ffe1bd54eb96bcc8ad8688f917807f",
+  "size": 456449
+ },
+ "windows": {
+  "url": "https://github.com/Orgoner-DE/OrgonerKit/releases/download/blauzahn-v1.0.0/2H4Y-Blauzahn-Setup-1.0.0.exe",
+  "sha256": "02b0ccea032df1332a359e51009804f95cb767b6cce7958acf3cc8cdc3366a7a",
+  "size": 602808
+ },
+ "firmware": "1.0.0"
+}
